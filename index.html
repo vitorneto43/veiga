@@ -238,8 +238,7 @@
           <a href="https://searchtosold.net" target="_blank" rel="noopener" class="btn primary">Search to Sold</a>
           <a href="https://clientprospect.vercel.app/app#painel" target="_blank" rel="noopener" class="btn primary">Client Prospect</a>
           <a href="https://pdfwelove.com" target="_blank" rel="noopener" class="btn primary">We Love PDF</a>
-          <a href="https://vitorneto43.github.io/empreenda/" target="_blank" rel="noopener" class="btn primary">Empreenda!</a>
-          <a href="https://veiganeto48.itch.io/empreenda-simulador-de-gesto" target="_blank" rel="noopener" class="btn primary">Empreenda! no itch.io</a>
+          <a href="https://veiganeto48.itch.io/empreenda-simulador-de-gesto" target="_blank" rel="noopener" class="btn primary">Empreenda!</a>
         </div>
         <p class="muted" style="margin-top:22px">⏳ Os outros softwares estão chegando. Aguarde: em breve o Veiguinha coloca todos em ação!</p>
       </div>
@@ -371,7 +370,7 @@
       { title: "Vision Market • Marketplace", desc: "Marketplace que dá visibilidade e transparência aos projetos.", link: "https://github.com/vitorneto43/vision-marketplace", type: "Site", img: "" },
       { title: "We Love PDF", desc: "Ferramentas para destravar, converter e editar PDFs.", link: "https://pdfwelove.com", type: "Site", img: "", video: "videos/welovepdf", live: true },
       { title: "FX • ERP para Vidraçarias", desc: "Sistema de gestão completo para vidraçarias: orçamentos, pedidos, produção, estoque e financeiro em um só lugar.", link: "https://fx-seven-kappa.vercel.app/", type: "Site", img: "" },
-      { title: "Empreenda! • Jogo", desc: "Jogo de empreendedorismo para micro e pequenas empresas, com temporadas e placar.", link: "https://vitorneto43.github.io/empreenda/", itch: "https://veiganeto48.itch.io/empreenda-simulador-de-gesto", type: "Jogo", img: "img/empreenda.jpg", live: true }
+      { title: "Empreenda! • Jogo", desc: "Jogo de empreendedorismo para micro e pequenas empresas, com temporadas e placar.", link: "https://veiganeto48.itch.io/empreenda-simulador-de-gesto", type: "Jogo", img: "img/empreenda.jpg", video: "videos/empreenda", live: true }
     ];
 
     const fallbackImg = 'img/veiga.png';
@@ -382,8 +381,7 @@
     cards.innerHTML = ordered.map(p => {
       const name = p.title.split(' • ')[0];
       const action = p.live
-        ? `<a class="link" href="${p.link}" target="_blank" rel="noopener">Testar agora →</a>` +
-          (p.itch ? ` <a class="link" href="${p.itch}" target="_blank" rel="noopener">Jogar no itch.io →</a>` : '')
+        ? `<a class="link" href="${p.link}" target="_blank" rel="noopener">Testar agora →</a>`
         : `<a class="link" href="${zap}${encodeURIComponent(name + ' (quero ser avisado do lançamento)')}" target="_blank" rel="noopener">Quero ser avisado →</a>`;
       const status = p.live
         ? '<span class="status live">✅ Disponível agora</span>'
