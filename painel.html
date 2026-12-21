@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Painel de vendas • Veiga Softwares</title>
+<style>
+:root{--bg:#0b0d12;--card:#141926;--line:#2a3548;--text:#e8eefc;--muted:#a9b7d6;--bar:#4a93f5;--go:#18e0b5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:1100px;margin:auto;padding:20px 16px 60px}
+h1{font-size:1.5rem;margin:0}h2{font-size:1.1rem;margin:0 0 14px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:20px}
+button,select,input{font:inherit;color:var(--text);background:var(--card);border:1px solid #3a4c6b;border-radius:10px;padding:10px 12px;min-height:44px}
+button{cursor:pointer;font-weight:600}button.go{background:var(--go);border-color:var(--go);color:#062a22}
+:focus-visible{outline:3px solid #7fb4ff;outline-offset:2px}
+[hidden]{display:none!important}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.tiles .box{margin:0}.tiles span{color:var(--muted);font-size:.9rem;display:block}.tiles b{font-size:1.5rem;display:block;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two>*{min-width:0}
+.bar{display:grid;grid-template-columns:130px 1fr auto;gap:10px;align-items:center;padding:5px 0;font-size:.94rem}
+.bar i{display:block;height:16px;border-radius:0 4px 4px 0;background:var(--bar);min-width:2px}
+.muted{color:var(--muted)}.err{color:#ffb4b4}
+.item{border-top:1px solid var(--line);padding:14px 0;display:grid;grid-template-columns:1fr auto;gap:10px}
+.item:first-of-type{border-top:0;padding-top:0}
+.item p{margin:2px 0;overflow-wrap:anywhere}
+.item a{color:#8fc0ff}
+.tag{font-size:.82rem;border:1px solid #3a4c6b;border-radius:999px;padding:2px 9px;white-space:nowrap}
+#entrar{max-width:380px;margin:12vh auto 0}#entrar form{display:flex;flex-direction:column;gap:12px}
+label{display:flex;flex-direction:column;gap:4px;font-size:.9rem;color:var(--muted)}
+dialog{background:var(--card);color:var(--text);border:1px solid #3a4c6b;border-radius:16px;width:min(420px,calc(100vw - 24px));padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.65)}dialog form{display:flex;flex-direction:column;gap:12px}
+@media(max-width:800px){.tiles{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr;gap:0}.item{grid-template-columns:1fr}.bar{grid-template-columns:112px 1fr auto}}
+</style>
+</head>
+<body>
+<main id="entrar">
+  <div class="box">
+    <h1>Painel de vendas</h1>
+    <p class="muted">Veiga Softwares</p>
+    <form id="login"><label>Senha do painel<input type="password" id="senha" autocomplete="current-password" required></label>
+      <button class="go">Entrar</button><p class="err" id="erroLogin" role="alert"></p></form>
+  </div>
+</main>
+
+<main id="painel" hidden>
+  <header>
+    <h1>Painel de vendas</h1>
+    <div class="row">
+      <select id="dias" aria-label="Período"><option value="7">Últimos 7 dias</option><option value="30" selected>Últimos 30 dias</option><option value="90">Últimos 90 dias</option><option value="365">Último ano</option></select>
+      <button class="go" id="nova">Registrar venda</button><button id="sair">Sair</button>
+    </div>
+  </header>
+  <p id="aviso" role="status" class="err" hidden></p>
+  <section class="tiles" id="tiles" aria-label="Resumo"></section>
+  <div class="two">
+    <section class="box"><h2>Caminho até a venda pelo Veiguinha</h2><div id="funil"></div></section>
+    <section class="box"><h2>Interessados por software</h2><div id="porProduto"></div></section>
+  </div>
+  <section class="box"><h2>Interessados</h2><div id="leads"></div></section>
+  <section class="box"><h2>Vendas</h2><p class="muted" id="stripe"></p><div id="vendas"></div></section>
+</main>
+
+<dialog id="dlg"><form id="fv"><h2 style="margin:0">Registrar venda</h2>
+  <p class="muted" style="margin:0">Use para vendas fora do Stripe, como Pix ou Mercado Pago.</p>
+  <label>Software<select id="vp"></select></label>
+  <label>Cliente<input id="vc" maxlength="80"></label>
+  <label>Valor<input id="vv" inputmode="decimal" placeholder="118,00" required></label>
+  <label>Moeda<select id="vm"><option value="brl">Real (R$)</option><option value="usd">Dólar (US$)</option><option value="eur">Euro (€)</option></select></label>
+  <p class="err" id="erroVenda" role="alert" style="margin:0"></p>
+  <div class="row"><button class="go">Salvar</button><button type="button" id="cancelar">Cancelar</button></div></form></dialog>
+
+<script>
+const API = 'https://www.clientprospect.online/api/veiga';
+const $ = id => document.getElementById(id);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+let token = null, leadVenda = null;
+try { token = sessionStorage.getItem('vg_painel'); } catch {}
+const guardar = t => { token = t; try { t ? sessionStorage.setItem('vg_painel', t) : sessionStorage.removeItem('vg_painel'); } catch {} };
+const din = (v, m) => v.toLocaleString('pt-BR', { style: 'currency', currency: m.toUpperCase() });
+const dia = d => new Date(d).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+async function api(dados) {
+  let r;
+  try {
+    r = await fetch(API + (dados ? '' : '?dias=' + $('dias').value), { method: dados ? 'POST' : 'GET',
+      headers: { ...(dados ? { 'content-type': 'application/json' } : {}), ...(token ? { authorization: 'Bearer ' + token } : {}) }, body: dados ? JSON.stringify(dados) : undefined });
+  } catch { throw new Error('Não consegui falar com o servidor. Verifique a internet e tente de novo.'); }
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && token) { guardar(null); mostrar(false); }
+  if (!r.ok) throw new Error(j.error || 'Erro no servidor. Tente de novo.');
+  return j;
+}
+function mostrar(dentro) { $('entrar').hidden = dentro; $('painel').hidden = !dentro; }
+function avisar(t) { $('aviso').textContent = t || ''; $('aviso').hidden = !t; }
+const vazio = t => el('p', 'muted', t);
+function barras(alvo, linhas, semDados) {
+  alvo.replaceChildren(); const max = Math.max(...linhas.map(l => l[1]), 0);
+  if (!max) return alvo.append(vazio(semDados));
+  for (const [nome, n] of linhas) {
+    const d = el('div', 'bar'), trilho = el('div'), i = el('i'); i.style.width = (n / max * 100) + '%'; if (!n) i.style.visibility = 'hidden';
+    d.title = `${nome}: ${n}`; trilho.append(i); d.append(el('span', '', nome), trilho, el('b', '', n)); alvo.append(d);
+  }
+}
+async function agir(dados) { try { await api(dados); await carregar(); } catch (e) { avisar(e.message); } }
+
+async function carregar() {
+  try {
+    const d = await api(); mostrar(true); avisar('');
+    const abriu = d.events.filter(e => e.type === 'abriu').reduce((s, e) => s + e.total, 0);
+    const peloBot = d.sales.filter(s => s.bot).length;
+    const soma = {}; d.sales.forEach(s => soma[s.currency] = (soma[s.currency] || 0) + s.amount);
+    const t = [['Recebido', Object.entries(soma).map(([m, v]) => din(v, m)).join(' + ') || din(0, 'brl')], ['Vendas', d.sales.length], ['Vendas do Veiguinha', peloBot], ['Interessados', d.leads.length]];
+    $('tiles').replaceChildren(...t.map(([n, v]) => { const b = el('div', 'box'); b.append(el('span', '', n), el('b', '', v)); return b; }));
+    barras($('funil'), [['Conversas', abriu], ['Interessados', d.leads.length], ['Vendas', peloBot]], 'Ninguém conversou com o Veiguinha neste período.');
+    const pp = {}; d.leads.forEach(l => pp[l.product] = (pp[l.product] || 0) + 1);
+    barras($('porProduto'), Object.entries(pp).sort((a, b) => b[1] - a[1]), 'Nenhum interessado neste período.');
+
+    $('leads').replaceChildren(...(d.leads.length ? d.leads.map(l => {
+      const it = el('div', 'item'), a = el('div'), b = el('div', 'row');
+      a.append(el('b', '', l.name + ' • ' + l.product));
+      const c = el('p'), k = el('a', '', l.email || '+' + l.whatsapp);
+      k.href = l.email ? 'mailto:' + l.email : 'https://wa.me/' + l.whatsapp + '?text=' + encodeURIComponent(`Olá, ${l.name}! Aqui é da Veiga Softwares. Você pediu contato sobre: ${l.product}.`);
+      k.target = '_blank'; k.rel = 'noopener'; c.append(k); a.append(c);
+      if (l.note) a.append(el('p', '', l.note)); a.append(el('p', 'muted', dia(l.created_at)));
+      const s = el('select'); s.setAttribute('aria-label', 'Etapa de ' + l.name);
+      for (const [v, n] of [['novo', 'Novo'], ['conversando', 'Conversando'], ['vendido', 'Vendido'], ['perdido', 'Perdido']]) s.append(new Option(n, v, false, v === l.stage));
+      s.onchange = () => agir({ action: 'etapa', id: l.id, stage: s.value });
+      const v = el('button', '', 'Vendi'); v.onclick = () => abrirVenda(l);
+      const x = el('button', '', 'Apagar'); x.onclick = () => { if (x.dataset.ok) agir({ action: 'apagarInteressado', id: l.id }); else { x.dataset.ok = 1; x.textContent = 'Apagar mesmo?'; } };
+      b.append(s, v, x); it.append(a, b); return it;
+    }) : [vazio('Quando alguém deixar o contato no chat, aparece aqui.')]));
+
+    $('stripe').textContent = d.stripe.length ? 'Stripe: ' + d.stripe.map(s => s.product + (s.ok ? (s.partial ? ' (só as 1.000 mais recentes)' : ' conectado') : ' com erro, ' + s.error)).join('; ')
+      : 'O Stripe ainda não está conectado. Por enquanto, só aparecem as vendas registradas à mão.';
+    $('vendas').replaceChildren(...(d.sales.length ? d.sales.map(s => {
+      const it = el('div', 'item'), a = el('div'), b = el('div', 'row');
+      a.append(el('b', '', din(s.amount, s.currency) + ' • ' + s.product), el('p', '', s.customer || s.email || 'Cliente não informado'), el('p', 'muted', dia(s.sold_at)));
+      b.append(el('span', 'tag', s.source === 'stripe' ? 'Stripe' : 'Registrada à mão')); if (s.bot) b.append(el('span', 'tag', 'Veio do Veiguinha'));
+      if (s.source === 'manual') { const x = el('button', '', 'Apagar'); x.onclick = () => { if (x.dataset.ok) agir({ action: 'apagarVenda', id: s.id }); else { x.dataset.ok = 1; x.textContent = 'Apagar mesmo?'; } }; b.append(x); }
+      it.append(a, b); return it;
+    }) : [vazio('Nenhuma venda neste período.')]));
+    $('vp').replaceChildren(...d.products.map(p => new Option(p, p)));
+  } catch (e) { avisar(e.message); if (!token) $('erroLogin').textContent = e.message; else mostrar(true); }
+}
+function abrirVenda(l) { leadVenda = l || null; $('fv').reset(); $('erroVenda').textContent = ''; if (l) { $('vp').value = l.product; $('vc').value = l.name; } $('dlg').showModal(); }
+$('nova').onclick = () => abrirVenda();
+$('cancelar').onclick = () => $('dlg').close();
+$('fv').onsubmit = async e => {
+  e.preventDefault();
+  let v = $('vv').value.trim().replace(/[^\d.,]/g, ''); if (v.includes(',')) v = v.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3})+$/.test(v)) v = v.replace(/\./g, '');
+  try { await api({ action: 'venda', product: $('vp').value, customer: $('vc').value, amount: Number(v), currency: $('vm').value, lead_id: leadVenda && leadVenda.id }); $('dlg').close(); carregar(); }
+  catch (err) { $('erroVenda').textContent = err.message; }
+};
+$('dias').onchange = carregar;
+$('sair').onclick = () => { guardar(null); mostrar(false); };
+$('login').onsubmit = async e => {
+  e.preventDefault(); $('erroLogin').textContent = '';
+  try { guardar((await api({ action: 'entrar', password: $('senha').value })).token); $('senha').value = ''; carregar(); } catch (err) { $('erroLogin').textContent = err.message; }
+};
+if (token) carregar();
+</script>
+</body>
+</html>

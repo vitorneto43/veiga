@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /painel
 
 Sitemap: https://www.veigasoftwares.com.br/sitemap.xml
