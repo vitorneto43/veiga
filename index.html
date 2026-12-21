@@ -96,7 +96,7 @@
     .card .pad{padding:16px}
     .card .title{font-weight:800}
     .card .desc{color:var(--muted);font-size:.95rem;margin-top:6px}
-    .card .meta{margin-top:auto;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-top:1px solid #2a3349}
+    .card .meta{margin-top:auto;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:14px 16px;border-top:1px solid #2a3349}
     .link{display:inline-flex;gap:8px;align-items:center;white-space:nowrap}
 
     /* Depoimentos */
@@ -359,7 +359,7 @@
       { title: "Doom • Mobilidade", desc: "Plataforma de mobilidade urbana com taxas baixas: só 10% cobrados dos motoristas.", link: "", type: "Aplicativo", img: "img/doom.jpg", video: "videos/doom" },
       { title: "Search to Sold • Imóveis no Mundo", desc: "Imóveis à venda no mundo inteiro para investidores: um robô reúne os anúncios das imobiliárias, com fotos, preço e localização num globo 3D. 3 buscas grátis.", link: "https://searchtosold.net", type: "Site", img: "img/search-to-sold.jpg", video: "videos/search-to-sold", live: true },
       { title: "Photo to Talk • Acessibilidade", desc: "Aplicativo Android que lê em voz alta os textos de uma foto, com reconhecimento de texto no próprio celular.", link: "https://github.com/vitorneto43/photo-to-talk", type: "Aplicativo", img: "img/photo-to-talk.jpg" },
-      { title: "Lixo na Hora • Coleta", desc: "Aplicativo para organizar a coleta e acabar com o lixo espalhado pela cidade.", link: "", type: "Aplicativo", img: "" },
+      { title: "Lixo na Hora • Coleta", desc: "O caminhão de lixo ao vivo no mapa: avisa o morador quando ele está chegando, para colocar o lixo na rua na hora certa, sem saco rasgado e sem atrair rato, barata e escorpião. Feito para empresas de coleta e prefeituras.", link: "https://lixonahora.com", type: "Site", img: "", video: "videos/lixo-na-hora", soonLabel: "⏳ Ainda não lançado", showSite: true },
       { title: "Real Condominimo • Gestão de Condomínios", desc: "Gestão condominial com áreas para administração, moradores, financeiro, comunicados, reservas e serviços.", link: "https://www.realcondominimo.com.br", type: "Site", img: "img/real-condominimo.jpg", video: "videos/real-condominimo", live: true },
       { title: "Óculos Guia • Visão", desc: "Óculos inteligente que ajuda pessoas com pouca visão a se orientar no dia a dia.", link: "", type: "Aplicativo", img: "" },
       { title: "Client Prospect • Vendas", desc: "Encontre clientes B2B por nicho e cidade, com telefone, WhatsApp, e-mail e site, e acompanhe cada venda num CRM. Plano grátis com 50 empresas por mês.", link: "https://www.clientprospect.online", type: "Site", img: "img/client-prospect.jpg", video: "videos/client-prospect", live: true },
@@ -382,10 +382,11 @@
       const name = p.title.split(' • ')[0];
       const action = p.live
         ? `<a class="link" href="${p.link}" target="_blank" rel="noopener">Testar agora →</a>`
-        : `<a class="link" href="${zap}${encodeURIComponent(name + ' (quero ser avisado do lançamento)')}" target="_blank" rel="noopener">Quero ser avisado →</a>`;
+        : (p.showSite ? `<a class="link" href="${p.link}" target="_blank" rel="noopener">Conhecer o site →</a> ` : '') +
+          `<a class="link" href="${zap}${encodeURIComponent(name + ' (quero ser avisado do lançamento)')}" target="_blank" rel="noopener">Quero ser avisado →</a>`;
       const status = p.live
         ? '<span class="status live">✅ Disponível agora</span>'
-        : '<span class="status soon">⏳ Em breve</span>';
+        : `<span class="status soon">${p.soonLabel || '⏳ Em breve'}</span>`;
       const media = p.video
         ? `<div class="vwrap"><video src="${p.video}.mp4" poster="${p.video}.jpg" controls playsinline preload="none" aria-label="Vídeo: Veiguinha usa o poder do ${name}"></video></div>`
         : `<img src="${p.img || fallbackImg}" alt="${p.title}" loading="lazy"
