@@ -39,7 +39,7 @@ window.VEIGA_PRODUTOS = [
   { nome: 'Óculos Guia', status: 'breve', resumo: 'Óculos inteligente com câmera que ajuda pessoas com pouca visão: avisa em voz alta o que está na frente. Está em teste e ainda não está à venda.', chaves: ['oculos', 'visao', 'cego', 'cega', 'enxergar', 'baixa visao'] },
   { nome: 'Foto em 3D', status: 'breve', resumo: 'Transforma fotos em modelos 3D.', chaves: ['3d', 'modelo 3d', 'impressora', 'estatueta'] },
   { nome: 'PV Ambiental', status: 'breve', resumo: 'Serviços ambientais, com podas corretas e cuidado com as árvores.', chaves: ['poda', 'arvore', 'arvores', 'ambiental', 'jardim'] },
-  { nome: 'Vision Market', status: 'breve', resumo: 'Marketplace que dá visibilidade e transparência aos projetos.', chaves: ['marketplace', 'vision'] },
+  { nome: 'Vision Market', status: 'breve', resumo: 'Marketplace para comprar e vender ideias.', chaves: ['marketplace', 'vision', 'vender ideia', 'vender ideias', 'comprar ideia', 'comprar ideias', 'vender minha ideia'] },
   { nome: 'FX', status: 'breve', resumo: 'Gestão para vidraçarias: orçamentos, pedidos, produção, estoque e financeiro.', chaves: ['vidracaria', 'vidraceiro', 'vidro', 'vidros', 'erp', 'fx'] },
   { nome: 'Software sob medida', status: 'medida', resumo: 'A Veiga Softwares constrói o seu app, site, sistema ou automação, para empresa ou pessoa física.',
     preco: 'Depende do projeto. Deixe o seu contato e conte a ideia para receber uma proposta.',
