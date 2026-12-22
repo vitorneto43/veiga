@@ -1,0 +1,93 @@
+// Roteiro de vendas do Veiguinha: quem procurar, o que dizer, como responder e o que falar ao telefone.
+// {empresa} e {cidade} são trocados sozinhos. Edite os textos à vontade.
+window.VEIGA_VENDAS = (() => {
+  const POST = 'https://www.veigasoftwares.com.br/posts/';
+  // cobra: true = tem venda em dinheiro. false = hoje é grátis; o resultado é cliente ganho.
+  const ofertas = {
+    'Real Condominimo': { cobra: true, post: 'real-condominimo', publicos: ['Administradora de condomínios', 'Imobiliária', 'Condomínio'],
+      dor: 'Vocês cuidam de condomínios? Financeiro, portaria, encomendas, reservas e avisos costumam ficar espalhados em papel e grupo de WhatsApp.',
+      oferta: 'O Real Condominimo junta tudo isso num sistema só. Dá para testar 15 dias grátis e depois custa R$ 118 por mês por condomínio, sem cobrar por morador.',
+      pergunta: 'Posso mostrar em 10 minutos como fica com um condomínio de vocês?', fechar: 'Se fizer sentido, começamos pelo teste de 15 dias com um condomínio só. Me passa o nome dele e quem é o responsável?' },
+    'Client Prospect': { cobra: true, post: 'client-prospect', publicos: ['Agência de marketing', 'Contabilidade', 'Seguros', 'Software', 'Gráfica rápida'],
+      dor: 'Vocês vendem para outras empresas? Procurar contato por contato toma muito tempo.',
+      oferta: 'O Client Prospect lista empresas por nicho e cidade e acompanha cada venda num CRM. É grátis com 50 empresas por mês, e o Pro custa R$ 97 por mês com 2.000.',
+      pergunta: 'Que tipo de cliente vocês procuram hoje? Eu mostro como a busca fica para o caso de vocês.', fechar: 'Comece pelo grátis hoje. Se ajudar a vender, você passa para o Pro de R$ 97. Quer que eu acompanhe o seu primeiro acesso?' },
+    'Search to Sold': { cobra: true, post: 'search-to-sold', publicos: ['Imobiliária'],
+      dor: 'Vocês têm imóveis que interessariam a compradores de fora da cidade ou de outros países?',
+      oferta: 'No Search to Sold a imobiliária anuncia de graça, e os imóveis aparecem num globo 3D em 8 idiomas. Quem paga é o comprador que quiser ver os contatos: US$ 5 por mês.',
+      pergunta: 'Quer colocar alguns imóveis de vocês sem custo?', fechar: 'Podemos começar com 3 imóveis ainda hoje, sem pagar nada. Quais vocês querem mostrar primeiro?' },
+    'Ainulon': { cobra: true, post: 'ainulon', publicos: ['Restaurante', 'Clínica odontológica', 'Academia', 'Pet shop', 'Loja de roupas', 'Hotel'],
+      dor: 'Quando alguém procura na internet o que vocês vendem, a empresa de vocês aparece?',
+      oferta: 'O Ainulon é um buscador novo. Vocês podem cadastrar o site ou anunciar com as palavras do negócio, e o anúncio aparece no topo com o selo Patrocinado.',
+      pergunta: 'Quer que eu ajude a cadastrar o site de vocês?', fechar: 'Vamos começar com um anúncio e as palavras que mais trazem cliente. Quais são elas? O valor aparece na página antes de pagar.' },
+    'We Love PDF': { cobra: false, post: 'we-love-pdf', publicos: ['Contabilidade', 'Advocacia', 'Gráfica rápida'],
+      dor: 'Vocês mexem com muito PDF no dia a dia?',
+      oferta: 'O We Love PDF converte para Word e Excel, junta, divide e comprime. É grátis, sem cadastro, e o arquivo não sai do computador de vocês. O site é em inglês.',
+      pergunta: 'Pode testar com um arquivo e me contar o que achou?', fechar: 'É só abrir e usar, sem cadastro. Salve nos favoritos e passe para a equipe.' },
+    'Empreenda!': { cobra: false, post: 'empreenda', publicos: ['Escola', 'Faculdade', 'Curso profissionalizante'],
+      dor: 'Vocês ensinam gestão ou empreendedorismo?',
+      oferta: 'O Empreenda! é um jogo em que o aluno cuida de um pequeno negócio e vê a consequência de cada decisão.',
+      pergunta: 'Algum professor de vocês gostaria de testar com uma turma?', fechar: 'Vamos marcar um teste com uma turma? Qual professor eu procuro?' },
+    'Software sob medida': { cobra: true, post: 'sob-medida', publicos: ['Construtora', 'Clínica médica', 'Oficina mecânica', 'Escola', 'Contabilidade'],
+      dor: 'Tem alguma tarefa aí que ainda é feita em papel ou planilha e toma tempo demais?',
+      oferta: 'A Veiga Softwares constrói o sistema, site ou aplicativo do jeito que a empresa trabalha.',
+      pergunta: 'Qual tarefa vocês mais gostariam de resolver?', fechar: 'Me conte como a tarefa funciona hoje e eu mando uma proposta com prazo e valor.' }
+  };
+
+  const saida = '\n\nSe preferir não receber mensagens, é só me avisar que não chamo mais.';
+  const oi = () => { const h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; };
+  const link = o => POST + o.post + '.html';
+
+  // 1ª mensagem, 2ª (3 dias depois) e 3ª, a última
+  function mensagem(c) {
+    const o = ofertas[c.product]; if (!o) return '';
+    if (['respondeu', 'negociando'].includes(c.stage)) return o.fechar;
+    if (c.contacts === 0) return `${oi()}! Aqui é o Vitor, da Veiga Softwares. Encontrei o contato da ${c.name}${c.city ? ' em ' + c.city : ''}.\n\n${o.dor}\n\n${o.oferta}\n\n${o.pergunta}\n\n${link(o)}${saida}`;
+    if (c.contacts === 1) return `${oi()}! É o Vitor, da Veiga Softwares. Mandei uma mensagem sobre o ${c.product} e queria saber se faz sentido para a ${c.name}.\n\n${o.pergunta}`;
+    return `${oi()}! Esta é a minha última mensagem sobre o ${c.product}, para não incomodar. Se um dia precisar, está tudo aqui: ${link(o)}\n\nObrigado pela atenção!`;
+  }
+
+  const norm = t => ' ' + String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+  const sinais = [
+    ['parar', ['nao me mande', 'nao mande', 'pare de', 'nao quero receber', 'me tira', 'me tire', 'remover', 'nao chame', 'spam', 'denunciar', 'sair da lista', 'nao tenho interesse', 'nao temos interesse', 'sem interesse', 'nao quero', 'nao obrigado', 'nao obrigada']],
+    ['robo', ['robo', 'e uma ia', 'mensagem automatica']],
+    ['quem', ['quem e', 'quem fala', 'de onde', 'como conseguiu', 'meu numero', 'golpe', 'confiavel', 'cnpj']],
+    ['caro', ['caro', 'desconto', 'sem verba', 'nao tenho dinheiro', 'fora do orcamento', 'mais barato', 'sem dinheiro']],
+    ['tenho', ['ja tenho', 'ja temos', 'ja uso', 'ja usamos', 'outro sistema', 'ja trabalho com']],
+    ['pensar', ['vou pensar', 'vou ver', 'depois', 'mais tarde', 'agora nao', 'sem tempo', 'ocupado', 'mes que vem', 'semana que vem', 'falar com meu', 'falar com o', 'falar com a']],
+    ['preco', ['quanto', 'preco', 'valor', 'custa', 'mensalidade', 'gratis', 'planos']],
+    ['mais', ['como funciona', 'mais informacoes', 'me explica', 'explica', 'saber mais', 'detalhes', 'manda', 'pode mandar', 'o que e']],
+    ['sim', ['sim', 'tenho interesse', 'quero', 'pode ser', 'vamos', 'bora', 'fechado', 'pode', 'claro', 'gostei', 'legal', 'ok']]
+  ];
+  // O cliente respondeu: qual é a melhor resposta e em que etapa ele fica
+  function resposta(c, texto) {
+    const t = norm(texto), o = ofertas[c.product], p = (window.VEIGA_PRODUTOS || []).find(x => x.nome === c.product) || {};
+    const id = (sinais.find(([, l]) => l.some(k => t.includes(' ' + k + ' '))) || ['outro'])[0];
+    const r = {
+      parar: 'Tudo bem, não chamo mais. Obrigado por avisar e bom trabalho!',
+      robo: 'Sou o Vitor, da Veiga Softwares. Uso um assistente para organizar os contatos, mas quem está falando com você sou eu. Como posso ajudar?',
+      quem: `Sou o Vitor, da Veiga Softwares. Encontrei o contato da ${c.name} em fontes públicas, como mapas e o site da empresa. Pode conhecer o nosso trabalho em https://www.veigasoftwares.com.br. Se preferir, apago o seu contato.`,
+      caro: `Entendo. ${p.caro || ''} ${o.pergunta}`,
+      tenho: `Que bom que vocês já têm isso organizado. O que mais incomoda no que usam hoje? Se o ${c.product} não resolver melhor, eu mesmo digo que não vale trocar.`,
+      pensar: 'Claro, sem pressa. O que falta saber para decidir? E qual dia fica bom para eu voltar a falar com você?',
+      preco: `${p.preco || ''} ${o.fechar}`,
+      mais: `${o.oferta} Veja o vídeo: ${link(o)}\n\n${o.pergunta}`,
+      sim: o.fechar,
+      outro: `Obrigado por responder! ${o.pergunta}`
+    }[id];
+    return { texto: r.trim(), etapa: id === 'parar' ? 'parar' : ['sim', 'preco', 'caro'].includes(id) ? 'negociando' : 'respondeu', parar: id === 'parar' };
+  }
+
+  function ligacao(c) {
+    const o = ofertas[c.product], p = (window.VEIGA_PRODUTOS || []).find(x => x.nome === c.product) || {};
+    return [
+      ['Abra', `${oi()}! Aqui é o Vitor, da Veiga Softwares. Falo com quem cuida da ${c.name}? Tem um minutinho?`],
+      ['Pergunte e escute', o.dor], ['Mostre a solução', o.oferta],
+      ['Se achar caro', p.caro || 'O que caberia no orçamento de vocês?'],
+      ['Se quiser pensar', 'Claro. O que falta saber para decidir? Posso ligar na quinta?'],
+      ['Feche', o.fechar],
+      ['Se não quiser', 'Tudo bem, obrigado pelo seu tempo. Não ligo mais.']
+    ];
+  }
+  return { ofertas, mensagem, resposta, ligacao, link };
+})();
