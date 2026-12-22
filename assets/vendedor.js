@@ -4,11 +4,11 @@ window.VEIGA_VENDAS = (() => {
   const POST = 'https://www.veigasoftwares.com.br/posts/';
   // cobra: true = tem venda em dinheiro. false = hoje é grátis; o resultado é cliente ganho.
   const ofertas = {
-    'Real Condominimo': { cobra: true, post: 'real-condominimo', publicos: ['Administradora de condomínios', 'Imobiliária', 'Condomínio'],
+    'Real Condominimo': { cobra: true, post: 'real-condominimo', publicos: ['Condomínio', 'Administradora de condomínios', 'Imobiliária'],
       dor: 'Vocês cuidam de condomínios? Financeiro, portaria, encomendas, reservas e avisos costumam ficar espalhados em papel e grupo de WhatsApp.',
       oferta: 'O Real Condominimo junta tudo isso num sistema só. Dá para testar 15 dias grátis e depois custa R$ 118 por mês por condomínio, sem cobrar por morador.',
       pergunta: 'Posso mostrar em 10 minutos como fica com um condomínio de vocês?', fechar: 'Se fizer sentido, começamos pelo teste de 15 dias com um condomínio só. Me passa o nome dele e quem é o responsável?' },
-    'Client Prospect': { cobra: true, post: 'client-prospect', publicos: ['Agência de marketing', 'Contabilidade', 'Seguros', 'Software', 'Gráfica rápida'],
+    'Client Prospect': { cobra: true, post: 'client-prospect', publicos: ['Confecção', 'Agência de marketing', 'Contabilidade', 'Seguros', 'Software', 'Gráfica rápida'],
       dor: 'Vocês vendem para outras empresas? Procurar contato por contato toma muito tempo.',
       oferta: 'O Client Prospect lista empresas por nicho e cidade e acompanha cada venda num CRM. É grátis com 50 empresas por mês, e o Pro custa R$ 97 por mês com 2.000.',
       pergunta: 'Que tipo de cliente vocês procuram hoje? Eu mostro como a busca fica para o caso de vocês.', fechar: 'Comece pelo grátis hoje. Se ajudar a vender, você passa para o Pro de R$ 97. Quer que eu acompanhe o seu primeiro acesso?' },
@@ -28,7 +28,7 @@ window.VEIGA_VENDAS = (() => {
       dor: 'Vocês ensinam gestão ou empreendedorismo?',
       oferta: 'O Empreenda! é um jogo em que o aluno cuida de um pequeno negócio e vê a consequência de cada decisão.',
       pergunta: 'Algum professor de vocês gostaria de testar com uma turma?', fechar: 'Vamos marcar um teste com uma turma? Qual professor eu procuro?' },
-    'Software sob medida': { cobra: true, post: 'sob-medida', publicos: ['Construtora', 'Clínica médica', 'Oficina mecânica', 'Escola', 'Contabilidade'],
+    'Software sob medida': { cobra: true, post: 'sob-medida', publicos: ['Confecção', 'Construtora', 'Clínica médica', 'Oficina mecânica', 'Escola', 'Contabilidade'],
       dor: 'Tem alguma tarefa aí que ainda é feita em papel ou planilha e toma tempo demais?',
       oferta: 'A Veiga Softwares constrói o sistema, site ou aplicativo do jeito que a empresa trabalha.',
       pergunta: 'Qual tarefa vocês mais gostariam de resolver?', fechar: 'Me conte como a tarefa funciona hoje e eu mando uma proposta com prazo e valor.' }
@@ -42,8 +42,8 @@ window.VEIGA_VENDAS = (() => {
   function mensagem(c) {
     const o = ofertas[c.product]; if (!o) return '';
     if (['respondeu', 'negociando'].includes(c.stage)) return o.fechar;
-    if (c.contacts === 0) return `${oi()}! Aqui é o Vitor, da Veiga Softwares. Encontrei o contato da ${c.name}${c.city ? ' em ' + c.city : ''}.\n\n${o.dor}\n\n${o.oferta}\n\n${o.pergunta}\n\n${link(o)}${saida}`;
-    if (c.contacts === 1) return `${oi()}! É o Vitor, da Veiga Softwares. Mandei uma mensagem sobre o ${c.product} e queria saber se faz sentido para a ${c.name}.\n\n${o.pergunta}`;
+    if (c.contacts === 0) return `${oi()}! Aqui é o Vitor, da Veiga Softwares. Encontrei o contato de vocês (${c.name}${c.city ? ', em ' + c.city : ''}).\n\n${o.dor}\n\n${o.oferta}\n\n${o.pergunta}\n\n${link(o)}${saida}`;
+    if (c.contacts === 1) return `${oi()}! É o Vitor, da Veiga Softwares. Mandei uma mensagem sobre o ${c.product} e queria saber se faz sentido para vocês.\n\n${o.pergunta}`;
     return `${oi()}! Esta é a minha última mensagem sobre o ${c.product}, para não incomodar. Se um dia precisar, está tudo aqui: ${link(o)}\n\nObrigado pela atenção!`;
   }
 
@@ -66,7 +66,7 @@ window.VEIGA_VENDAS = (() => {
     const r = {
       parar: 'Tudo bem, não chamo mais. Obrigado por avisar e bom trabalho!',
       robo: 'Sou o Vitor, da Veiga Softwares. Uso um assistente para organizar os contatos, mas quem está falando com você sou eu. Como posso ajudar?',
-      quem: `Sou o Vitor, da Veiga Softwares. Encontrei o contato da ${c.name} em fontes públicas, como mapas e o site da empresa. Pode conhecer o nosso trabalho em https://www.veigasoftwares.com.br. Se preferir, apago o seu contato.`,
+      quem: `Sou o Vitor, da Veiga Softwares. Encontrei o contato de vocês em fontes públicas, como o cadastro de CNPJ, mapas e o site da empresa. Pode conhecer o nosso trabalho em https://www.veigasoftwares.com.br. Se preferir, apago o seu contato.`,
       caro: `Entendo. ${p.caro || ''} ${o.pergunta}`,
       tenho: `Que bom que vocês já têm isso organizado. O que mais incomoda no que usam hoje? Se o ${c.product} não resolver melhor, eu mesmo digo que não vale trocar.`,
       pensar: 'Claro, sem pressa. O que falta saber para decidir? E qual dia fica bom para eu voltar a falar com você?',
@@ -81,7 +81,7 @@ window.VEIGA_VENDAS = (() => {
   function ligacao(c) {
     const o = ofertas[c.product], p = (window.VEIGA_PRODUTOS || []).find(x => x.nome === c.product) || {};
     return [
-      ['Abra', `${oi()}! Aqui é o Vitor, da Veiga Softwares. Falo com quem cuida da ${c.name}? Tem um minutinho?`],
+      ['Abra', `${oi()}! Aqui é o Vitor, da Veiga Softwares. Falo com o responsável por ${c.name}? Tem um minutinho?`],
       ['Pergunte e escute', o.dor], ['Mostre a solução', o.oferta],
       ['Se achar caro', p.caro || 'O que caberia no orçamento de vocês?'],
       ['Se quiser pensar', 'Claro. O que falta saber para decidir? Posso ligar na quinta?'],
