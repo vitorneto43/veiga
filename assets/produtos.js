@@ -36,7 +36,7 @@ window.VEIGA_PRODUTOS = [
   { nome: 'Lixo na Hora', status: 'breve', resumo: 'Avisa o morador quando o caminhão de lixo está chegando. Feito para empresas de coleta e prefeituras.',
     chaves: ['lixo', 'coleta', 'caminhao', 'prefeitura', 'lixeiro'] },
   { nome: 'Photo to Talk', status: 'breve', resumo: 'Lê em voz alta o texto de uma foto, no próprio celular.', chaves: ['foto para fala', 'photo', 'ler texto', 'voz alta', 'acessibilidade', 'leitura'] },
-  { nome: 'Óculos Guia', status: 'breve', resumo: 'Óculos inteligente que ajuda pessoas com pouca visão a se orientar.', chaves: ['oculos', 'visao', 'cego', 'cega', 'enxergar', 'baixa visao'] },
+  { nome: 'Óculos Guia', status: 'breve', resumo: 'Óculos inteligente com câmera que ajuda pessoas com pouca visão: avisa em voz alta o que está na frente. Está em teste e ainda não está à venda.', chaves: ['oculos', 'visao', 'cego', 'cega', 'enxergar', 'baixa visao'] },
   { nome: 'Foto em 3D', status: 'breve', resumo: 'Transforma fotos em modelos 3D.', chaves: ['3d', 'modelo 3d', 'impressora', 'estatueta'] },
   { nome: 'PV Ambiental', status: 'breve', resumo: 'Serviços ambientais, com podas corretas e cuidado com as árvores.', chaves: ['poda', 'arvore', 'arvores', 'ambiental', 'jardim'] },
   { nome: 'Vision Market', status: 'breve', resumo: 'Marketplace que dá visibilidade e transparência aos projetos.', chaves: ['marketplace', 'vision'] },
