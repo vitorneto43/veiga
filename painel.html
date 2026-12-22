@@ -61,7 +61,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;padding:8px 0}dl{
 
 <main id="painel" hidden>
   <header><h1>Veiguinha Vendas</h1><div class="row"><button class="go" id="nova">Registrar venda</button><button id="sair">Sair</button></div></header>
-  <nav aria-label="Partes do painel"><button data-aba="total">Vendas totais</button><button data-aba="vender">Vender</button><button data-aba="buscar">Buscar clientes</button><button data-aba="chat">Interessados do chat</button></nav>
+  <nav aria-label="Partes do painel"><button data-aba="total">Vendas totais</button><button data-aba="vender">Vender</button><button data-aba="buscar">Buscar clientes</button><button data-aba="chat">Interessados do chat</button><button data-aba="visitas">Visitas do site</button></nav>
   <p id="aviso" role="status" class="err" hidden></p>
 
   <div id="aba-total">
@@ -87,6 +87,14 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;padding:8px 0}dl{
   </div>
 
   <div id="aba-chat" hidden><section class="box"><h2>Quem deixou o contato no site</h2><div id="leads"></div></section></div>
+
+  <div id="aba-visitas" hidden>
+    <section class="tiles" id="vtiles" aria-label="Visitas do site"></section>
+    <section class="box"><h2>Visitas por dia (últimos 30 dias)</h2><div id="vdias"></div></section>
+    <div class="two"><section class="box"><h2>De onde vieram</h2><div id="vorigem"></div></section><section class="box"><h2>Aparelho</h2><div id="vaparelho"></div></section></div>
+    <section class="box"><h2>Interesse em cada software (30 dias)</h2><div class="tab" id="vsoft"></div></section>
+    <p class="muted" id="vnota"></p>
+  </div>
 </main>
 
 <dialog id="dlg"><form id="fv"><h2 style="margin:0">Registrar venda</h2>
@@ -130,13 +138,13 @@ const vazio = t => el('p', 'muted', t);
 async function agir(dados) { let erro = ''; try { await api(dados); } catch (e) { erro = e.message; } await carregar(); if (erro) avisar(erro); }
 function apagar(acao, id) { const b = bt('Apagar', () => { if (b.dataset.ok) agir({ action: acao, id }); else { b.dataset.ok = 1; b.textContent = 'Apagar mesmo?'; } }); return b; }
 function aba(n) {
-  for (const x of ['total', 'vender', 'buscar', 'chat']) $('aba-' + x).hidden = x !== n;
+  for (const x of ['total', 'vender', 'buscar', 'chat', 'visitas']) $('aba-' + x).hidden = x !== n;
   document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current', b.dataset.aba === n));
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => aba(b.dataset.aba));
 
 async function carregar() {
-  try { D = await api(); mostrar(true); avisar(''); desenhar(); }
+  try { D = await api(); try { localStorage.setItem('vg_dono', '1'); } catch {} mostrar(true); avisar(''); desenhar(); }
   catch (e) { avisar(e.message); if (!token) $('erroLogin').textContent = e.message; else mostrar(true); }
 }
 
@@ -167,7 +175,7 @@ function desenhar() {
   $('filtro').replaceChildren(new Option('Todos', ''), ...nomes.map(p => new Option(p, p))); $('filtro').value = f;
   for (const i of ['bp', 'ap']) { const v = $(i).value; $(i).replaceChildren(...nomes.map(p => new Option(p, p))); if (v) $(i).value = v; }
   const vp = $('vp').value; $('vp').replaceChildren(...D.products.map(p => new Option(p, p))); if (vp) $('vp').value = vp;
-  publicos(); vender(); chat();
+  publicos(); vender(); chat(); visitas();
 }
 
 /* ---------- vender: um cliente por vez ---------- */
@@ -273,6 +281,26 @@ function chat() {
     s.onchange = () => agir({ action: 'etapa', id: l.id, stage: s.value });
     b.append(s, bt('Fechou!', () => abrirVenda({ lead_id: l.id, product: l.product, name: l.name }), 'go'), apagar('apagarInteressado', l.id)); it.append(a, b); return it;
   }) : [vazio('Quando alguém deixar o contato no chat do site, aparece aqui.')]));
+}
+
+/* ---------- visitas do site ---------- */
+function visitas() {
+  const v = D.visits; if (!v) return;
+  const por = Object.fromEntries(v.days.map(d => [d.day, d.total])), dias = [], [a, m, d0] = v.today.split('-').map(Number);
+  for (let i = 29; i >= 0; i--) dias.push(new Date(Date.UTC(a, m - 1, d0 - i)).toISOString().slice(0, 10));
+  const soma = n => dias.slice(-n).reduce((s, k) => s + (por[k] || 0), 0), curto = k => k.slice(8) + '/' + k.slice(5, 7);
+  $('vtiles').replaceChildren(...[['Hoje', soma(1)], ['Últimos 7 dias', soma(7)], ['Últimos 30 dias', soma(30)], ['Abriram o chat (30 dias)', v.chat]].map(([n, x]) => { const b = el('div', 'box'); b.append(el('span', '', n), el('b', '', x)); return b; }));
+  const max = Math.max(...dias.map(k => por[k] || 0));
+  if (!max) $('vdias').replaceChildren(vazio('A primeira visita aparece aqui.'));
+  else { const g = el('div', 'meses'); dias.forEach((k, i) => { const n = por[k] || 0, d = el('div'), h = el('i'); h.style.height = (n / max * 105) + 'px'; d.title = `${curto(k)}: ${n} visita(s)`;
+    const r = el('span', '', i % 7 === 1 ? curto(k) : '\u00a0'); r.style.whiteSpace = 'nowrap'; r.style.overflow = 'visible'; if (n === max && dias.findIndex(x => (por[x] || 0) === max) === i) d.append(el('span', '', n)); d.append(h, r); g.append(d); }); $('vdias').replaceChildren(g); }
+  const barras = (id, l) => { const t = Math.max(1, ...l.map(x => x.total)); $(id).replaceChildren(...(l.length ? l.map(x => { const b = el('div', 'bar'), w = el('div'), i = el('i'); i.style.width = (x.total / t * 100) + '%'; w.append(i); b.append(el('span', '', x.name), w, el('b', '', x.total)); return b; }) : [vazio('Nenhuma visita ainda.')])); };
+  barras('vorigem', v.sources); barras('vaparelho', v.devices);
+  const n = (ac, p) => v.items.find(x => x.action === ac && x.item === p)?.total || 0, tb = el('table'), th = el('tr');
+  ['Software', 'Viram o vídeo', 'Clicaram no link', 'Abriram a postagem'].forEach(x => th.append(el('th', '', x))); tb.append(th);
+  D.products.map(p => [p, n('video', p), n('clique', p), n('visita', p)]).sort((x, y) => (y[1] + y[2] + y[3]) - (x[1] + x[2] + x[3])).forEach(l => { const tr = el('tr'); l.forEach(x => tr.append(el('td', '', x))); tb.append(tr); });
+  $('vsoft').replaceChildren(tb);
+  $('vnota').textContent = (v.since ? `Contando desde ${v.since.split('-').reverse().join('/')}. ` : '') + 'Cada pessoa conta uma vez por dia. Se voltar em outro dia, conta de novo. Os aparelhos em que você já entrou neste painel não contam.';
 }
 
 /* ---------- registrar venda ---------- */
