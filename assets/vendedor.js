@@ -42,6 +42,8 @@ window.VEIGA_VENDAS = (() => {
   function mensagem(c) {
     const o = ofertas[c.product]; if (!o) return '';
     if (['respondeu', 'negociando'].includes(c.stage)) return o.fechar;
+    // o telefone do CNPJ pode ter mudado de dono: primeiro confirma com quem está falando
+    if (c.contacts === 0 && c.source === 'receita') return `${oi()}! Aqui é o Vitor, da Veiga Softwares. Este contato é da ${c.name}${c.city ? ', em ' + c.city : ''}? Encontrei no cadastro público de empresas. Se não for, me avise que não chamo mais.\n\nSe for: ${o.dor}\n\n${o.oferta}\n\n${o.pergunta}\n\n${link(o)}${saida}`;
     if (c.contacts === 0) return `${oi()}! Aqui é o Vitor, da Veiga Softwares. Encontrei o contato de vocês (${c.name}${c.city ? ', em ' + c.city : ''}).\n\n${o.dor}\n\n${o.oferta}\n\n${o.pergunta}\n\n${link(o)}${saida}`;
     if (c.contacts === 1) return `${oi()}! É o Vitor, da Veiga Softwares. Mandei uma mensagem sobre o ${c.product} e queria saber se faz sentido para vocês.\n\n${o.pergunta}`;
     return `${oi()}! Esta é a minha última mensagem sobre o ${c.product}, para não incomodar. Se um dia precisar, está tudo aqui: ${link(o)}\n\nObrigado pela atenção!`;
@@ -50,6 +52,7 @@ window.VEIGA_VENDAS = (() => {
   const norm = t => ' ' + String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
   const sinais = [
     ['parar', ['nao me mande', 'nao mande', 'pare de', 'nao quero receber', 'me tira', 'me tire', 'remover', 'nao chame', 'spam', 'denunciar', 'sair da lista', 'nao tenho interesse', 'nao temos interesse', 'sem interesse', 'nao quero', 'nao obrigado', 'nao obrigada']],
+    ['errado', ['numero errado', 'contato errado', 'nunca vi', 'nunca ouvi', 'nao conheco', 'nao conhecemos', 'nao e da empresa', 'nao e dessa empresa', 'nao somos', 'nao sou da', 'engano', 'enganado', 'somos a contabilidade', 'sou o contador', 'sou a contadora']],
     ['robo', ['robo', 'e uma ia', 'mensagem automatica']],
     ['quem', ['quem e', 'quem fala', 'de onde', 'como conseguiu', 'meu numero', 'golpe', 'confiavel', 'cnpj']],
     ['caro', ['caro', 'desconto', 'sem verba', 'nao tenho dinheiro', 'fora do orcamento', 'mais barato', 'sem dinheiro']],
@@ -65,6 +68,7 @@ window.VEIGA_VENDAS = (() => {
     const id = (sinais.find(([, l]) => l.some(k => t.includes(' ' + k + ' '))) || ['outro'])[0];
     const r = {
       parar: 'Tudo bem, não chamo mais. Obrigado por avisar e bom trabalho!',
+      errado: 'Desculpe o engano! O número estava no cadastro público dessa empresa. Já tirei da minha lista e não chamo mais. Bom trabalho!',
       robo: 'Sou o Vitor, da Veiga Softwares. Uso um assistente para organizar os contatos, mas quem está falando com você sou eu. Como posso ajudar?',
       quem: `Sou o Vitor, da Veiga Softwares. Encontrei o contato de vocês em fontes públicas, como o cadastro de CNPJ, mapas e o site da empresa. Pode conhecer o nosso trabalho em https://www.veigasoftwares.com.br. Se preferir, apago o seu contato.`,
       caro: `Entendo. ${p.caro || ''} ${o.pergunta}`,
@@ -75,7 +79,7 @@ window.VEIGA_VENDAS = (() => {
       sim: o.fechar,
       outro: `Obrigado por responder! ${o.pergunta}`
     }[id];
-    return { texto: r.trim(), etapa: id === 'parar' ? 'parar' : ['sim', 'preco', 'caro'].includes(id) ? 'negociando' : 'respondeu', parar: id === 'parar' };
+    return { texto: r.trim(), etapa: ['parar', 'errado'].includes(id) ? 'parar' : ['sim', 'preco', 'caro'].includes(id) ? 'negociando' : 'respondeu', parar: ['parar', 'errado'].includes(id), errado: id === 'errado' };
   }
 
   function ligacao(c) {

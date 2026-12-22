@@ -107,7 +107,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;padding:8px 0}dl{
   <div class="row"><button class="go">Salvar</button><button type="button" id="cancelar">Cancelar</button></div></form></dialog>
 
 <script src="/assets/produtos.js"></script>
-<script src="/assets/vendedor.js"></script>
+<script src="/assets/vendedor.js?v=2"></script>
 <script>
 const API = 'https://www.clientprospect.online/api/veiga', V = window.VEIGA_VENDAS;
 const $ = id => document.getElementById(id);
@@ -182,7 +182,7 @@ function desenhar() {
 const temContato = c => c.whatsapp || c.phone || c.email;
 const outro = c => D.prospects.find(x => x.id !== c.id && x.product !== c.product && x.contacts > 0 && Date.now() - new Date(x.last_contact) < 30 * 864e5 && ((c.whatsapp && x.whatsapp === c.whatsapp) || (c.email && x.email === c.email)));
 function fila() {
-  const f = $('filtro').value, h = hoje(), l = D.prospects.filter(c => (!f || c.product === f) && temContato(c) && V.ofertas[c.product] && !pulados.has(c.id));
+  const f = $('filtro').value, h = hoje(), l = D.prospects.filter(c => (!f || c.product === f) && temContato(c) && !(c.alert && ['novo', 'enviado'].includes(c.stage)) && V.ofertas[c.product] && !pulados.has(c.id));
   const falando = l.filter(c => ['respondeu', 'negociando'].includes(c.stage) && (!c.next_action || c.next_action <= h));
   const retorno = l.filter(c => c.stage === 'enviado' && c.contacts < D.maxContacts && c.next_action && c.next_action <= h);
   const novos = D.today < D.daily ? l.filter(c => c.stage === 'novo' && !outro(c)).sort((a, b) => !!b.whatsapp - !!a.whatsapp) : [];
@@ -190,11 +190,12 @@ function fila() {
 }
 function vender() {
   $('cota').textContent = `Clientes novos chamados hoje: ${D.today} de ${D.daily}`;
+  const ruins = D.prospects.filter(c => c.alert && ['novo', 'enviado'].includes(c.stage)).length; if (ruins) $('cota').textContent += `. ⚠️ ${ruins} com telefone suspeito ficaram fora da fila.`;
   const f = $('filtro').value, c = (escolhido && D.prospects.find(x => x.id === escolhido)) || fila()[0];
   cartao(c);
   const l = D.prospects.filter(x => !f || x.product === f);
   $('lista').replaceChildren(...(l.length ? l.slice(0, 200).map(x => { const it = el('div', 'item'), a = el('div'), b = el('div', 'row');
-    a.append(el('b', '', x.name), el('p', 'muted', [x.product, x.city, ETAPAS[x.stage], temContato(x) ? '' : 'sem contato'].filter(Boolean).join(' • ')));
+    a.append(el('b', '', x.name), el('p', 'muted', [x.product, x.city, ETAPAS[x.stage], temContato(x) ? '' : 'sem contato', x.alert && !['ganho', 'parar'].includes(x.stage) ? '⚠️ telefone suspeito' : ''].filter(Boolean).join(' • ')));
     b.append(bt('Abrir', () => { escolhido = x.id; vender(); $('cartao').scrollIntoView({ behavior: 'smooth' }); })); it.append(a, b); return it; }) : [vazio('Nenhum cliente ainda. Comece em "Buscar clientes".')]));
 }
 function cartao(c) {
@@ -204,6 +205,7 @@ function cartao(c) {
   const o = V.ofertas[c.product], fim = ['ganho', 'parar'].includes(c.stage), falando = ['respondeu', 'negociando'].includes(c.stage);
   const passo = falando ? 'Hora de fechar' : c.contacts === 0 ? '1ª mensagem' : c.contacts === 1 ? '2ª mensagem' : c.contacts === 2 ? 'Última mensagem' : 'Já recebeu 3 mensagens';
   k.append(el('p', 'muted', `${c.product} • ${ETAPAS[c.stage]}`), el('h2', '', c.name), el('p', '', [c.address || c.city, c.phone || (c.whatsapp && '+' + c.whatsapp), c.email].filter(Boolean).join(' • ')));
+  if (c.alert) k.append(el('p', 'err', '⚠️ ' + c.alert + ' Confira na internet antes de chamar.'));
   const jaOutro = outro(c); if (jaOutro) k.append(el('p', 'err', `Esta empresa já recebeu mensagem sobre o ${jaOutro.product} há menos de 30 dias. Melhor esperar.`));
   if (!o || fim) { k.append(vazio(fim ? ETAPAS[c.stage] + '.' : 'Este software ainda não foi lançado.')); return; }
   const pode = falando || (c.contacts < D.maxContacts && (c.contacts > 0 || D.today < D.daily));
@@ -227,7 +229,7 @@ function cartao(c) {
     const l = el('div', 'row'), salvar = () => agir({ action: 'cliente', id: c.id, stage: s.etapa, note: [c.note, dia(new Date()) + ': ' + q.value.trim()].filter(Boolean).join('\n').slice(-1000) });
     if (c.whatsapp) { const a = el('a', 'bt go', 'Responder no WhatsApp'); a.target = '_blank'; a.rel = 'noopener'; a.href = '#'; a.onclick = () => { a.href = `https://wa.me/${c.whatsapp}?text=${encodeURIComponent(t2.value)}`; escolhido = s.parar ? null : c.id; setTimeout(salvar, 0); }; l.append(a); }
     else l.append(bt('Copiar e salvar', async () => { try { await navigator.clipboard.writeText(t2.value); } catch {} escolhido = s.parar ? null : c.id; salvar(); }, 'go'));
-    saida.replaceChildren(el('h3', '', s.parar ? 'Ele não quer contato. Ao responder, ele sai da lista.' : 'Resposta sugerida'), t2, l); }));
+    saida.replaceChildren(el('h3', '', s.errado ? 'O número não é dessa empresa. Ao responder, ele sai da lista.' : s.parar ? 'Ele não quer contato. Ao responder, ele sai da lista.' : 'Resposta sugerida'), t2, l); }));
   k.append(q, r2, saida);
 
   const d = el('details'); d.append(el('summary', '', 'Roteiro para ligar e fechar')); const dl = el('dl'); V.ligacao(c).forEach(([a, b]) => dl.append(el('dt', '', a), el('dd', '', b))); d.append(dl); k.append(d);
@@ -258,7 +260,7 @@ $('fb').onsubmit = async e => {
     const semZap = D.prospects.filter(c => c.product === produto && c.website && !c.whatsapp && !c.checked && c.stage === 'novo');
     for (let i = 0; i < semZap.length; i++) { s.textContent = `${r.saved} clientes novos. Procurando WhatsApp e e-mail nos sites: ${i + 1} de ${semZap.length}.`; try { await api({ action: 'contatos', id: semZap[i].id }); } catch {} if (!token) return; }
     if (semZap.length) await carregar();
-    s.textContent = r.saved ? `Pronto: ${r.saved} clientes novos na lista.` : r.found ? `Encontrei ${r.found} empresas, mas nenhuma nova com contato. Tente outro tipo de cliente ou outra cidade.` : 'Não encontrei empresas desse tipo nessa cidade. Tente outro tipo ou uma cidade maior.';
+    s.textContent = r.saved ? `Pronto: ${r.saved} clientes novos na lista.${r.base ? ' Base da Receita: ' + r.base.split('-').reverse().join('/') + '.' : ''}` : r.found ? `Encontrei ${r.found} empresas, mas nenhuma nova com contato. Tente outro tipo de cliente ou outra cidade.` : 'Não encontrei empresas desse tipo nessa cidade. Tente outro tipo ou uma cidade maior.';
     if (r.saved) { $('filtro').value = produto; escolhido = null; vender(); s.append(' ', bt('Começar a vender', () => aba('vender'), 'go')); }
   } catch (x) { s.className = 'err'; s.textContent = x.message; }
   b.disabled = false;
