@@ -55,7 +55,7 @@
     .menu a{opacity:.9}
     .menu a:hover{opacity:1}
     .cta{padding:10px 16px;border-radius:12px;background:linear-gradient(135deg,var(--brand),var(--brand-2));font-weight:700;box-shadow:var(--shadow)}
-    .burger{display:none;flex-direction:column;gap:5px}
+    .burger{display:none;flex-direction:column;gap:5px;background:none;border:0;padding:12px 8px;cursor:pointer}
     .burger span{width:26px;height:2px;background:#cfe0ff;border-radius:2px}
 
     /* ======= Hero ======= */
@@ -143,6 +143,19 @@
       .services,.grid-cards,.testi{grid-template-columns:repeat(2,1fr)}
       .contact{grid-template-columns:1fr}
     }
+    /* Programa de parceria */
+    .faixa{display:block;background:#ffc94d;color:#1d1400;text-align:center;padding:12px 16px;line-height:1.3}
+    .faixa>span{display:inline}.faixa span span{text-decoration:underline;text-underline-offset:3px}.faixa:hover{background:#ffd56e}
+    .menu a.mp{color:#ffc94d;font-weight:700;opacity:1}
+    .pr{display:grid;grid-template-columns:.8fr 1.2fr;background:#ffc94d;color:#1d1400;border-radius:24px;overflow:hidden}
+    .pr-n{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:32px 20px;background:#ffb627;font-weight:700;font-size:1.15rem}
+    .pr-n strong{font-size:clamp(5.2rem,12vw,9rem);line-height:.95;letter-spacing:-.05em;font-weight:900}
+    .pr-t{padding:36px 36px 30px}.pr-t h2{margin:0 0 10px;font-size:clamp(1.55rem,3vw,2.2rem);line-height:1.15;text-wrap:balance}.pr-t p{margin:0 0 14px;line-height:1.5}
+    .pr-t ul{list-style:none;margin:0 0 20px;padding:0}.pr-t li{padding:9px 0;border-top:1px solid rgba(29,20,0,.2)}.pr-t small{display:block;margin-top:12px;font-size:.9rem}
+    .pr-b{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 24px;border-radius:14px;background:#1d1400;color:#fff;font-weight:800}.pr-b:hover{background:#3a2a05}
+    .faixa:focus-visible,.pr-b:focus-visible{outline:3px solid #2a7df0;outline-offset:3px}
+    @media (min-width:641px) and (max-width:1120px){.menu{gap:14px;font-size:.88rem}.menu a[href="#sobre"],.menu a[href="#servicos"],.menu a[href="#teste"]{display:none}}
+    @media (max-width:760px){.pr{grid-template-columns:1fr}.pr-n{padding:24px 20px 20px}.pr-t{padding:24px 20px}.pr-b{width:100%}.hero{padding-top:36px}}
     #monte{scroll-margin-top:44px}
     .mt{display:grid;grid-template-columns:1.5fr 1fr;gap:40px;align-items:center}
     .mt-esc label{display:block;font-weight:700;margin-bottom:8px}.mt-esc textarea{display:block;width:100%;padding:14px;border-radius:14px;border:1px solid var(--stroke);background:var(--card);color:var(--text);font:inherit;resize:vertical}.mt-esc textarea::placeholder{color:#8494b5}.mt-esc .btn{width:100%;justify-content:center;margin-top:10px;cursor:pointer;font:inherit;font-weight:800}
@@ -179,13 +192,13 @@
         <span>Veiga Softwares</span>
       </a>
       <nav class="menu" id="menu">
+        <a href="/parceiros/" class="mp">Seja parceiro</a>
         <a href="#monte">Monte seu software</a>
         <a href="#sobre">Sobre</a>
         <a href="#teste">Teste agora</a>
         <a href="#softwares">Softwares</a>
         <a href="#servicos">Serviços</a>
         <a href="#sob-medida">Sob medida</a>
-        <a href="/parceiros/">Seja parceiro</a>
         <a href="#contato" class="cta">Peça seu software</a>
       </nav>
       <button class="burger" id="burger" aria-label="Abrir menu">
@@ -193,6 +206,7 @@
       </button>
     </div>
   </header>
+  <a class="faixa" href="/parceiros/"><span><b>Indique e ganhe 25% todo mês.</b> <span>Seja parceiro</span></span></a>
 
   <!-- Hero -->
   <section class="hero">
@@ -248,6 +262,22 @@
         <div class="mt-cel" aria-hidden="true"><div class="mt-bar">Sua empresa</div><div class="mt-tela" id="mtTela"></div></div>
         <div class="mt-preco" aria-hidden="true"><small>Exemplo ao vivo</small><b id="mtPreco">R$ 9.000</b></div>
       </a>
+    </div>
+  </section>
+
+  <!-- Programa de parceria -->
+  <section id="parceria">
+    <div class="container">
+      <div class="pr">
+        <div class="pr-n"><span>Você ganha</span><strong>25%</strong><span>todo mês, por Pix</span></div>
+        <div class="pr-t">
+          <h2>Seja parceiro: indique um software e ganhe todo mês</h2>
+          <p>Conhece um síndico, uma vidraçaria ou uma empresa que precisa de clientes? Você indica, a gente cuida do resto. Enquanto o cliente pagar, você recebe.</p>
+          <ul><li><b>R$ 29,50</b> por condomínio no Real Condominimo</li><li><b>Até R$ 174,75</b> por vidraçaria no FX</li><li><b>Até R$ 74,25</b> por empresa no Client Prospect</li></ul>
+          <a class="pr-b" href="/parceiros/">Quero ser parceiro, é grátis</a>
+          <small>Valores por mês, para cada cliente que pagar a mensalidade.</small>
+        </div>
+      </div>
     </div>
   </section>
 
