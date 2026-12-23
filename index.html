@@ -152,7 +152,7 @@
     .pr-n strong{font-size:clamp(5.2rem,12vw,9rem);line-height:.95;letter-spacing:-.05em;font-weight:900}
     .pr-t{padding:36px 36px 30px}.pr-t h2{margin:0 0 10px;font-size:clamp(1.55rem,3vw,2.2rem);line-height:1.15;text-wrap:balance}.pr-t p{margin:0 0 14px;line-height:1.5}
     .pr-t ul{list-style:none;margin:0 0 20px;padding:0}.pr-t li{padding:9px 0;border-top:1px solid rgba(29,20,0,.2)}.pr-t small{display:block;margin-top:12px;font-size:.9rem}
-    .pr-b{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 24px;border-radius:14px;background:#1d1400;color:#fff;font-weight:800}.pr-b:hover{background:#3a2a05}
+    .pr-b{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 24px;border-radius:14px;background:#1d1400;color:#fff;font-weight:800}.pr-b:hover{background:#3a2a05}.pr-bs{display:flex;flex-wrap:wrap;gap:10px}.pr-b[hidden]{display:none}.pr-d{background:none;border:2px solid #1d1400;color:#1d1400;font:inherit;font-weight:700;cursor:pointer}.pr-d:hover{background:rgba(29,20,0,.1)}
     .faixa:focus-visible,.pr-b:focus-visible{outline:3px solid #2a7df0;outline-offset:3px}
     @media (min-width:641px) and (max-width:1120px){.menu{gap:14px;font-size:.88rem}.menu a[href="#sobre"],.menu a[href="#servicos"],.menu a[href="#teste"]{display:none}}
     @media (max-width:760px){.pr{grid-template-columns:1fr}.pr-n{padding:24px 20px 20px}.pr-t{padding:24px 20px}.pr-b{width:100%}.hero{padding-top:36px}}
@@ -274,7 +274,7 @@
           <h2>Seja parceiro: indique um software e ganhe todo mês</h2>
           <p>Conhece um síndico, uma vidraçaria ou uma empresa que precisa de clientes? Você indica, a gente cuida do resto. Enquanto o cliente pagar, você recebe.</p>
           <ul><li><b>R$ 29,50</b> por condomínio no Real Condominimo</li><li><b>Até R$ 174,75</b> por vidraçaria no FX</li><li><b>Até R$ 74,25</b> por empresa no Client Prospect</li></ul>
-          <a class="pr-b" href="/parceiros/">Quero ser parceiro, é grátis</a>
+          <div class="pr-bs"><a class="pr-b" href="/parceiros/">Quero ser parceiro, é grátis</a><button class="pr-b pr-d" type="button" data-veiguinha hidden>Tirar dúvidas com o Veiguinha</button></div>
           <small>Valores por mês, para cada cliente que pagar a mensalidade.</small>
         </div>
       </div>
@@ -558,8 +558,8 @@
     new IntersectionObserver(([e]) => { clearInterval(timer); if (e.isIntersecting) timer = setInterval(passo, 1300); }).observe(tela);
   })();
   </script>
-  <script src="assets/produtos.js?v=2" defer></script>
-  <script src="assets/veiguinha.js" defer></script>
+  <script src="assets/produtos.js?v=3" defer></script>
+  <script src="assets/veiguinha.js?v=2" defer></script>
   <script src="assets/contador.js" defer></script>
 </body>
 </html>

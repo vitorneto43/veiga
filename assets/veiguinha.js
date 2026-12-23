@@ -20,6 +20,44 @@
     { id: 'oi', chaves: ['oi', 'ola', 'bom dia', 'boa tarde', 'boa noite', 'opa', 'eai'] }
   ];
 
+  // Programa de parceria. As regras completas ficam em /parceiros: mudou lá, mude aqui.
+  const PARCERIA = [
+    { id: 'como', t: 'Como funciona?', r: 'Você se cadastra de graça, indica uma empresa e acompanha tudo no seu painel. Quando ela assina e paga, você ganha 25% da mensalidade, todo mês, enquanto ela continuar pagando.',
+      chaves: ['como funciona', 'funciona', 'o que e', 'parceria', 'parceiro', 'parceiros', 'programa', 'explica', 'renda extra', 'trabalhar', 'revender', 'revenda', 'afiliado', 'afiliados', 'representante'] },
+    { id: 'quanto', t: 'Quanto eu ganho?', r: 'Você ganha 25% do que o cliente pagar, todo mês:\n\n• Real Condominimo: R$ 29,50\n• FX: de R$ 37,25 a R$ 174,75\n• Client Prospect: R$ 24,25 ou R$ 74,25\n\nÉ por cliente. Com 10 vidraçarias no plano Pro do FX, por exemplo, são R$ 747,50 por mês.',
+      chaves: ['quanto', 'quanto ganho', 'quanto eu ganho', 'ganho', 'ganhar', 'comissao', 'comissoes', 'porcentagem', '25', 'valor', 'valores', 'todo mes'] },
+    { id: 'quando', t: 'Quando e como recebo?', r: 'Por Pix. A comissão é liberada 7 dias depois que o cliente paga, para o caso de ele pedir o dinheiro de volta. Depois disso, a equipe faz o Pix. Cadastre a sua chave no painel do parceiro.',
+      chaves: ['quando', 'recebo', 'receber', 'como recebo', 'quando recebo', 'pix', 'chave', 'pagamento', 'pagam', 'cai', 'demora', 'prazo para receber', 'dias'] },
+    { id: 'indicar', t: 'Como faço uma indicação?', r: 'São dois jeitos. No seu painel, coloque o nome da empresa e o WhatsApp ou o e-mail dela. Ou mande o seu link: quem abrir e preencher já fica como indicação sua. Avise a pessoa antes de passar o contato dela.',
+      chaves: ['indicar', 'indico', 'indicacao', 'indicacoes', 'fazer uma indicacao', 'como indico', 'link', 'meu link', 'cadastrar cliente', 'quem indicar'] },
+    { id: 'prova', t: 'Como sabem que fui eu?', r: 'O sistema compara o e-mail, o telefone e o CNPJ da sua indicação com os clientes de cada software. Por isso, peça para o cliente usar no cadastro o mesmo contato que você colocou. Se ficar dúvida, a equipe confere.',
+      chaves: ['como sabem', 'como voces sabem', 'sabem que fui eu', 'fui eu', 'provar', 'prova', 'garantia', 'quem indicou', 'conferem', 'confere', 'rastreia', 'enganar', 'passar a perna'] },
+    { id: 'quais', t: 'Quais softwares posso indicar?', r: 'Três, que já estão funcionando:\n\n• Real Condominimo, para condomínios\n• FX, para vidraçarias\n• Client Prospect, para quem precisa de clientes\n\nOs outros softwares e os projetos sob medida não fazem parte do programa por enquanto.',
+      chaves: ['quais', 'quais softwares', 'qual software', 'softwares', 'produtos', 'sob medida', 'search to sold', 'ainulon', 'outros', 'o que posso indicar'] },
+    { id: 'custo', t: 'Preciso pagar algo?', r: 'Não. O cadastro é grátis e você não compra nada. E o seu cliente não paga nada a mais por ter vindo por você.',
+      chaves: ['pagar algo', 'pagar alguma coisa', 'gratis', 'gratuito', 'de graca', 'custa', 'taxa', 'investir', 'preciso pagar', 'paga a mais', 'mais caro', 'investimento'] },
+    { id: 'piramide', r: 'Não é pirâmide. Ninguém paga para entrar e ninguém ganha por chamar outros parceiros. A comissão só existe quando um cliente paga por um software.',
+      chaves: ['piramide', 'golpe', 'confiavel', 'seguro', 'e verdade', 'verdade', 'marketing multinivel', 'fraude', 'serio', 'mentira', 'chamar parceiros', 'chamar amigos'] },
+    { id: 'quem', t: 'Quem pode participar?', r: 'Qualquer pessoa com 18 anos ou mais. Não pedimos CNPJ no cadastro, só nome, WhatsApp e e-mail. O parceiro é independente: não é funcionário e cuida dos próprios impostos.',
+      chaves: ['quem pode', 'posso participar', 'participar', 'cnpj', 'mei', 'idade', '18 anos', 'menor', 'emprego', 'funcionario', 'vinculo', 'carteira assinada', 'imposto', 'impostos', 'nota fiscal', 'empresa', 'outro estado', 'cidade'] },
+    { id: 'prazo', r: 'A indicação vale por 90 dias. Se a empresa virar cliente nesse tempo, a comissão é sua em todos os pagamentos seguintes. Quem indicou primeiro fica com a indicação.',
+      chaves: ['90 dias', 'validade', 'vale', 'quanto tempo', 'tempo', 'vence', 'expira', 'primeiro', 'outra pessoa indicou', 'ja foi indicado', 'mesma empresa', 'repetida', 'ate quando'] },
+    { id: 'naovale', r: 'Não vale indicar você mesmo nem uma empresa que já era cliente. O teste grátis também não gera comissão: ela começa no primeiro pagamento.',
+      chaves: ['eu mesmo', 'me indicar', 'minha empresa', 'minha propria', 'propria empresa', 'ja e cliente', 'ja era cliente', 'teste gratis', 'nao vale', 'parente'] },
+    { id: 'desistiu', r: 'Se o cliente cancelar, você para de receber dali para a frente. O que você já ganhou continua seu. Só se ele receber o dinheiro de volta é que aquela comissão é cancelada.',
+      chaves: ['desistir', 'desistiu', 'cancelar', 'cancelou', 'cancela', 'parar de pagar', 'parou de pagar', 'dinheiro de volta', 'reembolso', 'se ele sair'] },
+    { id: 'material', r: 'Tem sim! No seu painel, em "Textos prontos para divulgar", você encontra o texto para o WhatsApp já com o seu link e o vídeo de cada software para baixar.',
+      chaves: ['material', 'texto', 'textos', 'video', 'videos', 'divulgar', 'divulgacao', 'mensagem pronta', 'o que falo', 'o que eu falo', 'postar', 'status', 'instagram'] },
+    { id: 'limite', r: 'Não tem limite de clientes nem de ganho. Só há um limite de 40 indicações novas por dia, para evitar spam.', chaves: ['limite', 'maximo', 'quantos', 'quantas', 'quantos clientes', 'quantas indicacoes'] },
+    { id: 'cadastro', t: 'Como me cadastro?', r: 'Toque no botão abaixo e preencha nome, WhatsApp, e-mail e uma senha. O seu painel abre na hora, com o seu link.', chaves: ['cadastro', 'cadastrar', 'me cadastrar', 'me cadastro', 'inscrever', 'inscricao', 'quero ser', 'quero ser parceiro', 'ser parceiro', 'virar parceiro', 'entrar', 'comecar', 'participo'] },
+    { id: 'ajuda', r: 'Essa a equipe resolve com você no WhatsApp. Conte o seu nome, o e-mail do cadastro e o que aconteceu.', humano: true,
+      chaves: ['senha', 'esqueci', 'esqueci a senha', 'esqueci minha senha', 'nao recebi', 'nao caiu', 'nao apareceu', 'nao aparece', 'sumiu', 'erro', 'nao consigo', 'nao funciona', 'problema', 'apagar meus dados', 'sair do programa', 'recusada', 'nao valeu'] }
+  ];
+  const CHAMA_PARCERIA = ['parceria', 'parceiro', 'parceiros', 'parceira', 'comissao', 'comissoes', 'indicar', 'indico', 'indicacao', 'indicacoes', 'afiliado', 'afiliados', 'revender', 'revenda', 'renda extra', 'ganhar dinheiro', 'quanto ganho', 'quanto eu ganho', 'piramide', 'ganhar 25', 'representante'];
+  const GANHO = { 'Real Condominimo': 'Você ganha R$ 29,50 por mês por condomínio. Ele paga R$ 118 e pode testar 15 dias grátis.', 'FX': 'Você ganha por mês, por vidraçaria: R$ 37,25 no plano Essencial, R$ 74,75 no Pro ou R$ 174,75 no Enterprise. Ela pode testar 14 dias grátis.',
+    'Client Prospect': 'Você ganha por mês, por empresa: R$ 24,25 no plano Pro ou R$ 74,25 no Empresa. O plano grátis não gera comissão.' };
+  const NA_PARCERIA = /^\/parceiros/.test(location.pathname);
+
   const norm = t => ' ' + String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
   const pontos = (txt, chaves) => chaves.reduce((s, c) => s + (txt.includes(' ' + norm(c).trim() + ' ') ? norm(c).trim().split(' ').length : 0), 0);
   const melhor = (txt, lista, extra) => {
@@ -77,7 +115,7 @@
   const ok = el('button', '', 'Enviar'); say.append(inp, ok); box.append(topo, log, say);
   document.body.append(abrir, box);
 
-  let atual = null, comecou = false;
+  let atual = null, comecou = false, parceria = false;
   const conversa = [];
   const descer = n => { log.scrollTop = Math.max(0, n.offsetTop - log.offsetTop - 60); };
   const fala = (t, quem = 'bot') => { const m = el('div', 'vg-m ' + quem, t); log.append(m); descer(m); conversa.push((quem === 'eu' ? 'Cliente: ' : 'Veiguinha: ') + t); };
@@ -95,24 +133,53 @@
   const zap = t => ZAP + encodeURIComponent(t);
 
   const op = {
-    menu: { t: 'Ver outro software', f: () => inicio('O que você quer resolver?') },
+    menu: { t: 'Ver os softwares', f: () => inicio('O que você quer resolver?') },
     contato: { t: 'Quero que me chamem', f: () => formulario() },
     aviso: { t: 'Quero ser avisado', go: true, f: () => formulario() },
     preco: { t: 'Quanto custa?', f: () => responder('preco') },
-    humano: { t: 'Falar no WhatsApp', get href() { return zap('Olá! Vim do chat do Veiguinha' + (atual ? ' e quero saber sobre: ' + atual.nome : '')); } }
+    humano: { t: 'Falar no WhatsApp', get href() { return zap('Olá! Vim do chat do Veiguinha' + (parceria ? ' e quero saber sobre a parceria' : atual ? ' e quero saber sobre: ' + atual.nome : '')); } }
   };
   const ir = p => ({ t: p.botao, go: true, href: p.link, f: () => evento('link', p.nome) });
   const acoes = (p, semPreco) => p.status === 'ar' ? [ir(p), ...(semPreco ? [] : [op.preco]), op.contato, op.menu]
     : p.status === 'breve' ? [op.aviso, op.menu] : [{ ...op.contato, t: 'Pedir uma proposta', go: true }, op.humano, op.menu];
 
   function inicio(t) {
-    atual = null; fala(t);
+    atual = null; parceria = false; fala(t);
     opcoes([['Cuidar do condomínio', 'Real Condominimo'], ['Conseguir clientes', 'Client Prospect'], ['Encontrar imóveis', 'Search to Sold'], ['Divulgar meu site', 'Ainulon'],
       ['Mexer com PDF', 'We Love PDF'], ['Melhorar meu currículo', 'ATS Inteligente'], ['Criar meu software', 'Software sob medida']]
-      .map(([t, n]) => ({ t, f: () => produto(PRODUTOS.find(p => p.nome === n)) })).concat({ t: 'Ver todos', f: () => responder('lista') }));
+      .map(([t, n]) => ({ t, f: () => produto(PRODUTOS.find(p => p.nome === n)) })).concat({ t: 'Ser parceiro e ganhar 25%', go: true, f: () => falarParceria() }, { t: 'Ver todos', f: () => responder('lista') }));
   }
+  /* ---------- programa de parceria ---------- */
+  const irCadastro = { t: 'Quero ser parceiro', go: true, f: () => evento('link', '') };
+  if (NA_PARCERIA) Object.assign(irCadastro, { f: () => { fechar(); const c = document.getElementById('cadastro'); if (c && c.offsetParent) { c.scrollIntoView(); document.getElementById('cNome').focus({ preventScroll: true }); } } });
+  else irCadastro.href = '/parceiros/#cadastro';
+  const jaDisse = new Set();
+  function falarParceria(q) {
+    parceria = true; atual = null;
+    const x = q || PARCERIA[0]; jaDisse.add(x.id); fala(x.r);
+    const jaE = NA_PARCERIA && document.getElementById('dentro') && !document.getElementById('dentro').hidden;
+    const mais = PARCERIA.filter(y => y.t && !jaDisse.has(y.id)).slice(0, 4).map(y => ({ t: y.t, f: () => falarParceria(y) }));
+    opcoes(x.humano ? [{ ...op.humano, href: op.humano.href, go: true }, ...mais.slice(0, 2)] : [...(jaE ? [] : [irCadastro]), ...mais, { t: op.humano.t, href: op.humano.href }, ...(NA_PARCERIA ? [] : [op.menu])]);
+  }
+  function entenderParceria(txt) { // devolve true quando a pergunta é da parceria
+    const chamou = pontos(txt, CHAMA_PARCERIA) > 0;
+    if (!parceria && !chamou) return false;
+    if (/ (humano|atendente|falar com alguem|whatsapp|pessoa de verdade) /.test(txt)) { parceria = true; fala('Claro. No WhatsApp você fala direto com a equipe da Veiga Softwares.'); opcoes([{ t: op.humano.t, href: op.humano.href, go: true }]); return true; }
+    // Quer comprar, e não indicar: volta para o atendimento de vendas
+    if (!NA_PARCERIA && !chamou && (/ (preciso de um|preciso de uma|quero um|quero uma|comprar|contratar|assinar) /.test(txt) || (acharProduto(txt) && !GANHO[acharProduto(txt).nome]))) { parceria = false; return false; }
+    const q = melhor(txt, PARCERIA), p = PRODUTOS.find(y => GANHO[y.nome] && txt.includes(norm(y.nome)));
+    if (p && (!q || ['quanto', 'quais', 'indicar', 'como'].includes(q.id))) { parceria = true; atual = null; fala(`${p.nome}: ${GANHO[p.nome]}`); opcoes([irCadastro, ...PARCERIA.filter(y => ['quando', 'indicar'].includes(y.id)).map(y => ({ t: y.t, f: () => falarParceria(y) }))]); return true; }
+    if (q) { falarParceria(q); return true; }
+    const r = melhor(txt, RESPOSTAS);
+    if (r && ['oi', 'obrigado', 'robo'].includes(r.id)) { if (r.id === 'oi') { fala('Oi! Pode perguntar o que quiser sobre a parceria.'); return true; } responder(r.id); return true; }
+    if (!NA_PARCERIA && (acharProduto(txt) || r)) { parceria = false; return false; } // mudou de assunto
+    fala('Essa eu não sei responder. Escolha uma pergunta ou fale com a equipe.');
+    opcoes([{ t: op.humano.t, href: op.humano.href, go: true }, ...PARCERIA.filter(y => y.t).slice(0, 5).map(y => ({ t: y.t, f: () => falarParceria(y) }))]);
+    return true;
+  }
+
   function produto(p, comPreco) {
-    atual = p; evento('interesse', p.nome);
+    parceria = false; atual = p; evento('interesse', p.nome);
     fala(p.status === 'medida' ? p.resumo : `${p.nome}: ${p.resumo}`);
     if (p.status === 'breve') fala('Ele ainda não foi lançado. Deixe o seu contato e a gente avisa quando entrar no ar.');
     else if (comPreco) fala(p.preco);
@@ -142,7 +209,8 @@
     if (id === 'oi') return inicio('Olá! O que você quer resolver?');
   }
   function entender(t) {
-    const txt = norm(t), r = melhor(txt, RESPOSTAS), p = acharProduto(txt);
+    const txt = norm(t); if (entenderParceria(txt)) return;
+    const r = melhor(txt, RESPOSTAS), p = acharProduto(txt);
     if (r && ['humano', 'problema', 'robo'].includes(r.id)) { if (p) atual = p; return responder(r.id); }
     if (p && p !== atual) return r && r.id === 'preco' ? produto(p, true) : produto(p);
     if (r && !(r.id === 'oi' && atual)) return responder(r.id);
@@ -179,11 +247,18 @@
     log.append(f); descer(f);
   }
 
-  abrir.addEventListener('click', () => {
+  const OLA = 'Oi! Eu sou o Veiguinha, o atendente automático da Veiga Softwares. ';
+  const mostrar = sobreParceria => {
     box.hidden = false; abrir.hidden = true;
-    if (!comecou) { comecou = true; evento('abriu'); inicio('Oi! Eu sou o Veiguinha, o atendente automático da Veiga Softwares. O que você quer resolver?'); }
+    const novo = !comecou; if (novo) { comecou = true; evento('abriu'); }
+    if (sobreParceria && !parceria || novo && NA_PARCERIA) {
+      parceria = true; atual = null; fala((novo ? OLA : '') + 'Pergunte o que quiser sobre a parceria.');
+      opcoes(PARCERIA.filter(y => y.t).slice(0, 6).map(y => ({ t: y.t, f: () => falarParceria(y) })));
+    } else if (novo) { inicio(OLA + 'O que você quer resolver?'); }
     if (matchMedia('(min-width:700px)').matches) inp.focus(); else x.focus();
-  });
+  };
+  abrir.addEventListener('click', () => mostrar());
+  document.querySelectorAll('[data-veiguinha]').forEach(b => { b.hidden = false; b.addEventListener('click', () => mostrar(true)); });
   const fechar = () => { box.hidden = true; abrir.hidden = false; abrir.focus(); };
   x.addEventListener('click', fechar);
   box.addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });
