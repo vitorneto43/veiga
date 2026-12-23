@@ -33,6 +33,8 @@ h2{font-size:1.15rem;margin:28px 0 10px}
 .cd{height:24px;background:repeating-linear-gradient(90deg,#172033 0 2px,#fff 2px 4px,#172033 4px 7px,#fff 7px 9px)}
 .pers{display:grid;gap:12px;margin-top:22px}.pers label{display:grid;gap:6px;font-weight:600}.pers input[type=text]{padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--card);width:100%;font-size:1rem}
 .cores{display:flex;gap:10px}.cores button{width:40px;height:40px;border-radius:50%;border:3px solid transparent;background:var(--c);box-shadow:0 0 0 1px var(--line)}.cores button[aria-pressed=true]{border-color:#fff}
+.aj{display:block;color:var(--soft);margin-bottom:9px}#txt{display:block;width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);font:inherit;resize:vertical}#txt::placeholder{color:#8494b5}.ad{width:100%;margin-top:9px;padding:14px;border:0;border-radius:12px;background:var(--txt);color:#0b0d12;font-weight:800}.resp{margin:10px 0 0;color:#5ff0cc}.resp:empty{display:none}.peds{display:grid;gap:9px;margin-top:10px}.peds:empty{display:none}.peds .op b{overflow-wrap:anywhere}.peds em small{display:inline;font-weight:400}
+.m>strong{overflow-wrap:anywhere}.vz{height:7px;border-radius:4px;background:#e4e9f3;margin-bottom:5px}.vz:nth-of-type(2){width:65%}
 .fs{display:grid;gap:9px}.f{display:flex;align-items:center;gap:12px}.f>span:first-child{flex:1;min-width:0}.f em{font-style:normal;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;color:#5ff0cc}.f:disabled{cursor:default;opacity:1;border-style:dashed}.f:disabled em{color:var(--soft)}
 .sug{color:#ffd36b;font-size:.8rem;font-weight:700}
 .pe{position:fixed;inset:auto 0 0;z-index:9;background:#10182a;border-top:1px solid #35435f;padding:10px 0 calc(10px + env(safe-area-inset-bottom))}.pe .w{display:flex;align-items:center;gap:14px}.pe p{margin:0;flex:1;line-height:1.2;min-width:0}.pe small{color:var(--soft)}.pe b{display:block;font-size:1.55rem;font-variant-numeric:tabular-nums}.pe b.sobe{animation:sobe .4s}@keyframes sobe{40%{color:var(--ok);transform:translateY(-3px)}}
@@ -51,14 +53,19 @@ h2{font-size:1.15rem;margin:28px 0 10px}
 <div class="ap cel" id="ap" aria-hidden="true"><div class="tela"><div class="barra" id="barra"></div><div class="meio"><div class="lado" id="lado"></div><div class="area" id="area"></div></div></div></div></div>
 <div>
 <div class="pers"><label>Nome da empresa ou do software<input type="text" id="nome" maxlength="28" placeholder="Ex.: Barbearia do João" autocomplete="organization"></label><div class="cores" id="cores" role="group" aria-label="Cor do sistema"></div></div>
-<h2 id="h2t">2. Onde vai funcionar?</h2><div class="fs" id="onde" role="group" aria-labelledby="h2t"></div>
-<h2 id="h3t">3. O que ele vai fazer?</h2><div class="fs" id="funcoes" role="group" aria-labelledby="h3t"></div>
+<h2 id="h0t">2. O que mais atrapalha no seu dia a dia?</h2>
+<form id="esc"><label for="txt" class="aj">Escreva do seu jeito, um pedido ou vários. O sistema entende, coloca na tela e soma no orçamento.</label>
+<textarea id="txt" rows="3" maxlength="1500" placeholder="Ex.: os clientes esquecem o horário, preciso controlar o estoque e calcular a comissão dos funcionários"></textarea>
+<button class="ad" type="submit">Colocar no meu software</button></form>
+<p id="resp" class="resp" role="status"></p><div class="peds" id="peds"></div>
+<h2 id="h2t">3. Onde vai funcionar?</h2><div class="fs" id="onde" role="group" aria-labelledby="h2t"></div>
+<h2 id="h3t">4. Quer acrescentar mais alguma coisa?</h2><div class="fs" id="funcoes" role="group" aria-labelledby="h3t"></div>
 <section class="res"><h2>Seu orçamento</h2><div id="lista" style="display:block;padding:0;border:0"></div>
 <p>É uma estimativa para você ter uma ideia. A Veiga Softwares confirma o valor e o prazo depois de entender os detalhes. Hospedagem, lojas de aplicativos, taxas de pagamento e uso de IA são custos mensais à parte.</p>
 <button class="ln" type="button" id="link">Copiar o link deste orçamento</button></section>
 </div></div></div>
 <div class="pe"><div class="w"><p><small>Estimativa</small><b id="total"></b><span class="sr" id="fala" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></span></p><a class="ir" id="zap" target="_blank" rel="noopener">Enviar no WhatsApp</a></div></div>
-<script src="/assets/orcamento.js"></script>
+<script src="/assets/orcamento.js?v=2"></script>
 <script>
 (()=>{
 const O=window.VEIGA_ORCAMENTO,$=i=>document.getElementById(i),R=n=>'R$ '+Math.round(n).toLocaleString('pt-BR');
@@ -89,12 +96,12 @@ cupons:l('VOLTEI10','10% off','tg'),
 nota:l('Nota 0231','Emitida','tg'),
 filiais:l('Loja Centro','Aberta','tg')+l('Loja Praia','Aberta','tg'),
 ia:`<div class="bl">Quanto vendi hoje?</div><div class="bl e">R$ 1.240, em 18 pedidos.</div>`};
-const S={t:O.tipos[0].id,f:new Set,o:new Set,n:'',c:0,v:'cel'};
+const S={t:O.tipos[0].id,f:new Set,o:new Set,p:[],x:'',n:'',c:0,v:'cel'};
 const tipo=()=>O.tipos.find(x=>x.id===S.t);
-function ler(){const p=new URLSearchParams(location.hash.slice(1));if(!p.has('t'))return;if(O.tipos.some(x=>x.id===p.get('t')))S.t=p.get('t');S.f=new Set((p.get('f')||'').split('.').filter(x=>F[x]));S.o=new Set((p.get('o')||'').split('.').filter(x=>O.onde.some(y=>y.id===x&&!y.fixo)));S.n=(p.get('n')||'').slice(0,28);const c=+p.get('c');if(COR[c])S.c=c;}
-function url(){const p=new URLSearchParams({t:S.t});if(S.f.size)p.set('f',[...S.f].join('.'));if(S.o.size)p.set('o',[...S.o].join('.'));if(S.n)p.set('n',S.n);if(S.c)p.set('c',S.c);return location.origin+location.pathname+'#'+p;}
+function ler(){const p=new URLSearchParams(location.hash.slice(1));if(!p.has('t'))return;if(O.tipos.some(x=>x.id===p.get('t')))S.t=p.get('t');S.f=new Set((p.get('f')||'').split('.').filter(x=>F[x]));S.o=new Set((p.get('o')||'').split('.').filter(x=>O.onde.some(y=>y.id===x&&!y.fixo)));S.n=(p.get('n')||'').slice(0,28);S.p=(p.get('p')||'').split('|').map(x=>x.trim().slice(0,90)).filter(Boolean).slice(0,15).map(nome=>({nome,preco:O.precoPedido(nome)}));const c=+p.get('c');if(COR[c])S.c=c;}
+function url(){const p=new URLSearchParams({t:S.t});if(S.f.size)p.set('f',[...S.f].join('.'));if(S.o.size)p.set('o',[...S.o].join('.'));if(S.p.length)p.set('p',S.p.map(x=>x.nome).join('|'));if(S.n)p.set('n',S.n);if(S.c)p.set('c',S.c);return location.origin+location.pathname+'#'+p;}
 const extras=()=>[...S.f].filter(id=>!tipo().vem.includes(id));
-const itens=()=>[[tipo().nome+' (base)',tipo().base],...O.onde.filter(x=>S.o.has(x.id)).map(x=>[x.nome,x.preco]),...extras().map(id=>[F[id].nome,F[id].preco])];
+const itens=()=>[[tipo().nome+' (base)',tipo().base],...O.onde.filter(x=>S.o.has(x.id)).map(x=>[x.nome,x.preco]),...extras().map(id=>[F[id].nome,F[id].preco]),...S.p.map(x=>[x.nome,x.preco,1])];
 const soma=()=>itens().reduce((a,x)=>a+x[1],0);
 let visto=0,raf;
 function conta(para){cancelAnimationFrame(raf);const de=visto,t0=performance.now();visto=para;const b=$('total');if(matchMedia('(prefers-reduced-motion:reduce)').matches||de===para){b.textContent=R(para);return}
@@ -102,8 +109,8 @@ function conta(para){cancelAnimationFrame(raf);const de=visto,t0=performance.now
 function tela(novo){
  const ids=[...tipo().vem,...extras()];document.documentElement.style.setProperty('--cor',COR[S.c][1]);
  $('barra').textContent=S.n||tipo().nome;$('ap').className='ap '+S.v;
- $('lado').innerHTML='<div>Início</div>'+ids.map(i=>`<div>${esc(F[i].nome)}</div>`).join('');
- $('area').innerHTML='<div>'+ids.map(i=>`<div class="m${i===novo?' novo':''}" data-i="${i}"><strong>${esc(F[i].nome)}</strong>${T[i]||''}</div>`).join('')+'</div>';
+ $('lado').innerHTML='<div>Início</div>'+ids.map(i=>`<div>${esc(F[i].nome)}</div>`).join('')+S.p.map(x=>`<div>${esc(x.nome)}</div>`).join('');
+ $('area').innerHTML='<div>'+ids.map(i=>`<div class="m${i===novo?' novo':''}" data-i="${i}"><strong>${esc(F[i].nome)}</strong>${T[i]||''}</div>`).join('')+S.p.map((x,k)=>`<div class="m${novo==='p'+k?' novo':''}" data-i="p${k}"><strong>${esc(x.nome)}</strong><div class="vz"></div><div class="vz"></div><div class="bt">Abrir</div></div>`).join('')+'</div>';
  const n=novo&&$('area').querySelector(`[data-i="${novo}"]`);if(n)$('area').scrollTo({top:n.getBoundingClientRect().top-$('area').getBoundingClientRect().top+$('area').scrollTop-8,behavior:'smooth'});
  document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.v));}
 function lista(){
@@ -111,24 +118,43 @@ function lista(){
  $('onde').innerHTML=O.onde.map(x=>`<button type="button" class="op f" data-o="${x.id}" ${x.fixo?'disabled':''} aria-pressed="${!!x.fixo||S.o.has(x.id)}"><span><b>${esc(x.nome)}</b></span><em>${x.fixo?'Incluído':(S.o.has(x.id)?'✓ ':'+ ')+R(x.preco)}</em></button>`).join('');
  const t=tipo(),ord=[...t.vem,...t.combina,...O.funcoes.map(f=>f.id).filter(i=>!t.vem.includes(i)&&!t.combina.includes(i))];
  $('funcoes').innerHTML=ord.map(i=>{const f=F[i],v=t.vem.includes(i);return`<button type="button" class="op f" data-f="${i}" ${v?'disabled':''} aria-pressed="${v||S.f.has(i)}"><span><b>${esc(f.nome)}</b><small>${esc(f.diz)}</small>${t.combina.includes(i)?'<span class="sug">Combina com o seu</span>':''}</span><em>${v?'Incluído':(S.f.has(i)?'✓ ':'+ ')+R(f.preco)}</em></button>`}).join('');
+ $('peds').innerHTML=S.p.map((x,k)=>`<button type="button" class="op f" data-p="${k}" aria-pressed="true" aria-label="Tirar: ${esc(x.nome)}, ${R(x.preco)}"><span><b>${esc(x.nome)}</b><small>Feito para você. Valor de partida, a confirmar. Toque para tirar.</small></span><em>✓ ${R(x.preco)}</em></button>`).join('');
  $('cores').innerHTML=COR.map(([n,c],i)=>`<button type="button" data-c="${i}" aria-label="${n}" aria-pressed="${i===S.c}" style="--c:${c}"></button>`).join('');}
 function conto(){
- const its=itens(),s=soma();$('lista').innerHTML=its.map(([a,b])=>`<div><span>${esc(a)}</span><span>${R(b)}</span></div>`).join('')+`<div class="t"><span>Total estimado</span><span>${R(s)}</span></div>`;
+ const its=itens(),s=soma();$('lista').innerHTML=its.map(([a,b,c])=>`<div><span>${esc(a)}${c?' <small>(a confirmar)</small>':''}</span><span>${R(b)}</span></div>`).join('')+`<div class="t"><span>Total estimado</span><span>${R(s)}</span></div>`;
  conta(s);$('fala').textContent='Estimativa: '+R(s);
  const u=url();history.replaceState(null,'',u);
- $('zap').href='https://wa.me/'+O.whatsapp+'?text='+encodeURIComponent(`Olá! Montei um software no site da Veiga Softwares${S.n?' para '+S.n:''}:\n\n${its.map(([a,b])=>`• ${a}: ${R(b)}`).join('\n')}\n• Já incluído: ${tipo().vem.map(i=>F[i].nome).join(', ')}\n\nEstimativa: ${R(s)}\n\nVer na tela: ${u}`);}
+ $('zap').href='https://wa.me/'+O.whatsapp+'?text='+encodeURIComponent(`Olá! Montei um software no site da Veiga Softwares${S.n?' para '+S.n:''}:\n\n${its.map(([a,b,c])=>`• ${a}: ${R(b)}${c?' (a confirmar)':''}`).join('\n')}\n• Já incluído: ${tipo().vem.map(i=>F[i].nome).join(', ')}${S.x?'\n\nO que eu escrevi: '+S.x:''}\n\nEstimativa: ${R(s)}\n\nVer na tela: ${u}`);}
+const junta=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' e '+l.at(-1);
+function escreveu(texto){
+ S.x=(S.x+'\n'+texto.trim()).trim().slice(-800);
+ const e=O.entender(texto),msg=[];let novo=null;
+ if(e.tipo&&!S.f.size&&!S.p.length&&e.tipo!==S.t){S.t=e.tipo;msg.push(`Escolhi “${tipo().nome}” para começar.`)}
+ const vem=tipo().vem,ja=e.funcoes.filter(i=>vem.includes(i)||S.f.has(i)),nv=e.funcoes.filter(i=>!ja.includes(i));
+ nv.forEach(i=>{S.f.add(i);novo=i});e.onde.forEach(i=>S.o.add(i));
+ const iguais=new Set(S.p.map(x=>x.nome.toLowerCase())),pd=e.pedidos.filter(x=>!iguais.has(x.nome.toLowerCase())).slice(0,15-S.p.length);
+ pd.forEach(x=>{S.p.push(x);novo='p'+(S.p.length-1)});
+ const ac=[...nv.map(i=>F[i].nome),...e.onde.map(i=>O.onde.find(x=>x.id===i).nome)];
+ if(ac.length)msg.push('Acrescentei: '+junta(ac)+'.');
+ if(pd.length)msg.push(pd.length>1?`${pd.length} pedidos entraram como função feita para você.`:'O seu pedido entrou como função feita para você.');
+ if(ja.length)msg.push('Já está no seu: '+junta(ja.map(i=>F[i].nome))+'.');
+ const nada=!msg.length;if(nada)msg.push('Não entendi. Conte com mais detalhes o que o software precisa fazer.');
+ tudo(novo);$('resp').textContent=msg.join(' ');if(!nada)$('txt').value='';return !nada;}
+$('esc').addEventListener('submit',e=>{e.preventDefault();if($('txt').value.trim()){escreveu($('txt').value);$('txt').blur()}else $('txt').focus()});
 function tudo(novo,foco){lista();tela(novo);conto();if(foco)document.querySelector(foco)?.focus({preventScroll:true});}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.t){S.t=d.t;tudo(null,`[data-t="${d.t}"]`)}
  else if(d.f){const tem=S.f.has(d.f);tem?S.f.delete(d.f):S.f.add(d.f);tudo(tem?null:d.f,`[data-f="${d.f}"]`)}
  else if(d.o){S.o.has(d.o)?S.o.delete(d.o):S.o.add(d.o);S.v='cel';tudo(null,`[data-o="${d.o}"]`)}
+ else if(d.p){S.p.splice(+d.p,1);$('resp').textContent='';tudo();$('txt').focus({preventScroll:true})}
  else if(d.c){S.c=+d.c;tudo(null,`[data-c="${d.c}"]`)}
  else if(d.v){S.v=d.v;tela()}
  else if(b.id==='link'){const o='Copiar o link deste orçamento';navigator.clipboard?.writeText(url()).then(()=>b.textContent='Link copiado',()=>b.textContent='Não consegui copiar');setTimeout(()=>b.textContent=o,2000)}});
 $('nome').addEventListener('input',e=>{S.n=e.target.value.trim();tela();conto()});
 if(matchMedia('(min-width:900px)').matches)S.v='pc';
-const direto=/[#&]i=1/.test(location.hash);ler();$('nome').value=S.n;visto=soma();tudo();
+const direto=/[#&]i=1/.test(location.hash),pedido=new URLSearchParams(location.hash.slice(1)).get('q');ler();$('nome').value=S.n;visto=soma();tudo();
 // Veio da página inicial com o tipo já escolhido: vai direto para a tela
+if(pedido)escreveu(pedido);
 if(direto)requestAnimationFrame(()=>document.querySelector('.duas').scrollIntoView());
 })();
 </script></body></html>

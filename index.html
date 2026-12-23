@@ -145,6 +145,7 @@
     }
     #monte{scroll-margin-top:44px}
     .mt{display:grid;grid-template-columns:1.5fr 1fr;gap:40px;align-items:center}
+    .mt-esc label{display:block;font-weight:700;margin-bottom:8px}.mt-esc textarea{display:block;width:100%;padding:14px;border-radius:14px;border:1px solid var(--stroke);background:var(--card);color:var(--text);font:inherit;resize:vertical}.mt-esc textarea::placeholder{color:#8494b5}.mt-esc .btn{width:100%;justify-content:center;margin-top:10px;cursor:pointer;font:inherit;font-weight:800}
     .mt-op{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
     .mt-op a{display:block;padding:16px;border:1px solid var(--stroke);border-radius:14px;background:var(--card);transition:.2s}
     .mt-op a:hover{border-color:var(--brand);transform:translateY(-2px)}
@@ -233,7 +234,13 @@
     <div class="container mt">
       <div>
         <h2 class="section-title" style="margin-bottom:8px">Monte o seu software e veja o preço na hora</h2>
-        <p class="lead" style="margin:0 0 18px">Toque no que você quer criar. Depois é só escolher as funções: o sistema aparece na tela e o orçamento muda junto.</p>
+        <p class="lead" style="margin:0 0 18px">Conte do seu jeito ou escolha uma opção. O sistema aparece na tela e o orçamento cresce a cada escolha.</p>
+        <form class="mt-esc" id="mtEsc">
+          <label for="mtTxt">Escreva o que você precisa ou o que mais atrapalha o seu negócio</label>
+          <textarea id="mtTxt" rows="3" maxlength="1500" placeholder="Ex.: tenho uma barbearia, os clientes esquecem o horário e quero receber por Pix"></textarea>
+          <button class="btn primary" type="submit">Ver meu software e o preço</button>
+        </form>
+        <p class="lead" style="margin:22px 0 12px">Ou comece por um destes:</p>
         <div class="mt-op" id="mtOp"></div>
       </div>
       <a class="mt-demo" id="mtDemo" href="/monte-seu-software/" aria-label="Abrir o montador de software">
@@ -500,13 +507,14 @@
     // ===== Ano no rodapé
     document.getElementById('year').textContent = new Date().getFullYear();
   </script>
-  <script src="assets/orcamento.js"></script>
+  <script src="assets/orcamento.js?v=2"></script>
   <script>
   (() => {
     const O = window.VEIGA_ORCAMENTO, op = document.getElementById('mtOp'), tela = document.getElementById('mtTela'), preco = document.getElementById('mtPreco');
     if (!O || !op) return;
     const R = n => 'R$ ' + n.toLocaleString('pt-BR'), F = id => O.funcoes.find(f => f.id === id), el = (t, x) => Object.assign(document.createElement(t), { textContent: x });
     for (const t of O.tipos) { const a = document.createElement('a'); a.href = '/monte-seu-software/#t=' + t.id + '&i=1'; a.append(el('b', t.nome), el('small', t.para), el('span', 'A partir de ' + R(t.base))); op.append(a); }
+    document.getElementById('mtEsc').addEventListener('submit', e => { e.preventDefault(); const x = document.getElementById('mtTxt'), v = x.value.trim(); if (!v) return x.focus(); location.href = '/monte-seu-software/#' + new URLSearchParams({ t: 'outra', q: v, i: 1 }); });
     // Exemplo que se monta sozinho enquanto está na tela
     const t = O.tipos.find(x => x.id === 'delivery') || O.tipos[0], extras = [...t.combina, 'painel']; let n = 0, total = t.base, timer;
     document.getElementById('mtDemo').href = '/monte-seu-software/#t=' + t.id + '&i=1';
