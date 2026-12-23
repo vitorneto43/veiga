@@ -4,6 +4,10 @@ window.VEIGA_VENDAS = (() => {
   const POST = 'https://www.veigasoftwares.com.br/posts/';
   // cobra: true = tem venda em dinheiro. false = hoje é grátis; o resultado é cliente ganho.
   const ofertas = {
+    'Topo da Busca': { cobra: true, url: 'https://www.veigasoftwares.com.br/topo-da-busca/', publicos: ['Clínica odontológica', 'Advocacia', 'Oficina mecânica', 'Academia', 'Pet shop', 'Hotel'],
+      dor: 'Quando alguém procura no Google o que vocês fazem, a empresa de vocês aparece?',
+      oferta: 'O Topo da Busca mostra o que as pessoas pesquisam no Google sobre o seu tipo de negócio, dá uma nota de 0 a 100 para o site e diz o que corrigir primeiro. A análise é grátis e sai na hora.',
+      pergunta: 'Quer que eu faça a análise de vocês e mande a nota aqui?', fechar: 'Vocês podem corrigir por conta própria, com a lista que o sistema mostra, ou a Veiga Softwares corrige. Quer que eu mande uma proposta com prazo e valor?' },
     'Real Condominimo': { cobra: true, post: 'real-condominimo', publicos: ['Condomínio', 'Administradora de condomínios', 'Imobiliária'],
       dor: 'Vocês cuidam de condomínios? Financeiro, portaria, encomendas, reservas e avisos costumam ficar espalhados em papel e grupo de WhatsApp.',
       oferta: 'O Real Condominimo junta tudo isso num sistema só. Dá para testar 15 dias grátis e depois custa R$ 118 por mês por condomínio, sem cobrar por morador.',
@@ -22,7 +26,7 @@ window.VEIGA_VENDAS = (() => {
       pergunta: 'Quer que eu ajude a cadastrar o site de vocês?', fechar: 'Vamos começar com um anúncio e as palavras que mais trazem cliente. Quais são elas? O valor aparece na página antes de pagar.' },
     'We Love PDF': { cobra: false, post: 'we-love-pdf', publicos: ['Contabilidade', 'Advocacia', 'Gráfica rápida'],
       dor: 'Vocês mexem com muito PDF no dia a dia?',
-      oferta: 'O We Love PDF converte para Word e Excel, junta, divide e comprime. É grátis, sem cadastro, e o arquivo não sai do computador de vocês. O site é em inglês.',
+      oferta: 'O We Love PDF converte para Word e Excel, junta, divide e comprime. É grátis, sem cadastro, e o arquivo não sai do computador de vocês.',
       pergunta: 'Pode testar com um arquivo e me contar o que achou?', fechar: 'É só abrir e usar, sem cadastro. Salve nos favoritos e passe para a equipe.' },
     'Empreenda!': { cobra: false, post: 'empreenda', publicos: ['Escola', 'Faculdade', 'Curso profissionalizante'],
       dor: 'Vocês ensinam gestão ou empreendedorismo?',
@@ -36,7 +40,7 @@ window.VEIGA_VENDAS = (() => {
 
   const saida = '\n\nSe preferir não receber mensagens, é só me avisar que não chamo mais.';
   const oi = () => { const h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; };
-  const link = o => POST + o.post + '.html';
+  const link = o => o.url || POST + o.post + '.html';
 
   // 1ª mensagem, 2ª (3 dias depois) e 3ª, a última
   function mensagem(c) {
@@ -75,7 +79,7 @@ window.VEIGA_VENDAS = (() => {
       tenho: `Que bom que vocês já têm isso organizado. O que mais incomoda no que usam hoje? Se o ${c.product} não resolver melhor, eu mesmo digo que não vale trocar.`,
       pensar: 'Claro, sem pressa. O que falta saber para decidir? E qual dia fica bom para eu voltar a falar com você?',
       preco: `${p.preco || ''} ${o.fechar}`,
-      mais: `${o.oferta} Veja o vídeo: ${link(o)}\n\n${o.pergunta}`,
+      mais: `${o.oferta} Veja aqui: ${link(o)}\n\n${o.pergunta}`,
       sim: o.fechar,
       outro: `Obrigado por responder! ${o.pergunta}`
     }[id];
