@@ -23,9 +23,9 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #33425e;backgr
 <h1>O que falta para sua empresa aparecer no Google?</h1>
 <p>Veja o que as pessoas pesquisam sobre o seu negócio, a nota do seu site e o que corrigir primeiro.</p>
 <form id="f">
-<label>Seu negócio<input name="negocio" required minlength="3" maxlength="50" placeholder="Dentista" autocomplete="off"></label>
+<label>O que a empresa faz<small>O tipo de negócio, não o nome dela.</small><input name="negocio" required minlength="3" maxlength="50" placeholder="Dentista" autocomplete="off"></label>
 <label>O que você mais vende<small>Opcional, mas deixa a análise bem mais certeira. Separe por vírgula.</small><input name="servicos" maxlength="200" placeholder="Canal, clareamento, aparelho" autocomplete="off"></label>
-<label>Sua cidade<input name="cidade" required minlength="2" maxlength="50" placeholder="Recife" autocomplete="address-level2"></label>
+<label>Sua cidade<small>Vende pela internet para o Brasil todo? Deixe vazio.</small><input name="cidade" maxlength="50" placeholder="Recife" autocomplete="address-level2"></label>
 <label>Seu site<small>Não tem? Deixe vazio e veja só as pesquisas.</small><input name="site" maxlength="200" placeholder="www.suaempresa.com.br" inputmode="url" autocapitalize="none" autocomplete="url"></label>
 <button class="b" id="go">Analisar agora</button></form>
 <p id="msg" role="status"></p>
@@ -50,9 +50,9 @@ $('f').addEventListener('submit',async e=>{
 });
 function show(j){
   const has=j.nota!==null,ok=j.buscas.filter(b=>b.status==='pronto').length,tot=j.buscas.filter(b=>b.status!=='mapa').length,bad=j.tecnico.filter(t=>!t.ok),good=j.tecnico.filter(t=>t.ok);
-  const zap='https://wa.me/5581992512747?text='+encodeURIComponent(`Olá! Fiz a análise no Topo da Busca (${j.negocio}, ${j.cidade}${j.site?', '+j.site:''}${has?', nota '+j.nota:''}) e quero ajuda para corrigir.`);
+  const zap='https://wa.me/5581992512747?text='+encodeURIComponent(`Olá! Fiz a análise no Topo da Busca (${j.negocio}${j.cidade?', '+j.cidade:''}${j.site?', '+j.site:''}${has?', nota '+j.nota:''}) e quero ajuda para corrigir.`);
   $('out').innerHTML=(has?`<div class="score"><b class="${j.nota>=75?'ok':j.nota>=45?'fraco':'falta'}">${j.nota}</b><p>de 100 para <strong>${esc(j.site)}</strong>.<br>O site responde bem a ${ok} de ${tot} pesquisas. Li ${j.paginasLidas} ${j.paginasLidas===1?'página':'páginas'}.</p></div>`:'')
-  +`<h2>O que as pessoas pesquisam</h2><p>${esc(j.negocio)} em ${esc(j.cidade)}, das mais sugeridas para as menos.</p><ul class="list">${j.buscas.map(b=>`<li><span>${esc(b.texto)}</span><span class="${b.status}">${ST[b.status]}</span></li>`).join('')}</ul>`
+  +`<h2>O que as pessoas pesquisam</h2><p>${esc(j.negocio)}${j.cidade?` em ${esc(j.cidade)}`:' no Brasil todo'}, das mais sugeridas para as menos.</p><ul class="list">${j.buscas.map(b=>`<li><span>${esc(b.texto)}</span><span class="${b.status}">${ST[b.status]}</span></li>`).join('')}</ul>`
   +`<h2>O que fazer, por ordem</h2>${j.recomendacoes.map((r,i)=>`<section class="fix"><h3>${i+1}. ${esc(r.titulo)}</h3><p>${esc(r.porque)}</p><ol>${r.passos.map(p=>`<li>${esc(p)}</li>`).join('')}</ol>${r.novoTitulo?`<div class="g"><div>${esc(r.novoTitulo)}</div>${r.novaDescricao?`<p>${esc(r.novaDescricao)}</p>`:''}</div><button class="cp" type="button" data-c="${esc(r.novoTitulo+(r.novaDescricao?'\n'+r.novaDescricao:''))}">Copiar título${r.novaDescricao?' e descrição':''}</button>`:''}<p class="q">Para aparecer em: ${r.buscas.map(esc).join(' • ')}</p></section>`).join('')}`
   +(has?`<h2>Saúde do site</h2>${bad.map(t=>`<div class="t"><strong class="falta">✕ ${esc(t.nome)}</strong><p>${esc(t.dica)}</p></div>`).join('')}${good.length?`<div class="t"><strong class="ok">✓ Já está certo</strong><p>${good.map(t=>esc(t.nome)).join(' • ')}</p></div>`:''}`:'')
   +`<a class="b" style="margin-top:30px" href="${zap}" target="_blank" rel="noopener">Quero que a Veiga Softwares corrija</a>`;
