@@ -143,6 +143,23 @@
       .services,.grid-cards,.testi{grid-template-columns:repeat(2,1fr)}
       .contact{grid-template-columns:1fr}
     }
+    .mt{display:grid;grid-template-columns:1.5fr 1fr;gap:40px;align-items:center}
+    .mt-op{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    .mt-op a{display:block;padding:16px;border:1px solid var(--stroke);border-radius:14px;background:var(--card);transition:.2s}
+    .mt-op a:hover{border-color:var(--brand);transform:translateY(-2px)}
+    .mt-op b{display:block;line-height:1.25}.mt-op small{display:block;color:var(--muted);font-size:.86rem;line-height:1.35;margin-top:4px}
+    .mt-op span{display:block;color:#5ff0cc;font-size:.9rem;font-weight:700;margin-top:8px}
+    .mt-op a:focus-visible,.mt-demo:focus-visible{outline:3px solid #7fb4ff;outline-offset:3px}
+    .mt-demo{display:block;width:max-content;margin:auto;text-align:center}
+    .mt-cel{width:220px;height:380px;padding:8px;border-radius:30px;background:#05070b;border:1px solid #3a4763;display:flex;flex-direction:column;overflow:hidden;box-shadow:var(--shadow)}
+    .mt-bar{background:#1f6fff;color:#fff;font-weight:700;font-size:13px;text-align:left;padding:11px 13px;border-radius:22px 22px 0 0}
+    .mt-tela{flex:1;background:#f3f5fa;border-radius:0 0 22px 22px;padding:9px;overflow:hidden}
+    .mt-tela div{display:flex;justify-content:space-between;gap:8px;background:#fff;border:1px solid #e1e6f0;border-radius:9px;padding:9px;margin-bottom:7px;color:#172033;font-size:11.5px;font-weight:600;text-align:left;animation:mtIn .45s cubic-bezier(.2,1.3,.4,1)}
+    .mt-tela i{font-style:normal;color:#0c6b45;white-space:nowrap}
+    @keyframes mtIn{from{opacity:0;transform:scale(.8) translateY(14px)}}
+    .mt-preco{margin-top:12px}.mt-preco small{display:block;color:var(--muted)}.mt-preco b{font-size:1.7rem;font-variant-numeric:tabular-nums}
+    @media (max-width:900px){.hero-visual{display:none}.mt{grid-template-columns:1fr;gap:28px}#monte{padding-top:36px}}
+    @media (prefers-reduced-motion:reduce){.mt-tela div{animation:none}}
     @media (max-width:640px){
       .menu{display:none;position:absolute;top:64px;right:20px;left:20px;background:#0e1420;border:1px solid var(--stroke);border-radius:14px;padding:14px;flex-direction:column}
       .menu.open{display:flex}
@@ -160,6 +177,7 @@
         <span>Veiga Softwares</span>
       </a>
       <nav class="menu" id="menu">
+        <a href="#monte">Monte seu software</a>
         <a href="#sobre">Sobre</a>
         <a href="#teste">Teste agora</a>
         <a href="#softwares">Softwares</a>
@@ -186,8 +204,8 @@
             Todos os produtos desta página foram criados na Veiga Softwares: mobilidade, imóveis, condomínios, busca, acessibilidade, meio ambiente, currículos, PDFs e muito mais. E podemos construir o seu também, para sua empresa ou para você.
           </p>
           <div class="buttons reveal" style="transition-delay:.14s">
-            <a href="#teste" class="btn primary">Testar os softwares</a>
-            <a href="#sob-medida" class="btn">Quero um software sob medida</a>
+            <a href="#monte" class="btn primary">Monte seu software e veja o preço</a>
+            <a href="#teste" class="btn">Testar os softwares</a>
           </div>
           <div class="badges reveal" style="transition-delay:.18s">
             <span class="badge">15 softwares criados</span>
@@ -206,6 +224,21 @@
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- Monte seu software: opções e preços em assets/orcamento.js -->
+  <section id="monte">
+    <div class="container mt">
+      <div>
+        <h2 class="section-title" style="margin-bottom:8px">Monte o seu software e veja o preço na hora</h2>
+        <p class="lead" style="margin:0 0 18px">Toque no que você quer criar. Depois é só escolher as funções: o sistema aparece na tela e o orçamento muda junto.</p>
+        <div class="mt-op" id="mtOp"></div>
+      </div>
+      <a class="mt-demo" id="mtDemo" href="/monte-seu-software/" aria-label="Abrir o montador de software">
+        <div class="mt-cel" aria-hidden="true"><div class="mt-bar">Sua empresa</div><div class="mt-tela" id="mtTela"></div></div>
+        <div class="mt-preco" aria-hidden="true"><small>Exemplo ao vivo</small><b id="mtPreco">R$ 2.500</b></div>
+      </a>
     </div>
   </section>
 
@@ -465,6 +498,24 @@
 
     // ===== Ano no rodapé
     document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+  <script src="assets/orcamento.js"></script>
+  <script>
+  (() => {
+    const O = window.VEIGA_ORCAMENTO, op = document.getElementById('mtOp'), tela = document.getElementById('mtTela'), preco = document.getElementById('mtPreco');
+    if (!O || !op) return;
+    const R = n => 'R$ ' + n.toLocaleString('pt-BR'), F = id => O.funcoes.find(f => f.id === id), el = (t, x) => Object.assign(document.createElement(t), { textContent: x });
+    for (const t of O.tipos) { const a = document.createElement('a'); a.href = '/monte-seu-software/#t=' + t.id + '&i=1'; a.append(el('b', t.nome), el('small', t.para), el('span', 'A partir de ' + R(t.base))); op.append(a); }
+    // Exemplo que se monta sozinho enquanto está na tela
+    const t = O.tipos.find(x => x.id === 'delivery') || O.tipos[0], extras = [...t.combina, 'painel']; let n = 0, total = t.base, timer;
+    document.getElementById('mtDemo').href = '/monte-seu-software/#t=' + t.id + '&i=1';
+    const linha = (id, incluso) => { const d = document.createElement('div'); d.append(el('span', F(id).nome), el('i', incluso ? 'Incluído' : '+ ' + R(F(id).preco))); tela.append(d); };
+    const zera = () => { tela.replaceChildren(); n = 0; total = t.base; t.vem.forEach(i => linha(i, true)); preco.textContent = R(total); };
+    const passo = () => { if (n >= extras.length + 2) return zera(); if (n < extras.length) { linha(extras[n]); total += F(extras[n]).preco; preco.textContent = R(total); } n++; };
+    zera();
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) { extras.forEach(passo); return; }
+    new IntersectionObserver(([e]) => { clearInterval(timer); if (e.isIntersecting) timer = setInterval(passo, 1300); }).observe(tela);
+  })();
   </script>
   <script src="assets/produtos.js" defer></script>
   <script src="assets/veiguinha.js" defer></script>

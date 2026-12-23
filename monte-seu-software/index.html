@@ -2,7 +2,7 @@
 <html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Monte seu software e veja o preço na hora | Veiga Softwares</title>
 <meta name="description" content="Escolha as funções, veja o seu software aparecer na tela e acompanhe o orçamento ao vivo. Depois é só mandar pelo WhatsApp.">
-<meta name="robots" content="noindex"><link rel="canonical" href="https://www.veigasoftwares.com.br/monte-seu-software/">
+<meta property="og:title" content="Monte seu software e veja o preço na hora"><meta property="og:description" content="Escolha as funções e veja o seu software aparecer na tela com o orçamento ao vivo."><meta property="og:image" content="https://www.veigasoftwares.com.br/img/veiga.png"><link rel="canonical" href="https://www.veigasoftwares.com.br/monte-seu-software/">
 <style>
 :root{--cor:#1f6fff;--bg:#0b0d12;--card:#141b2a;--line:#26324a;--txt:#e8eefc;--soft:#b3c1de;--ok:#18e0b5}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:1rem/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:110px}
@@ -127,6 +127,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(b.id==='link'){const o='Copiar o link deste orçamento';navigator.clipboard?.writeText(url()).then(()=>b.textContent='Link copiado',()=>b.textContent='Não consegui copiar');setTimeout(()=>b.textContent=o,2000)}});
 $('nome').addEventListener('input',e=>{S.n=e.target.value.trim();tela();conto()});
 if(matchMedia('(min-width:900px)').matches)S.v='pc';
-ler();$('nome').value=S.n;visto=soma();tudo();
+const direto=/[#&]i=1/.test(location.hash);ler();$('nome').value=S.n;visto=soma();tudo();
+// Veio da página inicial com o tipo já escolhido: vai direto para a tela
+if(direto)requestAnimationFrame(()=>document.querySelector('.duas').scrollIntoView());
 })();
 </script></body></html>
