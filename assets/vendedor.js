@@ -4,6 +4,10 @@ window.VEIGA_VENDAS = (() => {
   const POST = 'https://www.veigasoftwares.com.br/posts/';
   // cobra: true = tem venda em dinheiro. false = hoje é grátis; o resultado é cliente ganho.
   const ofertas = {
+    'FX': { cobra: true, url: 'https://www.fxvidracarias.com', publicos: ['Vidraçaria'],
+      dor: 'Como vocês controlam as obras hoje: caderno, planilha ou WhatsApp? E dá para saber na hora qual vidro falta pedir e quanto cada obra deu de lucro?',
+      oferta: 'O FX é um sistema feito só para vidraçaria: junta medição, pedido de vidro, estoque, agenda de instalação e o lucro de cada obra. Funciona no celular e dá para testar 14 dias grátis, sem cartão.',
+      pergunta: 'Quer cadastrar uma obra de vocês junto comigo, em 10 minutos, para ver como fica?', fechar: 'Vamos começar por uma obra que está em andamento? Me diga o nome dela e o que falta fazer, que eu ajudo a cadastrar.' },
     'Topo da Busca': { cobra: true, url: 'https://www.veigasoftwares.com.br/topo-da-busca/', publicos: ['Clínica odontológica', 'Advocacia', 'Oficina mecânica', 'Academia', 'Pet shop', 'Hotel'],
       dor: 'Quando alguém procura no Google o que vocês fazem, a empresa de vocês aparece?',
       oferta: 'O Topo da Busca mostra o que as pessoas pesquisam no Google sobre o seu tipo de negócio, dá uma nota de 0 a 100 para o site e diz o que corrigir primeiro. A análise é grátis e sai na hora.',
