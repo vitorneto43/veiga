@@ -21,7 +21,7 @@ h2{font-size:1.15rem;margin:28px 0 10px}
 .tela{height:100%;background:#f3f5fa;color:#172033;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;font-size:10.5px;line-height:1.35}.pc .tela{border-radius:7px}
 .barra{background:var(--cor);color:#fff;padding:9px 12px;font-weight:700;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
 .meio{flex:1;display:flex;min-height:0}.lado{display:none}.pc .lado{display:block;width:23%;background:#fff;border-right:1px solid #e1e6f0;padding:7px;overflow:hidden;font-size:9.5px;color:#4a566e}.lado div{padding:4px 6px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lado div:first-child{background:#e9eefb;color:#172033;font-weight:700}
-.area{flex:1;min-width:0;overflow-y:auto;padding:8px;scrollbar-width:none}.area::-webkit-scrollbar{display:none}.pc .area{columns:2;column-gap:8px}
+.area{flex:1;min-width:0;overflow-y:auto;padding:8px;scrollbar-width:none}.area::-webkit-scrollbar{display:none}.pc .area>div{columns:2;column-gap:8px}
 .m{background:#fff;border:1px solid #e1e6f0;border-radius:9px;padding:8px;margin-bottom:8px;break-inside:avoid}.m.novo{animation:entra .5s cubic-bezier(.2,1.3,.4,1)}@keyframes entra{from{opacity:0;transform:scale(.7) translateY(18px)}}
 .m>strong{display:block;font-size:10px;margin-bottom:5px;color:#39455e}.l{display:flex;justify-content:space-between;gap:6px;padding:3px 0;border-top:1px solid #eef1f7}.l:first-of-type{border-top:0}
 .bt{background:var(--cor);color:#fff;border-radius:6px;text-align:center;padding:5px;font-weight:700;margin-top:4px}.cx{border:1px solid #d7deeb;border-radius:6px;padding:4px 6px;margin-bottom:4px;color:#69758d}
@@ -75,7 +75,7 @@ agenda:`<div class="h"><span>9:00</span><span class="s">10:00</span><span>11:00<
 catalogo:`<div class="pr"><span>R$ 29</span><span>R$ 45</span><span>R$ 18</span></div>`,
 pedidos:l('Pedido 104','Novo','tg a')+l('Pedido 103','Pronto','tg')+l('Pedido 102','Entregue','tg'),
 pagamento:l('Total','R$ 74,00')+`<div class="bt">Pagar com Pix</div>`,
-whatsapp:`<div class="bl z">Oi, Ana! Seu horário é amanhã, às 10h.</div>`,
+whatsapp:`<div class="bl z">Oi, Ana! Está tudo confirmado para hoje.</div>`,
 notificacoes:`<div class="bl">Seu pedido saiu para entrega</div>`,
 estoque:l('Produto A','32')+l('Produto B','3, acabando','tg a'),
 financeiro:l('Entrou','R$ 8.420')+l('Saiu','R$ 3.110')+l('<b>Saldo</b>','<b>R$ 5.310</b>'),
@@ -103,12 +103,12 @@ function tela(novo){
  const ids=[...tipo().vem,...extras()];document.documentElement.style.setProperty('--cor',COR[S.c][1]);
  $('barra').textContent=S.n||tipo().nome;$('ap').className='ap '+S.v;
  $('lado').innerHTML='<div>Início</div>'+ids.map(i=>`<div>${esc(F[i].nome)}</div>`).join('');
- $('area').innerHTML=ids.map(i=>`<div class="m${i===novo?' novo':''}" data-i="${i}"><strong>${esc(F[i].nome)}</strong>${T[i]||''}</div>`).join('');
- const n=novo&&$('area').querySelector(`[data-i="${novo}"]`);if(n)$('area').scrollTo({top:n.offsetTop-$('area').offsetTop-8,behavior:'smooth'});
+ $('area').innerHTML='<div>'+ids.map(i=>`<div class="m${i===novo?' novo':''}" data-i="${i}"><strong>${esc(F[i].nome)}</strong>${T[i]||''}</div>`).join('')+'</div>';
+ const n=novo&&$('area').querySelector(`[data-i="${novo}"]`);if(n)$('area').scrollTo({top:n.getBoundingClientRect().top-$('area').getBoundingClientRect().top+$('area').scrollTop-8,behavior:'smooth'});
  document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.v));}
 function lista(){
  $('tipos').innerHTML=O.tipos.map(t=>`<button type="button" class="op" data-t="${t.id}" aria-pressed="${t.id===S.t}"><b>${esc(t.nome)}</b><small>${esc(t.para)}</small></button>`).join('');
- $('onde').innerHTML=O.onde.map(x=>`<button type="button" class="op f" data-o="${x.id}" ${x.fixo?'disabled':''} aria-pressed="${!!x.fixo||S.o.has(x.id)}"><span><b>${esc(x.nome)}</b></span><em>${x.fixo?'Incluído':'+ '+R(x.preco)}</em></button>`).join('');
+ $('onde').innerHTML=O.onde.map(x=>`<button type="button" class="op f" data-o="${x.id}" ${x.fixo?'disabled':''} aria-pressed="${!!x.fixo||S.o.has(x.id)}"><span><b>${esc(x.nome)}</b></span><em>${x.fixo?'Incluído':(S.o.has(x.id)?'✓ ':'+ ')+R(x.preco)}</em></button>`).join('');
  const t=tipo(),ord=[...t.vem,...t.combina,...O.funcoes.map(f=>f.id).filter(i=>!t.vem.includes(i)&&!t.combina.includes(i))];
  $('funcoes').innerHTML=ord.map(i=>{const f=F[i],v=t.vem.includes(i);return`<button type="button" class="op f" data-f="${i}" ${v?'disabled':''} aria-pressed="${v||S.f.has(i)}"><span><b>${esc(f.nome)}</b><small>${esc(f.diz)}</small>${t.combina.includes(i)?'<span class="sug">Combina com o seu</span>':''}</span><em>${v?'Incluído':(S.f.has(i)?'✓ ':'+ ')+R(f.preco)}</em></button>`}).join('');
  $('cores').innerHTML=COR.map(([n,c],i)=>`<button type="button" data-c="${i}" aria-label="${n}" aria-pressed="${i===S.c}" style="--c:${c}"></button>`).join('');}
