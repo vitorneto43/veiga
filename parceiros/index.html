@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seja parceiro e ganhe 25% por mês | Veiga Softwares</title><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/img/icone.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/img/icone.png">
+<meta name="description" content="Indique os softwares da Veiga Softwares e ganhe 25% de cada mensalidade, enquanto o cliente continuar pagando. Cadastro grátis e pagamento por Pix.">
+<link rel="canonical" href="https://www.veigasoftwares.com.br/parceiros/">
+<meta property="og:title" content="Seja parceiro da Veiga Softwares e ganhe 25% por mês"><meta property="og:description" content="Você indica, o cliente assina e você recebe todo mês por Pix. Cadastro grátis."><meta property="og:type" content="website"><meta property="og:url" content="https://www.veigasoftwares.com.br/parceiros/"><meta property="og:image" content="https://www.veigasoftwares.com.br/img/veiga.png">
+<link rel="stylesheet" href="/assets/parceria.css?v=1"></head>
+<body><main>
+<div class="top"><a href="/">Veiga Softwares</a><button class="b s m" id="irEntrar" type="button">Entrar</button><button class="b s m" id="sair" type="button" hidden>Sair</button></div>
+
+<div id="fora">
+  <h1>Você indica um software. O cliente paga. Você ganha 25% todo mês.</h1>
+  <p>Enquanto o cliente continuar pagando, você continua recebendo, por Pix. O cadastro é grátis.</p>
+  <div class="ceu"><div id="ceu1"></div><div class="in">
+    <output id="ganho" for="qt sw"></output><p id="frase"></p>
+    <div class="dois"><label>Software<select id="sw"></select></label><label><span id="qtl"></span><input type="range" id="qt" min="0" max="30" value="1"></label></div>
+  </div></div>
+  <div style="margin-top:18px"><a class="b" href="#cadastro">Quero ser parceiro</a></div>
+
+  <h2>Como funciona</h2>
+  <ol class="passos"><li>Você se cadastra e recebe um link só seu.</li><li>Conhece uma empresa que precisa? Coloque o nome e o contato dela no seu painel, ou mande o seu link.</li><li>Nosso sistema confere sozinho quando ela vira cliente e quando paga.</li><li>Você acompanha tudo no painel e recebe por Pix.</li></ol>
+
+  <h2>Quanto você ganha</h2>
+  <table class="pre"><thead><tr><th>Software</th><th>Você, por mês</th></tr></thead><tbody id="precos"></tbody></table>
+
+  <h2>Regras</h2>
+  <ul class="regras">
+    <li>A comissão é de 25% do valor que o cliente pagou de verdade, já com os descontos dele. O teste grátis não gera comissão.</li>
+    <li>Ela vale para cada mensalidade paga, enquanto o cliente continuar pagando e o programa existir.</li>
+    <li>A comissão é liberada 7 dias depois do pagamento do cliente. Se ele receber o dinheiro de volta, a comissão é cancelada.</li>
+    <li>Indique antes de o cliente assinar. A indicação vale por 90 dias, e fica com quem indicou primeiro.</li>
+    <li>Não vale indicar você mesmo nem empresa que já era cliente.</li>
+    <li>Ninguém paga para entrar, e ninguém ganha por chamar outros parceiros. Só a venda de software gera comissão.</li>
+    <li>Só passe o contato de quem sabe que foi indicado. Não é permitido mandar spam nem prometer o que o software não faz.</li>
+    <li>O parceiro é independente: não é funcionário nem representante da Veiga Softwares, e cuida dos próprios impostos.</li>
+    <li>Se as regras mudarem, avisamos aqui. O que já foi ganho continua valendo.</li>
+  </ul>
+
+  <h2 id="cadastro">Cadastre-se no programa de parceria</h2>
+  <form id="fc"><label>Nome e sobrenome<input id="cNome" autocomplete="name" maxlength="80" required></label>
+    <div class="dois"><label>WhatsApp com DDD<input id="cZap" type="tel" autocomplete="tel" maxlength="30" required></label><label>Cidade<input id="cCid" maxlength="80"></label></div>
+    <label>E-mail<input id="cMail" type="email" autocomplete="email" maxlength="120" required></label>
+    <label>Crie uma senha <small>Pelo menos 8 caracteres</small><input id="cSen" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label class="ck"><input type="checkbox" id="cOk" required><span>Tenho 18 anos ou mais, li e aceito as regras acima. Autorizo a Veiga Softwares a usar estes dados para cuidar da parceria e me pagar.</span></label>
+    <button class="b">Criar meu cadastro</button><p class="msg" role="status"></p></form>
+
+  <h2 id="entrar">Já sou parceiro</h2>
+  <form id="fe"><label>E-mail<input id="eMail" type="email" autocomplete="username" required></label><label>Senha<input id="eSen" type="password" autocomplete="current-password" required></label>
+    <button class="b">Entrar</button><p class="msg" role="status"></p><p style="margin:0">Esqueceu a senha? <a href="https://wa.me/5581992512747?text=Ol%C3%A1!%20Sou%20parceiro%20da%20Veiga%20Softwares%20e%20esqueci%20a%20minha%20senha." target="_blank" rel="noopener">Peça uma nova no WhatsApp</a>.</p></form>
+</div>
+
+<div id="dentro" hidden>
+  <h1 id="ola"></h1><p id="faltaPix" hidden></p>
+  <div class="ceu"><div id="ceu2"></div><div class="in"><p id="nivel" style="margin:0;color:#fff;font-weight:700"></p></div></div>
+  <div class="nums" id="nums"></div>
+
+  <h2>Indicar um cliente</h2>
+  <form id="fi"><label>Qual software?<select id="iSw"></select></label>
+    <label>Nome da empresa ou do cliente<input id="iEmp" maxlength="120" required></label>
+    <div class="dois"><label>WhatsApp do cliente<input id="iZap" type="tel" maxlength="30"></label><label>E-mail do cliente<input id="iMail" type="email" maxlength="120"></label></div>
+    <p style="margin:0">Preencha pelo menos um dos dois. O sistema usa esse contato para descobrir que foi você quem indicou.</p>
+    <details><summary>Mais dados (ajudam a confirmar)</summary><div style="display:grid;gap:14px"><label>CNPJ da empresa ou do condomínio<input id="iDoc" maxlength="24"></label><label>Com quem falar<input id="iCon" maxlength="80"></label><label>Observação<textarea id="iObs" rows="2" maxlength="400"></textarea></label></div></details>
+    <label class="ck"><input type="checkbox" id="iOk" required><span>Essa pessoa sabe que eu passei o contato dela para a Veiga Softwares.</span></label>
+    <button class="b">Enviar indicação</button><p class="msg" role="status"></p></form>
+
+  <h2>Ou mande o seu link</h2>
+  <p>Quem abrir o link e preencher os dados já fica como sua indicação.</p>
+  <p class="link" id="meuLink"></p><div class="row"><button class="b s m" type="button" id="copiar">Copiar link</button><a class="b s m" id="zap" target="_blank" rel="noopener">Mandar no WhatsApp</a></div>
+  <h2>Textos prontos para divulgar</h2><div id="material"></div>
+
+  <h2>Minhas indicações</h2><div id="refs"></div>
+  <h2>Minhas comissões</h2><div id="coms"></div>
+
+  <h2 id="pix">Onde você recebe</h2><p id="pixAtual"></p>
+  <details id="pixD"><summary>Cadastrar ou trocar a chave Pix</summary><form id="fp"><div class="dois"><label>Tipo da chave<select id="pTipo"><option value="celular">Celular</option><option value="email">E-mail</option><option value="cpf">CPF</option><option value="cnpj">CNPJ</option><option value="aleatoria">Chave aleatória</option></select></label><label>Chave Pix<input id="pKey" maxlength="140" autocomplete="off" required></label></div>
+    <label>Nome de quem recebe<input id="pNome" maxlength="120" required></label><label>Sua senha, para confirmar<input id="pSen" type="password" autocomplete="current-password" required></label><button class="b">Salvar chave Pix</button><p class="msg" role="status"></p></form></details>
+  <details><summary>Trocar a minha senha</summary><form id="fs"><label>Senha atual<input id="sA" type="password" autocomplete="current-password" required></label><label>Senha nova<input id="sN" type="password" autocomplete="new-password" minlength="8" required></label><button class="b">Trocar senha</button><p class="msg" role="status"></p></form></details>
+</div>
+<p style="margin:44px 0 0;font-size:.93rem">Dúvidas? <a href="https://wa.me/5581992512747?text=Ol%C3%A1!%20Tenho%20uma%20d%C3%BAvida%20sobre%20a%20parceria%20da%20Veiga%20Softwares." target="_blank" rel="noopener">Fale com a Veiga Softwares</a>. Para apagar os seus dados, é só pedir por lá.</p>
+</main>
+<script src="/assets/parceiros.js?v=1"></script><script src="/assets/contador.js" defer></script>
+</body></html>

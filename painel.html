@@ -61,7 +61,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;padding:8px 0}dl{
 
 <main id="painel" hidden>
   <header><h1>Veiguinha Vendas</h1><div class="row"><button class="go" id="nova">Registrar venda</button><button id="sair">Sair</button></div></header>
-  <nav aria-label="Partes do painel"><button data-aba="total">Vendas totais</button><button data-aba="vender">Vender</button><button data-aba="buscar">Buscar clientes</button><button data-aba="chat">Interessados do chat</button><button data-aba="visitas">Visitas do site</button></nav>
+  <nav aria-label="Partes do painel"><button data-aba="total">Vendas totais</button><button data-aba="vender">Vender</button><button data-aba="buscar">Buscar clientes</button><button data-aba="chat">Interessados do chat</button><button data-aba="parcerias">Parcerias</button><button data-aba="visitas">Visitas do site</button></nav>
   <p id="aviso" role="status" class="err" hidden></p>
 
   <div id="aba-total">
@@ -88,6 +88,17 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;padding:8px 0}dl{
 
   <div id="aba-chat" hidden><section class="box"><h2>Quem deixou o contato no site</h2><div id="leads"></div></section></div>
 
+  <div id="aba-parcerias" hidden>
+    <p id="pMsg" role="status"></p>
+    <section class="tiles" id="pTiles" aria-label="Resumo das parcerias"></section>
+    <section class="box"><h2>Pagar agora</h2><div id="pPagar"></div></section>
+    <section class="box" id="pDuvidaBox" hidden><h2>Precisa da sua conferência</h2><div id="pDuvida"></div></section>
+    <section class="box"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Varredor de indicações</h2><button id="pBt">Conferir agora</button></div><p class="muted">Confere sozinho todo dia e quando você abre o painel.</p><div id="pVar"></div></section>
+    <section class="box"><h2>Indicações</h2><div id="pRefs"></div></section>
+    <section class="box"><h2>Parceiros</h2><div id="pParc"></div></section>
+    <section class="box"><h2>Histórico de comissões</h2><div id="pHist"></div></section>
+  </div>
+
   <div id="aba-visitas" hidden>
     <section class="tiles" id="vtiles" aria-label="Visitas do site"></section>
     <section class="box"><h2>Visitas por dia (últimos 30 dias)</h2><div id="vdias"></div></section>
@@ -113,7 +124,7 @@ const API = 'https://www.clientprospect.online/api/veiga', V = window.VEIGA_VEND
 const $ = id => document.getElementById(id);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const bt = (t, f, c) => { const b = el('button', c, t); b.type = 'button'; b.onclick = f; return b; };
-let token = null, D = null, origem = {}, escolhido = null, pulados = new Set();
+let P1 = false, token = null, D = null, origem = {}, escolhido = null, pulados = new Set();
 try { token = sessionStorage.getItem('vg_painel'); } catch {}
 const guardar = t => { token = t; try { t ? sessionStorage.setItem('vg_painel', t) : sessionStorage.removeItem('vg_painel'); } catch {} };
 const din = (v, m) => v.toLocaleString('pt-BR', { style: 'currency', currency: m.toUpperCase() });
@@ -138,13 +149,13 @@ const vazio = t => el('p', 'muted', t);
 async function agir(dados) { let erro = ''; try { await api(dados); } catch (e) { erro = e.message; } await carregar(); if (erro) avisar(erro); }
 function apagar(acao, id) { const b = bt('Apagar', () => { if (b.dataset.ok) agir({ action: acao, id }); else { b.dataset.ok = 1; b.textContent = 'Apagar mesmo?'; } }); return b; }
 function aba(n) {
-  for (const x of ['total', 'vender', 'buscar', 'chat', 'visitas']) $('aba-' + x).hidden = x !== n;
+  for (const x of ['total', 'vender', 'buscar', 'chat', 'parcerias', 'visitas']) $('aba-' + x).hidden = x !== n;
   document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current', b.dataset.aba === n));
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => aba(b.dataset.aba));
 
 async function carregar() {
-  try { D = await api(); try { localStorage.setItem('vg_dono', '1'); } catch {} mostrar(true); avisar(''); desenhar(); }
+  try { D = await api(); try { localStorage.setItem('vg_dono', '1'); } catch {} mostrar(true); avisar(''); desenhar(); if (!P1) { P1 = true; window.lerParcerias?.(); } }
   catch (e) { avisar(e.message); if (!token) $('erroLogin').textContent = e.message; else mostrar(true); }
 }
 
@@ -327,5 +338,6 @@ $('login').onsubmit = async e => {
 };
 aba('total'); if (token) carregar();
 </script>
+<script src="/assets/parcerias-painel.js?v=1"></script>
 </body>
 </html>

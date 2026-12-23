@@ -1,0 +1,25 @@
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#0b0d12;color:#e8eefc;font:1.05rem/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:760px;margin:auto;padding:20px 18px 72px}a{color:#7fb4ff}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.top a{font-weight:700;color:#5ff0cc;text-decoration:none}
+h1{font-size:clamp(1.9rem,7vw,2.9rem);line-height:1.1;margin:18px 0 12px;text-wrap:balance}h2{font-size:1.45rem;line-height:1.25;margin:44px 0 10px;text-wrap:balance}h3{font-size:1.1rem;margin:0 0 4px}
+p{margin:0 0 14px;color:#c6d2ec}form{display:grid;gap:14px;margin-top:16px}label{display:grid;gap:6px;font-weight:600}label small{font-weight:400;color:#a9b7d6}
+input,select,textarea{width:100%;padding:14px;border-radius:12px;border:1px solid #33425e;background:#121826;color:#fff;font:inherit;font-size:1rem}
+.ck{display:flex;gap:12px;align-items:flex-start;font-weight:400;color:#c6d2ec}.ck input{width:24px;height:24px;flex:none;margin:1px 0 0}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:52px;width:100%;padding:12px 18px;border:0;border-radius:12px;background:#18e0b5;color:#062a22;font:inherit;font-weight:800;text-align:center;text-decoration:none;cursor:pointer}.b:disabled{opacity:.6}
+.b.s{background:none;border:1px solid #3a4c6b;color:#e8eefc;font-weight:600}.b.m{width:auto;min-height:44px;padding:8px 16px}
+:focus-visible{outline:3px solid #7fb4ff;outline-offset:2px}
+.msg{min-height:1.5em;margin:0;color:#5ff0cc}.msg.e{color:#ffb4b4}
+.row{display:flex;flex-wrap:wrap;gap:10px}.dois{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:560px){.dois{grid-template-columns:1fr}}
+/* Céu do vendedor: chuva vira sol conforme os clientes chegam */
+.ceu{border-radius:20px;overflow:hidden;background:#141b2a;margin:22px 0 0}.ceu svg{display:block;width:100%;height:auto}
+.ceu .in{padding:4px 18px 20px}.ceu output{display:block;font-size:clamp(2.2rem,10vw,3.4rem);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}.ceu .in p{margin:2px 0 14px}
+input[type=range]{padding:0;height:44px;border:0;background:none;accent-color:#18e0b5}
+#sol,#nuvem,#chuva,#fundo{transition:opacity .5s,transform .7s cubic-bezier(.2,.9,.3,1),fill .7s}
+@keyframes cai{from{transform:translateY(-6px);opacity:0}30%{opacity:1}to{transform:translateY(26px);opacity:0}}#chuva path{animation:cai 1.1s linear infinite}#chuva path:nth-child(2n){animation-delay:.4s}#chuva path:nth-child(3n){animation-delay:.75s}
+@media(prefers-reduced-motion:reduce){#chuva path{animation:none}#sol,#nuvem,#chuva,#fundo{transition:none}}
+.pre{width:100%;border-collapse:collapse;margin-top:6px}.pre td,.pre th{padding:12px 0;border-bottom:1px solid #202a3d;text-align:left;vertical-align:top}.pre th{color:#a9b7d6;font-size:.92rem;font-weight:600}.pre td:last-child,.pre th:last-child{text-align:right;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}.pre small{display:block;color:#a9b7d6}
+ol.passos{margin:0;padding-left:22px;color:#c6d2ec}ol.passos li{margin-bottom:10px}ul.regras{margin:0;padding-left:20px;color:#c6d2ec}ul.regras li{margin-bottom:8px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.nums div{background:#141b2a;border-radius:14px;padding:14px;min-width:0}.nums span{display:block;color:#a9b7d6;font-size:.9rem;line-height:1.3}.nums b{display:block;font-size:1.35rem;font-variant-numeric:tabular-nums;margin-top:4px;overflow-wrap:anywhere}@media(max-width:560px){.nums{grid-template-columns:1fr 1fr}.nums div:first-child{grid-column:1/-1}.nums div:first-child b{font-size:2rem}}
+.it{padding:14px 0;border-bottom:1px solid #202a3d}.it p{margin:2px 0 0;font-size:.97rem}.it b{overflow-wrap:anywhere}.st{font-weight:700}.st.ok{color:#5ff0cc}.st.w{color:#ffd36b}.st.n{color:#ff9d9d}
+.link{padding:14px;border-radius:12px;background:#141b2a;overflow-wrap:anywhere;font-weight:700;margin:0 0 12px;color:#fff}details{border-bottom:1px solid #202a3d}summary{cursor:pointer;padding:14px 0;font-weight:700}details>*:last-child{margin-bottom:18px}
