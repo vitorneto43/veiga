@@ -43,10 +43,11 @@
   function simular() {
     const n = +$('qt').value, um = Math.floor(PLANOS[$('sw').value][2] / 4), v = um * n;
     $('conta').textContent = n ? `${n} ${n === 1 ? 'cliente' : 'clientes'} × ${din(um)} =` : `Cada cliente vale ${din(um)} por mês`;
-    $('ganho').textContent = din(v); $('qtl').textContent = n === 1 ? '1 cliente' : n + ' clientes'; c1(n);
-    $('frase').textContent = n ? `por mês, enquanto ${n === 1 ? 'ele continuar' : 'eles continuarem'} pagando` : 'Todo mundo começa do zero. Arraste para ver o tempo abrir.';
+    $('ganho').textContent = din(v); $('qtn').textContent = n; $('qtl').textContent = n === 1 ? 'indicação que virou cliente' : 'indicações que viraram clientes'; $('menos').disabled = n <= 0; $('mais').disabled = n >= 30; c1(n);
+    $('frase').textContent = n ? `por mês, enquanto ${n === 1 ? 'ele continuar' : 'eles continuarem'} pagando` : 'Todo mundo começa do zero. Toque no + para ver o tempo abrir.';
   }
   $('sw').onchange = $('qt').oninput = simular; simular();
+  $('menos').onclick = () => { $('qt').stepDown(); simular(); }; $('mais').onclick = () => { $('qt').stepUp(); simular(); };
   $('irEntrar').onclick = () => { $('entrar').scrollIntoView(); $('eMail').focus({ preventScroll: true }); };
 
   /* ---------- servidor ---------- */

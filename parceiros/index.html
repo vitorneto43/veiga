@@ -4,7 +4,7 @@
 <meta name="description" content="Indique os softwares da Veiga Softwares e ganhe 25% de cada mensalidade, enquanto o cliente continuar pagando. Cadastro grátis e pagamento por Pix.">
 <link rel="canonical" href="https://www.veigasoftwares.com.br/parceiros/">
 <meta property="og:title" content="Seja parceiro da Veiga Softwares e ganhe 25% por mês"><meta property="og:description" content="Você indica, o cliente assina e você recebe todo mês por Pix. Cadastro grátis."><meta property="og:type" content="website"><meta property="og:url" content="https://www.veigasoftwares.com.br/parceiros/"><meta property="og:image" content="https://www.veigasoftwares.com.br/img/veiga.png">
-<link rel="stylesheet" href="/assets/parceria.css?v=4"><script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoObject","name":"Os monstros estão à solta: programa de parceria da Veiga Softwares","description":"O Veiguinha não dá conta dos monstros sozinho e chama você para o programa de parceria: indique um software e ganhe 25% todo mês.","thumbnailUrl":"https://www.veigasoftwares.com.br/videos/parceria.jpg","contentUrl":"https://www.veigasoftwares.com.br/videos/parceria.mp4","uploadDate":"2026-12-23T21:40:00-03:00","duration":"PT17S"}</script>
+<link rel="stylesheet" href="/assets/parceria.css?v=5"><script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoObject","name":"Os monstros estão à solta: programa de parceria da Veiga Softwares","description":"O Veiguinha não dá conta dos monstros sozinho e chama você para o programa de parceria: indique um software e ganhe 25% todo mês.","thumbnailUrl":"https://www.veigasoftwares.com.br/videos/parceria.jpg","contentUrl":"https://www.veigasoftwares.com.br/videos/parceria.mp4","uploadDate":"2026-12-23T21:40:00-03:00","duration":"PT17S"}</script>
 </head>
 <body><main>
 <div class="top"><a href="/">Veiga Softwares</a><button class="b s m" id="irEntrar" type="button">Entrar</button><button class="b s m" id="sair" type="button" hidden>Sair</button></div>
@@ -13,10 +13,12 @@
   <h1>Você indica um software. O cliente paga. Você ganha 25% todo mês.</h1>
   <p>Enquanto o cliente continuar pagando, você continua recebendo, por Pix. O cadastro é grátis.</p>
   <h2 style="margin-top:26px">Faça a sua conta</h2>
-  <p>Escolha o software e arraste para ver quanto dá.</p>
+  <p>Toque no + e no − para mudar o número de indicações.</p>
   <div class="ceu"><div id="ceu1"></div><div class="in">
     <p class="conta" id="conta"></p><output id="ganho" for="qt sw"></output><p id="frase"></p>
-    <div class="dois"><label>Software<select id="sw"></select></label><label><span id="qtl"></span><input type="range" id="qt" min="0" max="30" value="5"></label></div>
+    <div class="passo"><button type="button" id="menos" aria-label="Uma indicação a menos">−</button><div><b id="qtn"></b><span id="qtl"></span></div><button type="button" id="mais" aria-label="Uma indicação a mais">+</button></div>
+    <input type="range" id="qt" min="0" max="30" value="5" aria-label="Número de indicações que viraram clientes">
+    <label>Software<select id="sw"></select></label>
     <p class="aviso">É uma simulação, não uma promessa. Você só ganha quando o cliente que indicou assina e paga.</p>
   </div></div>
   <div style="margin-top:18px;display:grid;gap:10px"><a class="b" href="#cadastro">Quero ser parceiro</a><button class="b s" type="button" data-veiguinha hidden>Tirar dúvidas com o Veiguinha</button></div>
@@ -93,5 +95,5 @@
 </div>
 <p style="margin:44px 0 0;font-size:.93rem">Dúvidas? <a href="https://wa.me/5581992512747?text=Ol%C3%A1!%20Tenho%20uma%20d%C3%BAvida%20sobre%20a%20parceria%20da%20Veiga%20Softwares." target="_blank" rel="noopener">Fale com a Veiga Softwares</a>. Para apagar os seus dados, é só pedir por lá.</p>
 </main>
-<script src="/assets/parceiros.js?v=3"></script><script src="/assets/produtos.js?v=3" defer></script><script src="/assets/veiguinha.js?v=3" defer></script><script src="/assets/contador.js" defer></script>
+<script src="/assets/parceiros.js?v=4"></script><script src="/assets/produtos.js?v=3" defer></script><script src="/assets/veiguinha.js?v=3" defer></script><script src="/assets/contador.js" defer></script>
 </body></html>
