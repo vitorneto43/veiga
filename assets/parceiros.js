@@ -38,10 +38,11 @@
   const c1 = ceu($('ceu1')), c2 = ceu($('ceu2'));
 
   /* ---------- apresentação ---------- */
-  PLANOS.forEach(([s, p, v], i) => { $('sw').append(new Option(p ? `${s} ${p}` : s, i)); const tr = el('tr'), a = el('td', '', p ? `${s} ${p}` : s); a.append(el('small', '', `O cliente paga ${din(v)} por mês`)); tr.append(a, el('td', '', din(Math.floor(v / 4)))); $('precos').append(tr); });
+  PLANOS.forEach(([s, p, v], i) => { $('sw').append(new Option(p ? `${s} ${p}` : s, i)); const tr = el('tr'), a = el('td', '', p ? `${s} ${p}` : s); a.append(el('small', '', `O cliente paga ${din(v)} por mês`)); tr.append(a, ...[1, 5, 10].map(n => el('td', '', (Math.floor(v / 4) * n / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 })))); $('precos').append(tr); });
   $('sw').value = 2;
   function simular() {
-    const n = +$('qt').value, v = Math.floor(PLANOS[$('sw').value][2] / 4) * n;
+    const n = +$('qt').value, um = Math.floor(PLANOS[$('sw').value][2] / 4), v = um * n;
+    $('conta').textContent = n ? `${n} ${n === 1 ? 'cliente' : 'clientes'} × ${din(um)} =` : `Cada cliente vale ${din(um)} por mês`;
     $('ganho').textContent = din(v); $('qtl').textContent = n === 1 ? '1 cliente' : n + ' clientes'; c1(n);
     $('frase').textContent = n ? `por mês, enquanto ${n === 1 ? 'ele continuar' : 'eles continuarem'} pagando` : 'Todo mundo começa do zero. Arraste para ver o tempo abrir.';
   }
