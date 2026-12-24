@@ -24,3 +24,5 @@ ol.passos{margin:0;padding-left:22px;color:#c6d2ec}ol.passos li{margin-bottom:10
 .it{padding:14px 0;border-bottom:1px solid #202a3d}.it p{margin:2px 0 0;font-size:.97rem}.it b{overflow-wrap:anywhere}.st{font-weight:700}.st.ok{color:#5ff0cc}.st.w{color:#ffd36b}.st.n{color:#ff9d9d}
 .link{padding:14px;border-radius:12px;background:#141b2a;overflow-wrap:anywhere;font-weight:700;margin:0 0 12px;color:#fff}details{border-bottom:1px solid #202a3d}summary{cursor:pointer;padding:14px 0;font-weight:700}details>*:last-child{margin-bottom:18px}
 .vid{display:block;width:100%;max-width:460px;height:auto;aspect-ratio:1;margin:20px auto 0;border-radius:20px;background:#000c29}
+.cid{display:grid;grid-template-columns:1fr 104px;gap:14px}
+.lead{background:#141b2a;border-radius:18px;padding:18px;margin-top:18px}.lead h3{font-size:1.35rem;line-height:1.25;overflow-wrap:anywhere}.lead p{margin:4px 0 10px}.lead textarea{min-height:190px;margin:4px 0 12px;background:#0e1420}.lead .row{margin-top:10px}.lead .b.m{flex:1 1 140px}

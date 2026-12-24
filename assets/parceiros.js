@@ -11,6 +11,16 @@
     'Client Prospect': ['client-prospect', 'Precisa de mais clientes? O Client Prospect encontra empresas por tipo e cidade e acompanha cada venda. O plano grátis tem 50 empresas por mês.']
   };
 
+  // Primeira mensagem curta e sem link: parece conversa, não propaganda. O link vai quando a empresa responde.
+  const VENDA = {
+    'Real Condominimo': { slug: 'real-condominimo', dor: 'Vocês cuidam de condomínio? Queria saber como fazem hoje com financeiro, portaria, encomendas e avisos: é no papel, em planilha ou no WhatsApp?',
+      oferta: 'O Real Condominimo junta financeiro, portaria, encomendas, reservas e avisos num sistema só. São R$ 118 por mês pelo condomínio inteiro, sem cobrar por morador, e dá para testar 15 dias grátis.' },
+    'FX': { slug: 'fx', dor: 'Como vocês controlam as obras hoje: caderno, planilha ou WhatsApp?',
+      oferta: 'O FX é um sistema feito só para vidraçaria: junta medição, pedido de vidro, estoque, agenda de instalação e o financeiro de cada obra. Os planos começam em R$ 149 por mês, e dá para testar 14 dias grátis, sem cartão.' },
+    'Client Prospect': { slug: 'client-prospect', dor: 'Vocês vendem para outras empresas? Queria saber como procuram cliente novo hoje.',
+      oferta: 'O Client Prospect lista empresas por tipo e cidade, com telefone, e acompanha cada venda. Dá para começar grátis, com 50 empresas por mês.' }
+  };
+
   /* ---------- o céu ---------- */
   function ceu(alvo) {
     alvo.innerHTML = `<svg viewBox="0 0 600 220" aria-hidden="true"><rect id="fundo" width="600" height="220" fill="#1b2436"/>
@@ -52,9 +62,68 @@
     form.onsubmit = async e => {
       e.preventDefault(); const b = form.querySelector('button.b'), m = form.querySelector('.msg'); b.disabled = true; m.className = 'msg'; m.textContent = 'Enviando...';
       try { const r = await api(dados()); m.textContent = ''; await depois(r, m); } catch (x) { m.className = 'msg e'; m.textContent = x.message; }
-      b.disabled = false;
+      b.disabled = false; if (form.id === 'fb') b.textContent = 'Buscar empresas';
     };
   }
+  /* ---------- achar clientes ---------- */
+  let L = [], B = null, eu = null, pulados = new Set(), aberto = null, linkBase = '';
+  envio($('fb'), () => { $('fb').querySelector('.b').textContent = 'Procurando, pode levar até 1 minuto...'; return { action: 'buscarClientes', product: $('bSw').value, niche: $('bNi').value, city: $('bCi').value, state: $('bUf').value }; }, async (r, m) => {
+    try { localStorage.setItem('vg_busca', JSON.stringify([$('bSw').value, $('bCi').value, $('bUf').value])); } catch {}
+    aberto = null; await abrir(); m.className = r.saved ? 'msg' : 'msg e';
+    m.textContent = r.saved ? `${r.saved} ${r.saved === 1 ? 'empresa nova' : 'empresas novas'} para você chamar. Você tem ${B.keepDays} dias para falar com elas.` : r.found ? 'As empresas daqui já estão com outros parceiros. Tente outra cidade.' : 'Não achei empresas desse tipo nessa cidade. Tente uma cidade maior ou vizinha.';
+    if (r.saved) $('fila').scrollIntoView({ behavior: 'smooth' });
+  });
+  const nichos = () => { const l = B.niches[$('bSw').value] || []; $('bNi').replaceChildren(...l.map(x => new Option(x, x))); $('bNl').hidden = l.length < 2; };
+  $('bSw').onchange = nichos;
+  const SL = { novo: ['Ainda não chamada', 'w'], chamado: ['Chamada, esperando resposta', 'w'], respondeu: ['Respondeu', 'ok'], indicado: ['Virou indicação sua', 'ok'], naoquer: ['Não quer', 'n'], parar: ['Pediu para não chamar', 'n'], errado: ['Número errado', 'n'] };
+  const velho = l => Date.now() - new Date(l.last_contact) > B.retryDays * 864e5;
+  function fila() {
+    const l = L.filter(x => !pulados.has(x.id)), cheio = B.today >= B.daily;
+    return [...l.filter(x => x.status === 'respondeu'), ...l.filter(x => x.status === 'chamado' && x.contacts < B.messages && velho(x)), ...(cheio ? [] : l.filter(x => x.status === 'novo').sort((a, b) => !!b.whatsapp - !!a.whatsapp))];
+  }
+  async function agir(dados, depois) { const e = $('leadMsg'); try { await api(dados); if (depois) depois(); await abrir(); } catch (x) { if (e) { e.className = 'msg e'; e.textContent = x.message; } else alert(x.message); } }
+  function cartao() {
+    const q = fila(), l = (aberto && L.find(x => x.id === aberto)) || q[0], k = $('fila'); k.replaceChildren();
+    const novos = L.filter(x => x.status === 'novo').length;
+    if (!l) { if (L.length) { const c = el('div', 'lead'); c.append(el('h3', '', B.today >= B.daily ? 'Por hoje chega!' : 'Nenhuma empresa para chamar agora'), el('p', '', B.today >= B.daily ? `Você chamou ${B.today} empresas novas. Volte amanhã para continuar: chamar gente demais num dia pode bloquear o seu WhatsApp.` : 'Faça uma busca nova em outra cidade ou com outro software.')); k.append(c); } return; }
+    const v = VENDA[l.product], nome = eu.name.split(/\s+/)[0], c = el('div', 'lead'), resp = l.status === 'respondeu', dois = l.status === 'chamado';
+    c.append(el('p', '', `${l.product}. Novas hoje: ${B.today} de ${B.daily}. Faltam ${novos}.`), el('h3', '', l.name), el('p', '', [l.address || `${l.city}, ${l.state}`, l.phone || l.email].filter(Boolean).join('. ')));
+    const tx = el('textarea'); tx.setAttribute('aria-label', 'Mensagem para ' + l.name);
+    tx.value = resp ? `Que bom que respondeu! ${v.oferta}\n\nVeja aqui como funciona: ${linkBase}&s=${v.slug}\n\nSe quiser, eu peço para a equipe te mostrar. Qual o melhor horário?`
+      : dois ? `Oi! Aqui é ${nome} de novo, da parceria da Veiga Softwares. ${v.oferta}\n\nFaz sentido para vocês? Se não fizer, é só me dizer que eu não chamo mais.`
+      : `Olá, tudo bem? Aqui é ${nome}, da parceria da Veiga Softwares. Achei o contato da ${l.name} em um cadastro público de empresas.\n\n${v.dor}\n\nSe não quiser receber mensagem, é só me avisar que eu não chamo mais.`;
+    const espera = jaChamou === l.id || (dois && (!velho(l) || l.contacts >= B.messages));
+    if (espera) c.append(el('p', '', jaChamou === l.id ? 'Contato anotado! Siga para a próxima. Quando ela responder, abra a empresa na lista abaixo e toque em "Ela respondeu".' : l.contacts >= B.messages ? 'Você já mandou as duas mensagens. Agora é com ela.' : `Você chamou em ${dia(l.last_contact)}. Espere ${B.retryDays} dias antes de mandar outra.`));
+    else c.append(el('b', '', resp ? 'Ela respondeu. Mande a explicação:' : dois ? 'Já faz uns dias. Segunda e última mensagem:' : 'Mensagem pronta (pode mudar):'), tx);
+    const chamar = (t, href) => { const a = el('a', 'b', t); a.target = '_blank'; a.rel = 'noopener'; a.href = href(); a.onclick = () => { a.href = href(); aberto = l.id; setTimeout(() => agir({ action: 'chamei', id: l.id }, () => { jaChamou = l.id; }), 0); }; return a; };
+    if (!espera) {
+      if (l.whatsapp) c.append(chamar('Chamar no WhatsApp', () => `https://wa.me/${l.whatsapp}?text=${encodeURIComponent(tx.value)}`));
+      else if (l.phone) c.append(chamar('Ligar para ' + l.phone, () => 'tel:' + l.phone.replace(/[^\d+]/g, '')));
+      else c.append(chamar('Mandar e-mail', () => `mailto:${l.email}?subject=${encodeURIComponent('Sistema para a ' + l.name)}&body=${encodeURIComponent(tx.value)}`));
+    }
+    const bot = (t, f, cls) => { const x = el('button', 'b m ' + (cls ?? 's'), t); x.type = 'button'; x.onclick = f; return x; }, r = el('div', 'row'), prox = () => { aberto = null; jaChamou = null; };
+    const marca = (t, s) => bot(t, () => agir({ action: 'resposta', id: l.id, status: s }, prox));
+    if (jaChamou === l.id) r.append(bot('Próxima empresa', () => { prox(); cartao(); }, ''), bot('Não cheguei a mandar', () => agir({ action: 'naoChamei', id: l.id }, () => { jaChamou = null; })));
+    else if (l.status === 'novo') r.append(bot('Pular', () => { pulados.add(l.id); prox(); cartao(); }));
+    if (l.contacts > 0) {
+      if (!resp) r.append(bot('Ela respondeu', () => agir({ action: 'resposta', id: l.id, status: 'respondeu' }, () => { aberto = l.id; jaChamou = null; })));
+      r.append(marca('Não quer', 'naoquer'), marca('Número errado', 'errado'), marca('Pediu para não chamar', 'parar'));
+      const g = el('div'), lb = el('label', 'ck'), ck = el('input'); ck.type = 'checkbox'; lb.append(ck, el('span', '', 'A empresa demonstrou interesse e sabe que vou passar o contato dela.')); g.style.marginTop = '16px';
+      const bi = bot('Guardar como minha indicação', () => ck.checked ? agir({ action: 'leadIndicar', id: l.id, consent: true }, prox) : ck.focus(), ''); bi.style.cssText = 'width:100%;margin-top:10px'; g.append(lb, bi);
+      c.append(r); if (resp) c.append(g);
+    } else c.append(r);
+    const m = el('p', 'msg'); m.id = 'leadMsg'; m.setAttribute('role', 'status'); c.append(m); k.append(c);
+  }
+  let jaChamou = null;
+  function busca(d) {
+    L = d.leads; B = d.search; eu = d.me; linkBase = 'https://www.veigasoftwares.com.br/indicado/?c=' + eu.code;
+    if (!$('bSw').options.length) { $('bSw').replaceChildren(...Object.keys(B.niches).map(p => new Option(p, p))); let g = null; try { g = JSON.parse(localStorage.getItem('vg_busca')); } catch {} if (Array.isArray(g)) { $('bSw').value = g[0]; $('bCi').value = g[1]; $('bUf').value = g[2]; } else { $('bUf').value = 'PE'; $('bCi').value = d.me.city || ''; } nichos(); }
+    $('fb').querySelector('.b').textContent = 'Buscar empresas'; cartao();
+    const f = L.filter(x => x.status !== 'novo'); $('lisD').hidden = !f.length; $('lisT').textContent = `Empresas que você já chamou (${f.length})`;
+    $('lista').replaceChildren(...f.map(x => { const i = el('div', 'it'), p = el('p'), [t, c] = SL[x.status]; p.append(el('span', 'st ' + c, t), `. ${x.product}, ${x.city}. Falou em ${dia(x.last_contact)}.`); i.append(el('b', '', x.name), p);
+      if (['chamado', 'respondeu'].includes(x.status)) { const b = el('button', 'b s m', 'Abrir'); b.type = 'button'; b.style.marginTop = '8px'; b.onclick = () => { aberto = x.id; jaChamou = null; cartao(); $('fila').scrollIntoView({ behavior: 'smooth' }); }; i.append(b); } return i; }));
+  }
+
   const entrou = async r => { guardar(r.token); await abrir(); scrollTo(0, 0); };
   envio($('fc'), () => ({ action: 'cadastrar', name: $('cNome').value, whatsapp: $('cZap').value, city: $('cCid').value, email: $('cMail').value, password: $('cSen').value, terms: $('cOk').checked }), entrou);
   envio($('fe'), () => ({ action: 'entrar', email: $('eMail').value, password: $('eSen').value }), entrou);
@@ -73,6 +142,7 @@
     const { me, refs, commissions: cs, rules } = d, livre = c => Date.now() - new Date(c.paid_at) >= rules.hold * 864e5;
     $('ola').textContent = `Olá, ${me.name.split(/\s+/)[0]}!`;
     $('faltaPix').hidden = !!me.pix_key; $('faltaPix').innerHTML = '<a href="#pix">Cadastre a sua chave Pix</a> para poder receber.';
+    busca(d);
     const n = refs.filter(r => r.status === 'cliente').length; c2(n);
     $('nivel').textContent = n === 0 ? 'Seu primeiro cliente faz a chuva parar.' : n < 5 ? `${n} ${n === 1 ? 'cliente' : 'clientes'}. Com 5, o sol abre de vez.` : n < 20 ? `${n} clientes. Tempo aberto!` : `${n} clientes. Você é parceiro de ouro!`;
     const abertas = cs.filter(c => c.status === 'aberta');
@@ -91,7 +161,7 @@
     const ST = { indicada: ['Esperando o cliente assinar', 'w'], conferir: ['Em conferência', 'w'], cliente: ['Virou cliente', 'ok'], recusada: ['Não valeu', 'n'] };
     $('refs').replaceChildren(...(refs.length ? refs.map(r => {
       const x = el('div', 'it'), venceu = r.status === 'indicada' && Date.now() - new Date(r.created_at) > rules.window * 864e5, [t, c] = venceu ? ['Prazo de 90 dias terminou', 'n'] : ST[r.status], p = el('p');
-      p.append(el('span', 'st ' + c, t), ` em ${r.product}. Indicação de ${dia(r.created_at)}${r.origin === 'link' ? ', pelo seu link' : ''}.`); x.append(el('b', '', r.company), p); if (r.status === 'recusada' && r.reason) x.append(el('p', '', r.reason)); return x;
+      p.append(el('span', 'st ' + c, t), ` em ${r.product}. Indicação de ${dia(r.created_at)}${r.origin === 'link' ? ', pelo seu link' : r.origin === 'busca' ? ', achada na busca' : ''}.`); x.append(el('b', '', r.company), p); if (r.status === 'recusada' && r.reason) x.append(el('p', '', r.reason)); return x;
     }) : [el('p', '', 'A sua primeira indicação aparece aqui.')]));
     const nome = Object.fromEntries(refs.map(r => [r.id, r.company]));
     $('coms').replaceChildren(...(cs.length ? cs.map(c => {

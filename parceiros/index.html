@@ -4,7 +4,7 @@
 <meta name="description" content="Indique os softwares da Veiga Softwares e ganhe 25% de cada mensalidade, enquanto o cliente continuar pagando. Cadastro grátis e pagamento por Pix.">
 <link rel="canonical" href="https://www.veigasoftwares.com.br/parceiros/">
 <meta property="og:title" content="Seja parceiro da Veiga Softwares e ganhe 25% por mês"><meta property="og:description" content="Você indica, o cliente assina e você recebe todo mês por Pix. Cadastro grátis."><meta property="og:type" content="website"><meta property="og:url" content="https://www.veigasoftwares.com.br/parceiros/"><meta property="og:image" content="https://www.veigasoftwares.com.br/img/veiga.png">
-<link rel="stylesheet" href="/assets/parceria.css?v=2"><script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoObject","name":"Os monstros estão à solta: programa de parceria da Veiga Softwares","description":"O Veiguinha não dá conta dos monstros sozinho e chama você para o programa de parceria: indique um software e ganhe 25% todo mês.","thumbnailUrl":"https://www.veigasoftwares.com.br/videos/parceria.jpg","contentUrl":"https://www.veigasoftwares.com.br/videos/parceria.mp4","uploadDate":"2026-12-23T21:40:00-03:00","duration":"PT17S"}</script>
+<link rel="stylesheet" href="/assets/parceria.css?v=3"><script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoObject","name":"Os monstros estão à solta: programa de parceria da Veiga Softwares","description":"O Veiguinha não dá conta dos monstros sozinho e chama você para o programa de parceria: indique um software e ganhe 25% todo mês.","thumbnailUrl":"https://www.veigasoftwares.com.br/videos/parceria.jpg","contentUrl":"https://www.veigasoftwares.com.br/videos/parceria.mp4","uploadDate":"2026-12-23T21:40:00-03:00","duration":"PT17S"}</script>
 </head>
 <body><main>
 <div class="top"><a href="/">Veiga Softwares</a><button class="b s m" id="irEntrar" type="button">Entrar</button><button class="b s m" id="sair" type="button" hidden>Sair</button></div>
@@ -20,7 +20,7 @@
   <div style="margin-top:18px;display:grid;gap:10px"><a class="b" href="#cadastro">Quero ser parceiro</a><button class="b s" type="button" data-veiguinha hidden>Tirar dúvidas com o Veiguinha</button></div>
 
   <h2>Como funciona</h2>
-  <ol class="passos"><li>Você se cadastra e recebe um link só seu.</li><li>Conhece uma empresa que precisa? Coloque o nome e o contato dela no seu painel, ou mande o seu link.</li><li>Nosso sistema confere sozinho quando ela vira cliente e quando paga.</li><li>Você acompanha tudo no painel e recebe por Pix.</li></ol>
+  <ol class="passos"><li>Você se cadastra e recebe um link só seu.</li><li>Conhece uma empresa que precisa? Indique no seu painel. Não conhece? <b>O sistema acha empresas para você chamar</b>, com telefone e mensagem pronta.</li><li>Nosso sistema confere sozinho quando ela vira cliente e quando paga.</li><li>Você acompanha tudo no painel e recebe por Pix.</li></ol>
 
   <h2>Quanto você ganha</h2>
   <table class="pre"><thead><tr><th>Software</th><th>Você, por mês</th></tr></thead><tbody id="precos"></tbody></table>
@@ -34,6 +34,7 @@
     <li>Não vale indicar você mesmo nem empresa que já era cliente.</li>
     <li>Ninguém paga para entrar, e ninguém ganha por chamar outros parceiros. Só a venda de software gera comissão.</li>
     <li>Só passe o contato de quem sabe que foi indicado. Não é permitido mandar spam nem prometer o que o software não faz.</li>
+    <li>Na busca de clientes, chame até 20 empresas novas por dia, uma por uma. Quem pedir para não ser chamado sai da lista de todos. Use os contatos só para oferecer os softwares da Veiga.</li>
     <li>O parceiro é independente: não é funcionário nem representante da Veiga Softwares, e cuida dos próprios impostos.</li>
     <li>Se as regras mudarem, avisamos aqui. O que já foi ganho continua valendo.</li>
   </ul>
@@ -56,7 +57,15 @@
   <div class="ceu"><div id="ceu2"></div><div class="in"><p id="nivel" style="margin:0;color:#fff;font-weight:700"></p></div></div>
   <div class="nums" id="nums"></div>
 
-  <h2>Indicar um cliente</h2>
+  <h2 id="buscar">Achar clientes</h2>
+  <p>Não sabe quem indicar? Escolha a cidade, e o sistema traz empresas com telefone para você chamar.</p>
+  <form id="fb"><label>Qual software você vai oferecer?<select id="bSw"></select></label><label id="bNl">Tipo de cliente<select id="bNi"></select></label>
+    <div class="cid"><label>Cidade<input id="bCi" maxlength="80" required></label><label>Estado<select id="bUf"><option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option><option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option><option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option><option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option><option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option><option>SE</option><option>TO</option></select></label></div>
+    <button class="b">Buscar empresas</button><p class="msg" role="status"></p></form>
+  <div id="fila"></div>
+  <details id="lisD" hidden><summary id="lisT"></summary><div id="lista"></div></details>
+
+  <h2>Já conhece alguém? Indique aqui</h2>
   <form id="fi"><label>Qual software?<select id="iSw"></select></label>
     <label>Nome da empresa ou do cliente<input id="iEmp" maxlength="120" required></label>
     <div class="dois"><label>WhatsApp do cliente<input id="iZap" type="tel" maxlength="30"></label><label>E-mail do cliente<input id="iMail" type="email" maxlength="120"></label></div>
@@ -80,5 +89,5 @@
 </div>
 <p style="margin:44px 0 0;font-size:.93rem">Dúvidas? <a href="https://wa.me/5581992512747?text=Ol%C3%A1!%20Tenho%20uma%20d%C3%BAvida%20sobre%20a%20parceria%20da%20Veiga%20Softwares." target="_blank" rel="noopener">Fale com a Veiga Softwares</a>. Para apagar os seus dados, é só pedir por lá.</p>
 </main>
-<script src="/assets/parceiros.js?v=1"></script><script src="/assets/produtos.js?v=3" defer></script><script src="/assets/veiguinha.js?v=2" defer></script><script src="/assets/contador.js" defer></script>
+<script src="/assets/parceiros.js?v=2"></script><script src="/assets/produtos.js?v=3" defer></script><script src="/assets/veiguinha.js?v=3" defer></script><script src="/assets/contador.js" defer></script>
 </body></html>
