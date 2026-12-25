@@ -3,7 +3,7 @@
 window.VEIGA_PRODUTOS = [
   { nome: 'ANT', status: 'ar', link: 'https://www.veigasoftwares.com.br/ant/', botao: 'Testar o ANT',
     resumo: 'Inteligência artificial que trabalha dentro do FX, do Real Condominimo, do Client Prospect e do Search to Sold. Faz relatórios com gráficos, lê planilha, foto e PDF e cria imagens. Você só aprova.',
-    preco: 'O grátis só conversa. O Pro, de R$ 60 por mês, faz imagem, e-mail e relatório e trabalha dentro dos softwares, com limite por semana. O Enterprise, de R$ 400 por mês, tem equipe de até 10 pessoas e a marca da empresa. A assinatura abre em breve.',
+    preco: 'O grátis tem 15 mensagens, só de conversa, sem imagem, e-mail, arquivo nem conectores. O Pro, de R$ 60 por mês, faz imagem, e-mail e relatório e trabalha dentro dos softwares, com limite por semana. O Enterprise, de R$ 400 por mês, tem equipe de até 10 pessoas e a marca da empresa. A assinatura abre em breve.',
     chaves: ['inteligencia artificial', 'chatgpt', 'gpt', 'formiga', 'conector', 'conectores', 'assistente virtual'] },
   { nome: 'Real Condominimo', status: 'ar', link: 'https://www.realcondominimo.com.br', botao: 'Testar 15 dias grátis',
     resumo: 'Organiza o condomínio inteiro num lugar só: financeiro, portaria, encomendas, reservas, avisos e zeladoria.',
