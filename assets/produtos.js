@@ -1,10 +1,14 @@
 // Softwares da Veiga Softwares: usado pelo chat do site e pelo painel de vendas.
 // status: "ar" = já dá para usar; "breve" = ainda não lançado (só avisa o interessado)
 window.VEIGA_PRODUTOS = [
-  { nome: 'Aiba', status: 'ar', link: 'https://www.veigasoftwares.com.br/aiba/', botao: 'Conhecer a Aiba',
-    resumo: 'Linguagem de programação com IDE em português, feita para criar inteligência artificial em poucas linhas. Roda no navegador do celular e pode ser baixada no Windows, Mac e Linux.',
+  { nome: 'Macaco', status: 'ar', link: 'https://www.veigasoftwares.com.br/ide/', botao: 'Conhecer o Macaco',
+    resumo: 'A IDE da linguagem Aiba: abas, terminal, passo a passo, GitHub, pacotes, plugins e um assistente que escreve a sua inteligência artificial. Tem instalador para Windows, Mac e Linux e funciona no navegador do celular.',
     preco: 'É grátis, sem conta.',
-    chaves: ['aiba', 'linguagem', 'programar', 'programacao', 'aprender a programar', 'ide', 'python', 'criar ia', 'rede neural'] },
+    chaves: ['macaco', 'ide', 'editor de codigo', 'vscode', 'vs code', 'programar', 'aprender a programar', 'plugin'] },
+  { nome: 'Aiba', status: 'ar', link: 'https://www.veigasoftwares.com.br/aiba/', botao: 'Conhecer a Aiba',
+    resumo: 'Linguagem de programação em português, feita para criar inteligência artificial em poucas linhas. No computador, usa também as bibliotecas do Python. Qualquer pessoa pode criar e publicar bibliotecas.',
+    preco: 'É grátis, sem conta.',
+    chaves: ['aiba', 'linguagem', 'programacao', 'python', 'criar ia', 'rede neural', 'biblioteca', 'pytorch'] },
   { nome: 'Traço Vivo', status: 'ar', link: 'https://www.veigasoftwares.com.br/traco-vivo/', botao: 'Animar um desenho',
     resumo: 'Transforma desenho e aquarela em vídeo animado. O desenho se pinta sozinho, e você passa o dedo no que deve se mexer.',
     preco: 'Os efeitos são grátis, sem conta, em vídeos de até 8 segundos com a marca. Com inteligência artificial: 3 vídeos por R$ 14,90, ou o Pro, de R$ 29,90 por mês, com 8 vídeos. O Escola e Empresa, de R$ 99,90 por mês, tem 30 vídeos.',

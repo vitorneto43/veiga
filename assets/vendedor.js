@@ -4,6 +4,10 @@ window.VEIGA_VENDAS = (() => {
   const POST = 'https://www.veigasoftwares.com.br/posts/';
   // cobra: true = tem venda em dinheiro. false = hoje é grátis; o resultado é cliente ganho.
   const ofertas = {
+    'Macaco': { cobra: false, url: 'https://www.veigasoftwares.com.br/ide/', img: '/img/macaco.jpg', publicos: ['Escola'],
+      dor: 'As aulas de programação de vocês param porque o programa é em inglês ou difícil de instalar?',
+      oferta: 'O Macaco é um programa em português para aprender a programar e criar inteligência artificial. Mostra os erros com dica, roda linha por linha e funciona até no navegador do celular. É grátis e sem conta.',
+      pergunta: 'Quer abrir agora no navegador e ver um exemplo rodando?', fechar: 'Abra a página e toque em Usar no navegador. Se gostar, instale nos computadores da escola, sem custo. Quer que eu mostre em uma aula?' },
     'Aiba': { cobra: false, url: 'https://www.veigasoftwares.com.br/aiba/', img: '/img/aiba.jpg', publicos: ['Escola'],
       dor: 'Os alunos de vocês já criaram uma inteligência artificial, ou só usaram as prontas?',
       oferta: 'A Aiba é uma linguagem de programação com IDE em português. O aluno dá os exemplos e cria a própria inteligência artificial em poucas linhas, no navegador ou no computador. É grátis e sem conta.',
