@@ -13,7 +13,7 @@
   <!-- Open Graph -->
   <meta property="og:title" content="Criação de softwares para empresas | Veiga Softwares" />
   <meta property="og:url" content="https://www.veigasoftwares.com.br/" />
-  <meta property="og:description" content="17 softwares criados pela Veiga Softwares. E podemos construir o seu: para empresas e pessoas físicas." />
+  <meta property="og:description" content="18 softwares criados pela Veiga Softwares. E podemos construir o seu: para empresas e pessoas físicas." />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="https://www.veigasoftwares.com.br/img/veiga.png" />
 
@@ -225,7 +225,7 @@
             <a href="#softwares" class="btn">Ver os softwares</a>
           </div>
           <div class="badges reveal" style="transition-delay:.18s">
-            <span class="badge">17 softwares criados</span>
+            <span class="badge">18 softwares criados</span>
             <span class="badge">Para empresas e pessoas físicas</span>
             <span class="badge">Do zero ao lançamento</span>
           </div>
@@ -435,6 +435,7 @@
     // ===== Softwares da Veiga Softwares
     // link vazio ("") = aplicativo sem página pública: o cartão só menciona o produto.
     const projects = [
+      { title: "Aiba • Linguagem para criar IA", desc: "Linguagem de programação com IDE em português. Você dá os exemplos, e ela cria uma inteligência artificial em poucas linhas: entende textos, prevê números e treina redes neurais. Grátis, no navegador do celular ou para baixar no Windows, Mac e Linux.", link: "https://www.veigasoftwares.com.br/aiba/", type: "Programa", img: "img/aiba.jpg", live: true },
       { title: "Traço Vivo • Desenho em vídeo", desc: "Envie a foto de um desenho ou aquarela e veja ele se pintar e se mexer. Os efeitos são grátis, sem conta, em vídeos de até 8 segundos com a marca. Com inteligência artificial, o personagem pisca e sorri: 3 vídeos por R$ 14,90 ou planos a partir de R$ 29,90 por mês.", link: "https://www.veigasoftwares.com.br/traco-vivo/", type: "Site", img: "img/traco-vivo.jpg", video: "videos/traco-vivo", foco: 62, videoLabel: "Vídeo: um desenho de criança na geladeira ganha vida", live: true },
       { title: "ANT • Inteligência artificial", desc: "A formiga chegou pra trabalhar! No Pro e no Enterprise ela entra nos seus softwares, faz relatórios com gráficos e apresentação, lê planilha, foto e PDF, cria imagens, monta orçamentos e acha clientes. Você só aprova. No grátis são 15 mensagens, só de conversa, sem cartão.", link: "https://www.veigasoftwares.com.br/ant/", type: "Site", img: "img/ant.jpg", video: "videos/ant", foco: 84, videoLabel: "Vídeo: a formiga do ANT carrega o trabalho", live: true },
       { title: "Doom • Mobilidade", desc: "Plataforma de mobilidade urbana com taxas baixas: só 10% cobrados dos motoristas.", link: "", type: "Aplicativo", img: "img/doom.jpg", video: "videos/doom", foco: 32 },
@@ -510,7 +511,7 @@
     new IntersectionObserver(([e]) => { clearInterval(timer); if (e.isIntersecting) timer = setInterval(passo, 1300); }).observe(tela);
   })();
   </script>
-  <script src="assets/produtos.js?v=8" defer></script>
+  <script src="assets/produtos.js?v=9" defer></script>
   <script src="assets/veiguinha.js?v=3" defer></script>
   <script src="assets/contador.js?v=2" defer></script>
 </body>

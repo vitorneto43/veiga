@@ -4,6 +4,10 @@ window.VEIGA_VENDAS = (() => {
   const POST = 'https://www.veigasoftwares.com.br/posts/';
   // cobra: true = tem venda em dinheiro. false = hoje é grátis; o resultado é cliente ganho.
   const ofertas = {
+    'Aiba': { cobra: false, url: 'https://www.veigasoftwares.com.br/aiba/', img: '/img/aiba.jpg', publicos: ['Escola'],
+      dor: 'Os alunos de vocês já criaram uma inteligência artificial, ou só usaram as prontas?',
+      oferta: 'A Aiba é uma linguagem de programação com IDE em português. O aluno dá os exemplos e cria a própria inteligência artificial em poucas linhas, no navegador ou no computador. É grátis e sem conta.',
+      pergunta: 'Quer abrir agora no celular e rodar o primeiro exemplo?', fechar: 'Abra a página, toque em Abrir no navegador e rode o exemplo pronto. Leva um minuto. Quer que eu mostre como usar em uma aula?' },
     'Traço Vivo': { cobra: true, url: 'https://www.veigasoftwares.com.br/traco-vivo/', img: '/img/traco-vivo.jpg', publicos: ['Escola', 'Loja de roupas', 'Confecção'],
       dor: 'Vocês têm desenhos dos alunos ou artes da loja que ficam só no papel?',
       oferta: 'O Traço Vivo transforma desenho e aquarela em vídeo animado, pelo celular. Os efeitos são grátis, com vídeos de até 8 segundos e a marca. Com inteligência artificial, 3 vídeos custam R$ 14,90, e o plano Escola e Empresa, de R$ 99,90 por mês, tem 30 vídeos.',
