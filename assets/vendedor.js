@@ -4,6 +4,10 @@ window.VEIGA_VENDAS = (() => {
   const POST = 'https://www.veigasoftwares.com.br/posts/';
   // cobra: true = tem venda em dinheiro. false = hoje é grátis; o resultado é cliente ganho.
   const ofertas = {
+    'ANT': { cobra: true, url: 'https://www.veigasoftwares.com.br/ant/', img: '/img/ant.jpg', publicos: ['Contabilidade', 'Agência de marketing', 'Construtora', 'Imobiliária', 'Vidraçaria', 'Administradora de condomínios'],
+      dor: 'Quanto tempo vocês gastam por semana montando relatório, orçamento e e-mail?',
+      oferta: 'O ANT é uma inteligência artificial que deixa esse trabalho pronto: relatório com gráficos, orçamento, e-mail e imagem, e lê planilha, foto e PDF. Você só aprova. Isso tudo é do Pro, de R$ 60 por mês. No grátis são 15 mensagens, só de conversa, sem cartão.',
+      pergunta: 'Qual dessas tarefas mais toma o tempo de vocês hoje?', fechar: 'Crie a sua conta grátis e converse com o ANT. Para ele fazer o trabalho, o plano é o Pro, de R$ 60 por mês, no botão Conta. Quer que eu acompanhe o seu primeiro acesso?' },
     'FX': { cobra: true, url: 'https://www.fxvidracarias.com', publicos: ['Vidraçaria'],
       dor: 'Como vocês controlam as obras hoje: caderno, planilha ou WhatsApp? E dá para saber na hora qual vidro falta pedir e quanto cada obra deu de lucro?',
       oferta: 'O FX é um sistema feito só para vidraçaria: junta medição, pedido de vidro, estoque, agenda de instalação e o lucro de cada obra. Funciona no celular e dá para testar 14 dias grátis, sem cartão.',

@@ -118,7 +118,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;padding:8px 0}dl{
   <div class="row"><button class="go">Salvar</button><button type="button" id="cancelar">Cancelar</button></div></form></dialog>
 
 <script src="/assets/produtos.js?v=7"></script>
-<script src="/assets/vendedor.js?v=3"></script>
+<script src="/assets/vendedor.js?v=4"></script>
 <script>
 const API = 'https://www.clientprospect.online/api/veiga', V = window.VEIGA_VENDAS;
 const $ = id => document.getElementById(id);
@@ -220,7 +220,7 @@ function cartao(c) {
   const jaOutro = outro(c); if (jaOutro) k.append(el('p', 'err', `Esta empresa já recebeu mensagem sobre o ${jaOutro.product} há menos de 30 dias. Melhor esperar.`));
   if (!o || fim) { k.append(vazio(fim ? ETAPAS[c.stage] + '.' : 'Este software ainda não foi lançado.')); return; }
   const pode = falando || (c.contacts < D.maxContacts && (c.contacts > 0 || D.today < D.daily));
-  const img = el('img'); img.src = `/posts/${o.post}.jpg`; img.alt = 'Postagem do ' + c.product; img.width = 1200; img.height = 630; img.style.height = 'auto';
+  const img = el('img'); img.src = o.img || `/posts/${o.post}.jpg`; img.hidden = !(o.img || o.post); img.alt = 'Postagem do ' + c.product; img.width = 1200; img.height = 630; img.style.height = 'auto';
   const tx = el('textarea'); tx.rows = 11; tx.value = V.mensagem(c); tx.setAttribute('aria-label', 'Mensagem para ' + c.name);
   k.append(el('h3', '', passo), img, tx);
   const r = el('div', 'row');
