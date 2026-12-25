@@ -1,6 +1,10 @@
 // Softwares da Veiga Softwares: usado pelo chat do site e pelo painel de vendas.
 // status: "ar" = já dá para usar; "breve" = ainda não lançado (só avisa o interessado)
 window.VEIGA_PRODUTOS = [
+  { nome: 'Traço Vivo', status: 'ar', link: 'https://www.veigasoftwares.com.br/traco-vivo/', botao: 'Animar um desenho',
+    resumo: 'Transforma desenho e aquarela em vídeo animado. O desenho se pinta sozinho, e você passa o dedo no que deve se mexer.',
+    preco: 'Os efeitos são grátis, sem conta, em vídeos de até 8 segundos com a marca. Com inteligência artificial: 3 vídeos por R$ 14,90, ou o Pro, de R$ 29,90 por mês, com 8 vídeos. O Escola e Empresa, de R$ 99,90 por mês, tem 30 vídeos.',
+    chaves: ['desenho', 'desenhos', 'aquarela', 'animar', 'animacao', 'pintura', 'traco vivo', 'video do desenho'] },
   { nome: 'ANT', status: 'ar', link: 'https://www.veigasoftwares.com.br/ant/', botao: 'Testar o ANT',
     resumo: 'Inteligência artificial que trabalha dentro do FX, do Real Condominimo, do Client Prospect e do Search to Sold. Faz relatórios com gráficos, lê planilha, foto e PDF e cria imagens. Você só aprova.',
     preco: 'O grátis tem 15 mensagens, só de conversa, sem imagem, e-mail, arquivo nem conectores. O Pro, de R$ 60 por mês, faz imagem, e-mail e relatório e trabalha dentro dos softwares, com limite por semana. O Enterprise, de R$ 400 por mês, tem equipe de até 10 pessoas e a marca da empresa. A assinatura abre em breve.',

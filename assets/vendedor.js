@@ -4,6 +4,10 @@ window.VEIGA_VENDAS = (() => {
   const POST = 'https://www.veigasoftwares.com.br/posts/';
   // cobra: true = tem venda em dinheiro. false = hoje é grátis; o resultado é cliente ganho.
   const ofertas = {
+    'Traço Vivo': { cobra: true, url: 'https://www.veigasoftwares.com.br/traco-vivo/', img: '/img/traco-vivo.jpg', publicos: ['Escola', 'Loja de roupas', 'Confecção'],
+      dor: 'Vocês têm desenhos dos alunos ou artes da loja que ficam só no papel?',
+      oferta: 'O Traço Vivo transforma desenho e aquarela em vídeo animado, pelo celular. Os efeitos são grátis, com vídeos de até 8 segundos e a marca. Com inteligência artificial, 3 vídeos custam R$ 14,90, e o plano Escola e Empresa, de R$ 99,90 por mês, tem 30 vídeos.',
+      pergunta: 'Quer testar com um desenho de vocês, sem pagar nada?', fechar: 'Comece pelos efeitos grátis hoje. Se gostar, o plano Escola e Empresa tem 30 vídeos com inteligência artificial por mês, por R$ 99,90. Quer que eu ajude no primeiro vídeo?' },
     'ANT': { cobra: true, url: 'https://www.veigasoftwares.com.br/ant/', img: '/img/ant.jpg', publicos: ['Contabilidade', 'Agência de marketing', 'Construtora', 'Imobiliária', 'Vidraçaria', 'Administradora de condomínios'],
       dor: 'Quanto tempo vocês gastam por semana montando relatório, orçamento e e-mail?',
       oferta: 'O ANT é uma inteligência artificial que deixa esse trabalho pronto: relatório com gráficos, orçamento, e-mail e imagem, e lê planilha, foto e PDF. Você só aprova. Isso tudo é do Pro, de R$ 60 por mês. No grátis são 15 mensagens, só de conversa, sem cartão.',
