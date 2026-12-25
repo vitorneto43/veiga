@@ -60,6 +60,8 @@
       const im = el('img', 'arte'); im.alt = k.titulo; const mostrar = (u) => { if (!u) { im.replaceWith(el('p', '', 'Esta imagem não está mais neste aparelho.')); return; } im.src = u; const b = el('a', 'botao', 'Baixar'); b.href = u; b.download = 'ant-imagem.' + (u.match(/^data:image\/(\w+)/)?.[1] || 'webp'); pe.append(b); if (navigator.canShare) pe.append(bt('Compartilhar', async () => { try { const f = new File([await (await fetch(u)).blob()], b.download, { type: u.slice(5, u.indexOf(';')) }); if (navigator.canShare({ files: [f] })) await navigator.share({ files: [f] }); else av.textContent = 'Este aparelho não compartilha imagem por aqui. Use Baixar.'; } catch (e) { if (e.name !== 'AbortError') av.textContent = 'Não consegui compartilhar. Use Baixar.'; } }, '')); };
       d.append(im); k.dados ? mostrar(k.dados) : AntAnexos.pegarImagem(k.id).then(mostrar);
     }
+    if (k.tipo === 'plano') { d.append(el('h3', '', 'Isso é trabalho para o Pro'), el('p', '', k.titulo), el('p', '', 'No Pro e no Enterprise a formiga faz imagem, e-mail e relatório e trabalha dentro dos seus softwares.')); pe.append(bt('Ver os planos', abrirPlanos)); }
+    if (k.tipo === 'email') { d.append(el('h3', '', k.nome ? `E-mail para ${k.nome}` : 'E-mail pronto'), el('p', '', 'Assunto: ' + k.titulo), el('p', 'balaozap', k.texto)); const a = el('a', 'botao', 'Abrir no e-mail'); a.href = `mailto:${encodeURIComponent(k.email || '').replace('%40', '@')}?subject=${encodeURIComponent(k.titulo)}&body=${encodeURIComponent(k.texto.slice(0, 1800))}`; pe.append(a, bt('Copiar', async () => { try { await navigator.clipboard.writeText(k.texto); av.className = 'feito'; av.textContent = 'Copiado.'; } catch { av.textContent = 'Não consegui copiar.'; } }, '')); if (k.texto.length > 1800) d.append(el('p', '', 'O texto é longo: use Copiar para levar inteiro.')); }
     if (k.tipo === 'zap') {
       d.append(el('h3', '', `WhatsApp para ${k.nome}`), el('p', 'balaozap', k.texto)); const a = el('a', 'botao', 'Abrir no WhatsApp'); a.href = `https://wa.me/${String(k.numero).replace(/\D/g, '')}?text=${encodeURIComponent(k.texto)}`; a.target = '_blank'; a.rel = 'noopener noreferrer'; pe.append(a);
       a.onclick = () => { if (k.bilhete && !k.feito) fazer(k, av, null); else if (!k.feito) { k.feito = 'WhatsApp aberto'; guardarConversa(); } };
@@ -82,9 +84,11 @@
     }
   }
   const desligar = (id) => { delete acessos[id]; ligados = ligados.filter((x) => x !== id); salvarCon(); };
-  const situacao = () => conversa.flatMap((m) => m.cartoes || []).slice(-12).map((k) => `${k.titulo || (k.tipo === 'zap' ? 'WhatsApp para ' + k.nome : k.tipo === 'orcamento' ? 'Orçamento para ' + k.orcamento.cliente : k.tipo === 'imagem' ? 'Imagem' : 'Relatório: ' + k.relatorio.titulo)}: ${k.feito ? 'feito' : k.tipo === 'fazer' ? 'a pessoa ainda não aprovou' : k.tipo === 'zap' ? 'pronto, ainda não aberto' : 'mostrado'}`.slice(0, 160));
+  const situacao = () => conversa.flatMap((m) => m.cartoes || []).slice(-12).map((k) => `${(k.tipo === 'fazer' && k.titulo) || (k.tipo === 'zap' ? 'WhatsApp para ' + k.nome : k.tipo === 'orcamento' ? 'Orçamento para ' + k.orcamento.cliente : k.tipo === 'imagem' ? 'Imagem' : k.tipo === 'email' ? 'E-mail' : k.tipo === 'plano' ? 'Planos' : 'Relatório: ' + k.relatorio.titulo)}: ${k.feito ? 'feito' : k.tipo === 'fazer' ? 'a pessoa ainda não aprovou' : k.tipo === 'zap' ? 'pronto, ainda não aberto' : 'mostrado'}`.slice(0, 160));
   // O que o ANT faz com os conectores que a pessoa ligou
+  const abrirPlanos = () => { $('bConta').onclick(); $('planos').scrollIntoView(); };
   function ideias() {
+    if (!eu.trabalha) return [['Me ajude a decidir uma coisa'], ['Tenho uma ideia de negócio. Me diga a verdade sobre ela'], ['Ver o que a formiga faz no Pro', abrirPlanos]];
     const tem = (i) => ligados.includes(i), l = [];
     if (tem('fx') || tem('clientprospect')) l.push(['O que precisa da minha atenção hoje?']);
     if (tem('fx')) l.push(['Faça o relatório de uma obra, com gráficos e apresentação']);
@@ -101,7 +105,7 @@
   function desenhar() {
     $('fala').replaceChildren();
     if (!conversa.length) {
-      const o = el('div', 'oi'); o.append(el('h1', '', `Oi, ${eu.nome.split(' ')[0]}. O que vamos carregar hoje?`), el('p', '', ligados.length ? 'Eu consulto os seus softwares, monto relatórios e deixo o trabalho pronto. Você só aprova.' : 'Leio planilha, foto e PDF, crio imagens, faço relatório com gráficos e orçamento. Ligue os seus softwares e eu trabalho dentro deles.'));
+      const o = el('div', 'oi'); o.append(el('h1', '', `Oi, ${eu.nome.split(' ')[0]}. O que vamos carregar hoje?`), el('p', '', !eu.trabalha ? 'A formiga chegou pra trabalhar. No grátis a gente conversa. No Pro ela faz imagem, e-mail e relatório e trabalha dentro dos seus softwares.' : ligados.length ? 'A formiga chegou pra trabalhar. Eu consulto os seus softwares, monto relatórios e deixo o trabalho pronto. Você só aprova.' : 'A formiga chegou pra trabalhar. Leio planilha, foto e PDF, crio imagens, faço relatório com gráficos e orçamento. Ligue os seus softwares e eu trabalho dentro deles.'));
       const mc = el('div', 'mc'); mc.append(mascote()); o.prepend(mc);
       for (const [t, f] of ideias()) { const b = el('button', '', t); b.type = 'button'; b.onclick = f || (() => enviar(t)); o.append(b); }
       $('fala').append(o); rolo.scrollTop = 0; return;
@@ -161,13 +165,14 @@
     $('anexos').replaceChildren(...anexos.map((a) => { const s = el('span', 'anexo' + (a.erro ? ' ruim' : '')), x = el('button', '', 'Tirar'); if (a.fotos?.[0]) { const i = el('img'); i.src = a.fotos[0]; i.alt = ''; s.append(i); } s.append(el('span', '', a.erro ? `${a.nome}: ${a.erro}` : a.lendo ? `Lendo ${a.nome}` : a.nome + (a.nota ? `, ${a.nota}` : ''))); x.type = 'button'; x.setAttribute('aria-label', 'Tirar ' + a.nome); x.onclick = () => { anexos = anexos.filter((y) => y !== a); pintarAnexos(); }; s.append(x); return s; }));
   }
   async function anexar(arqs) {
+    if (!eu.trabalha) return abrirPlanos();
     for (const f of [...arqs].slice(0, 4)) {
       const a = { nome: f.name.slice(0, 60), lendo: true, novo: true }; anexos = [...anexos.filter((x) => !x.erro), a].slice(-4); pintarAnexos();
       try { Object.assign(a, await AntAnexos.ler(f), { nome: a.nome }); } catch (e) { a.erro = e.dito || 'não consegui ler'; } a.lendo = false; pintarAnexos();
     }
     if (!$('m').value) $('m').placeholder = 'O que faço com isso?'; $('m').focus();
   }
-  $('bAnexo').onclick = () => $('arq').click(); $('arq').onchange = () => { anexar($('arq').files); $('arq').value = ''; };
+  $('bAnexo').onclick = () => (eu.trabalha ? $('arq').click() : abrirPlanos()); $('arq').onchange = () => { anexar($('arq').files); $('arq').value = ''; };
   document.addEventListener('dragover', (e) => { if (eu) e.preventDefault(); }); document.addEventListener('drop', (e) => { if (eu && e.dataTransfer?.files.length) { e.preventDefault(); anexar(e.dataTransfer.files); } });
   $('m').addEventListener('paste', (e) => { const f = [...(e.clipboardData?.files || [])]; if (f.length) { e.preventDefault(); anexar(f); } });
 
@@ -193,7 +198,7 @@
     $('planos').replaceChildren(...PLANOS.map(([n, p, ...x]) => {
       const d = el('div', 'plano'), u = el('ul'), url = links[n.toLowerCase()]; d.append(el('h3', '', n), el('p', 'preco', p)); x.forEach((t) => u.append(el('li', '', t))); d.append(u);
       if (n === eu.plano) { d.append(el('p', 'feito', eu.equipe ? `Você usa pela equipe de ${eu.equipe}` : 'Seu plano')); if (eu.assina && !eu.equipe) { const a = el('a', '', links.portal ? 'Trocar cartão ou cancelar' : 'Cancelar pelo WhatsApp'); a.href = links.portal || zap('Quero cancelar a minha assinatura do ANT. O meu e-mail é ' + eu.email); a.target = '_blank'; a.rel = 'noopener'; d.append(a); } }
-      else if (n !== 'Teste' && !eu.equipe) {
+      else if (n !== 'Grátis' && !eu.equipe) {
         if (eu.assina) { const a = el('a', '', 'Mudar para o ' + n); a.href = zap(`Quero mudar para o ANT ${n}. O meu e-mail é ${eu.email}`); a.target = '_blank'; a.rel = 'noopener'; d.append(a); }
         else if (/^https:\/\/buy\.stripe\.com\//.test(url || '')) { const a = el('a', 'botao', 'Assinar o ' + n), h = new URL(url); h.searchParams.set('client_reference_id', 'ant_' + eu.id); h.searchParams.set('prefilled_email', eu.email); a.href = h.href; d.append(a); }
         else d.append(el('p', '', 'Em breve'));
@@ -219,18 +224,23 @@
     b.onclick = async () => { b.disabled = true; try { const x = await pedir({ action: 'aceitar', convite }); convite = ''; trocar(x); d.replaceChildren(el('p', 'feito', `Pronto. Você está na equipe de ${x.equipe}.`)); } catch (x) { f.textContent = x.dito; b.disabled = false; } }; $('aviso').replaceChildren(d); rolo.scrollTop = 0;
   }
 
-  const PLANOS = [['Teste', 'Grátis', '30 mensagens', '3 imagens', 'Todos os conectores'], ['Pro', 'R$ 60 por mês', '1.500 mensagens por mês', '100 imagens por mês', 'Todos os conectores'], ['Enterprise', 'R$ 400 por mês', '10.000 mensagens por mês', '1.000 imagens por mês', 'Equipe de até 10 pessoas', 'A marca da sua empresa nos relatórios e orçamentos', 'Resumo por e-mail toda manhã']];
+  const PLANOS = [['Grátis', 'R$ 0', 'Só conversa', '15 mensagens para conhecer', 'Sem imagem, e-mail, arquivo e conectores'], ['Pro', 'R$ 60 por mês', '350 mensagens por semana', '25 imagens por semana', 'E-mail, WhatsApp e orçamento prontos', 'Relatório com gráficos e apresentação', 'Lê planilha, foto e PDF', 'Trabalha dentro dos seus softwares'], ['Enterprise', 'R$ 400 por mês', 'Tudo do Pro, sem limite por semana', '10.000 mensagens por mês', '1.000 imagens por mês', 'Equipe de até 10 pessoas', 'A marca da sua empresa nos relatórios e orçamentos', 'Resumo por e-mail toda manhã']];
 
   /* ---------- conectores: a pessoa adiciona um por um ---------- */
   function salvarCon() { guardar('conectores', ligados); guardar('acessos', acessos); $('bCon').textContent = ligados.length ? `Conectores (${ligados.length})` : 'Conectores'; if (eu && !conversa.length && !corte) desenhar(); }
+  // O lema aparece na hora em que a formiga entra em um software
+  let some = 0;
+  function chegou(nome) { const c = $('chegou'); clearTimeout(some); c.querySelector('span').textContent = nome + ' ligado. Aqui é trabalho duro.'; ($('dCon').open ? $('dCon') : document.body).append(c); c.hidden = true; void c.offsetWidth; c.hidden = false; some = setTimeout(() => { c.hidden = true; }, 2600); c.onclick = () => { c.hidden = true; }; }
   function mostrarCon(aberto) {
+    $('txC').textContent = eu.trabalha ? 'Nenhum vem ligado. Adicione só os que você quiser que o ANT use.' : 'No Pro e no Enterprise ela trabalha dentro destes softwares.';
     $('cons').replaceChildren(...lista.map((k) => {
-      const on = ligados.includes(k.id), d = el('div', 'con'), b = el('button', on ? '' : 'add', on ? 'Remover' : 'Adicionar'); b.type = 'button'; b.setAttribute('aria-label', b.textContent + ' ' + k.nome);
+      const on = ligados.includes(k.id), d = el('div', 'con'), b = el('button', on ? '' : 'add', !eu.trabalha ? 'Ver planos' : on ? 'Remover' : 'Adicionar'); b.type = 'button'; b.setAttribute('aria-label', b.textContent + ' ' + k.nome);
       d.append(el('h3', '', k.nome), el('p', '', k.resumo), b);
       b.onclick = () => {
+        if (!eu.trabalha) { $('dCon').close(); return abrirPlanos(); }
         if (on) { ligados = ligados.filter((x) => x !== k.id); delete acessos[k.id]; }
         else if (k.entrar && !acessos[k.id]) return mostrarCon(k.id);
-        else ligados.push(k.id);
+        else { ligados.push(k.id); chegou(k.nome); }
         salvarCon(); mostrarCon();
       };
       if (aberto === k.id && !on) d.append(entrar(k));
@@ -248,7 +258,7 @@
       e.preventDefault(); b.disabled = true; a.textContent = '';
       try {
         const d = await pedir({ action: 'entrar', connector: k.id, email: em.value, password: se.value });
-        acessos[k.id] = d.token; ligados.push(k.id); salvarCon(); mostrarCon();
+        acessos[k.id] = d.token; ligados.push(k.id); chegou(k.nome); salvarCon(); mostrarCon();
       } catch (x) { a.textContent = x.dito || 'Não consegui entrar. Confira a internet e tente de novo.'; b.disabled = false; }
     };
     return f;
@@ -259,7 +269,7 @@
 
   /* ---------- porta de entrada: ninguém conversa sem conta ---------- */
   const TELAS = {
-    criar: { t: 'Crie a sua conta no ANT', s: 'Teste com 30 mensagens, sem cartão.', b: 'Criar conta', campos: 'NESA', a: ['Já tenho conta', 'entrar'] },
+    criar: { t: 'Crie a sua conta no ANT', s: 'A formiga chegou pra trabalhar. Comece grátis, sem cartão.', b: 'Criar conta', campos: 'NESA', a: ['Já tenho conta', 'entrar'] },
     entrar: { t: 'Entre no ANT', s: 'A sua conversa continua de onde parou neste aparelho.', b: 'Entrar', campos: 'ES', a: ['Criar conta', 'criar'], c: ['Esqueci a senha', 'esqueci'] },
     esqueci: { t: 'Criar nova senha', s: 'Mandamos um link para o seu e-mail.', b: 'Mandar o link', campos: 'E', a: ['Voltar', 'entrar'] },
     nova: { t: 'Escolha a nova senha', s: 'Depois disso você já entra.', b: 'Salvar e entrar', campos: 'S', a: ['Voltar', 'entrar'] },
@@ -290,7 +300,7 @@
     b.disabled = false;
   };
   $('bDados').onclick = () => $('dDados').showModal();
-  $('bConta').onclick = () => { $('cN').textContent = eu.nome; $('cE').textContent = eu.email; $('cP').textContent = `Plano ${eu.plano}: ${eu.usadas} de ${eu.limite} mensagens usadas${eu.mensal ? ' neste mês' : ''}. Imagens: ${eu.imagens ?? 0} de ${eu.limite_imagens ?? 3}.`; pintarPlanos(); pintarEmpresa(); $('aP').value = $('aF').textContent = ''; $('dConta').showModal(); };
+  $('bConta').onclick = () => { $('cN').textContent = eu.nome; $('cE').textContent = eu.email; $('cP').textContent = `Plano ${eu.plano}: ${eu.usadas} de ${eu.limite} mensagens usadas${{ semana: ' nesta semana', 'mês': ' neste mês' }[eu.periodo] || ''}.${eu.limite_imagens ? ` Imagens: ${eu.imagens} de ${eu.limite_imagens}.` : ''}`; pintarPlanos(); pintarEmpresa(); $('aP').value = $('aF').textContent = ''; $('dConta').showModal(); };
   $('bSair').onclick = () => sair('Você saiu.');
   $('fa').onsubmit = async (e) => { e.preventDefault(); try { await pedir({ action: 'apagar', password: $('aP').value }); sair('A sua conta foi apagada.'); } catch (x) { $('aF').textContent = x.dito; } };
 
