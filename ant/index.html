@@ -1,22 +1,32 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>ANT, a IA da Veiga Softwares</title><meta name="robots" content="noindex"><meta name="theme-color" content="#EDF3DF">
-<meta name="description" content="Converse com o ANT e adicione os conectores que você quiser.">
+<title>ANT: converse, pergunte e resolva</title><meta name="robots" content="noindex"><meta name="theme-color" content="#EDF3DF">
+<meta name="description" content="ANT, a IA que trabalha com os conectores que você escolher. Crie a sua conta e teste.">
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600&display=swap">
-<link rel="stylesheet" href="ant.css?v=1"></head>
+<link rel="stylesheet" href="ant.css?v=2"></head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><symbol id="ant" viewBox="0 0 64 40"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path class="pa" d="M29 24l-7 6-3 7M35 24l1 7-2 6M40 22l7 6 2 8"/><path class="pb" d="M30 23l-3 8-5 5M36 24l5 6 1 7M41 22l2 7-1 8"/><path d="M51 12l5-7 4 1M53 13l7-3 3 3"/></g><g fill="currentColor"><ellipse cx="14" cy="18" rx="12" ry="8.5"/><ellipse cx="34" cy="20" rx="8.5" ry="5.4"/><ellipse cx="50" cy="17" rx="7.2" ry="6.2"/></g><circle cx="52.5" cy="15.5" r="1.5" fill="#EDF3DF"/></symbol></svg>
-<header><a class="nome" href="./" aria-label="ANT"><svg aria-hidden="true"><use href="#ant"/></svg>ANT</a><nav><button type="button" id="bNova" aria-label="Nova conversa">Nova</button><button type="button" id="bCon">Conectores</button></nav></header>
+<header><a class="nome" href="./" aria-label="ANT"><svg aria-hidden="true"><use href="#ant"/></svg>ANT</a><nav><button type="button" id="bNova" aria-label="Nova conversa">Nova</button><button type="button" id="bCon">Conectores</button><button type="button" id="bConta">Conta</button></nav></header>
+<section id="porta" hidden><h1 id="pT"></h1><p id="pS"></p>
+  <form id="fp" novalidate><label id="lN">Como o ANT deve chamar você?<input id="pN" autocomplete="name" maxlength="60"></label><label id="lE">E-mail<input id="pE" type="email" autocomplete="username" maxlength="160"></label><label id="lS"><span id="tS">Senha</span><input id="pP" type="password"></label>
+  <label id="lA" class="ok"><input id="pA" type="checkbox"><span>Tenho 18 anos ou mais e li <button type="button" id="bDados">como usamos os meus dados</button>.</span></label>
+  <p id="pF" class="falha" role="alert"></p><button id="pI" type="submit"></button></form>
+  <p class="troca"><button type="button" id="tA"></button><button type="button" id="tB"></button></p></section>
 <main id="rolo"><div id="fala" aria-live="polite"></div></main>
 <footer>
   <div id="trilha" hidden><span id="trilhaT" role="status"></span><i></i></div>
   <form id="f"><label class="so" for="m">Mensagem para o ANT</label><textarea id="m" rows="1" maxlength="6000" placeholder="Fale com o ANT" enterkeyhint="send"></textarea><button id="ir" type="submit">Enviar</button></form>
-  <p class="nota">O ANT é uma IA e pode errar. Confira o que for importante.</p>
+  <p class="nota">O ANT é uma IA e pode errar. Confira o que for importante. Criado pela Veiga Softwares.</p>
 </footer>
 <dialog id="dCon" aria-labelledby="tCon"><div class="dt"><h2 id="tCon">Conectores</h2><button type="button" data-x>Fechar</button></div>
   <p>Nenhum vem ligado. Adicione só os que você quiser que o ANT use.</p><div id="cons"></div><p id="cheg"></p>
   <h2>O que o ANT lembra</h2><p>Fica guardado só neste aparelho e vai junto com as suas mensagens.</p><ul id="mem"></ul></dialog>
-<script src="ant.js?v=1"></script>
+<dialog id="dConta" aria-labelledby="cN"><div class="dt"><h2 id="cN"></h2><button type="button" data-x>Fechar</button></div><p id="cE"></p><p id="cP"></p>
+  <p>Ao sair, a conversa, a memória e os acessos dos conectores são apagados deste aparelho.</p><button type="button" id="bSair">Sair</button>
+  <h2>Apagar a conta</h2><p>Apaga o seu cadastro para sempre. Digite a sua senha para confirmar.</p><form id="fa"><label>Senha<input id="aP" type="password" autocomplete="current-password" required></label><p id="aF" class="falha" role="alert"></p><button type="submit">Apagar a minha conta</button></form></dialog>
+<dialog id="dDados" aria-labelledby="tDa"><div class="dt"><h2 id="tDa">Os seus dados</h2><button type="button" data-x>Fechar</button></div>
+  <p>Guardamos o seu nome, o seu e-mail, a senha embaralhada, o plano e quantas mensagens você usou.</p><p>A conversa e a memória ficam neste aparelho. Para responder, o ANT envia as mensagens a um serviço de inteligência artificial fora do Brasil. Não escreva senhas, documentos nem dados de cartão.</p><p>Quando você liga um conector, ele recebe o que precisa para fazer a pesquisa que você pediu.</p><p>Você pode apagar a conta quando quiser, no botão Conta.</p></dialog>
+<script src="ant.js?v=2"></script>
 </body></html>

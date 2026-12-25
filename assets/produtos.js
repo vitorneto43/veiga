@@ -1,6 +1,10 @@
 // Softwares da Veiga Softwares: usado pelo chat do site e pelo painel de vendas.
 // status: "ar" = já dá para usar; "breve" = ainda não lançado (só avisa o interessado)
 window.VEIGA_PRODUTOS = [
+  { nome: 'ANT', status: 'ar', link: 'https://www.veigasoftwares.com.br/ant/', botao: 'Testar o ANT',
+    resumo: 'Inteligência artificial para conversar, escrever textos e pesquisar. Você escolhe os conectores que ela pode usar.',
+    preco: 'O teste tem 30 mensagens, sem cartão. Os planos Pro e Enterprise ainda não foram lançados.',
+    chaves: ['inteligencia artificial', 'chatgpt', 'gpt', 'formiga', 'conector', 'conectores', 'assistente virtual'] },
   { nome: 'Real Condominimo', status: 'ar', link: 'https://www.realcondominimo.com.br', botao: 'Testar 15 dias grátis',
     resumo: 'Organiza o condomínio inteiro num lugar só: financeiro, portaria, encomendas, reservas, avisos e zeladoria.',
     preco: 'R$ 118 por mês por condomínio, com usuários ilimitados. Os 15 dias grátis começam depois que o cadastro é aprovado.',
