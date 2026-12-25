@@ -7,7 +7,7 @@
   let eu = pegar('eu', null), passe = pegar('passe', '');
   const ler = (k, d) => (eu ? pegar(eu.id + '_' + k, d) : d), guardar = (k, v) => { if (eu) por(eu.id + '_' + k, v); };
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-  let conversa, ligados, acessos, memoria, lista = [], corte = null, anexos = [];
+  let conversa, ligados, acessos, memoria, lista = [], corte = null, anexos = [], links = {}, convite = '';
   const carregar = () => { conversa = ler('conversa', []); ligados = ler('conectores', []); acessos = ler('acessos', {}); memoria = ler('memoria', []); };
   function mascote() { return $('mascote').content.cloneNode(true); }
   const pedir = async (b) => { let r; try { r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...b, conta: passe }) }); } catch { throw Object.assign(new Error(), { dito: 'Não consegui falar com o servidor. Confira a internet e tente de novo.' }); } const d = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(), { dito: d.error || 'Algo deu errado. Tente de novo em um minuto.', entrar: d.entrar, reconectar: d.reconectar }); return d; };
@@ -135,7 +135,7 @@
           if (e.lembrar && !memoria.includes(e.lembrar)) { memoria = [...memoria, e.lembrar].slice(-30); guardar('memoria', memoria); }
           if (e.entrar_de_novo) e.entrar_de_novo.forEach(desligar);
           if (e.cartao) { const g = { ...e.cartao }; if (g.dados && g.tipo === 'imagem') { delete g.dados; AntAnexos.guardarImagem(g.id, e.cartao.dados); } cartoes.push(g); const f = perto(); d.append(cartao(e.cartao)); if (f) descer(); }
-          if (e.eu) { eu = e.eu; por('eu', eu); }
+          if (e.eu) trocar(e);
           if (e.erro) erro = e.erro;
         }
       }
@@ -188,7 +188,38 @@
     if (!('speechSynthesis' in window) || !t.trim()) return; const b = el('button', 'ouvir', 'Ouvir'); b.type = 'button'; d.append(b);
     b.onclick = () => { const falando = b.textContent === 'Parar'; calar(); if (falando) return; const limpo = t.replace(/```[\s\S]*?```/g, ' ').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/https?:\/\/\S+/g, '').replace(/[*#`|_]/g, ' '); for (const p of limpo.match(/[^.!?\n]+[.!?]*/g) || []) if (p.trim()) { const u = new SpeechSynthesisUtterance(p.trim()); u.lang = 'pt-BR'; u.onerror = () => { b.textContent = 'Ouvir'; }; speechSynthesis.speak(u); b.ultima = u; } if (b.ultima) b.ultima.onend = () => { b.textContent = 'Ouvir'; }; b.textContent = 'Parar'; };
   }
-  const PLANOS = [['Teste', 'Grátis', '30 mensagens', '3 imagens', 'Todos os conectores'], ['Pro', 'R$ 60 por mês', '1.500 mensagens por mês', '100 imagens por mês', 'Todos os conectores'], ['Enterprise', 'R$ 400 por mês', '10.000 mensagens por mês', '1.000 imagens por mês', 'Todos os conectores']];
+  /* ---------- planos e Enterprise ---------- */
+  function pintarPlanos() {
+    $('planos').replaceChildren(...PLANOS.map(([n, p, ...x]) => {
+      const d = el('div', 'plano'), u = el('ul'), url = links[n.toLowerCase()]; d.append(el('h3', '', n), el('p', 'preco', p)); x.forEach((t) => u.append(el('li', '', t))); d.append(u);
+      if (n === eu.plano) { d.append(el('p', 'feito', eu.equipe ? `Você usa pela equipe de ${eu.equipe}` : 'Seu plano')); if (eu.assina && !eu.equipe) { const a = el('a', '', links.portal ? 'Trocar cartão ou cancelar' : 'Cancelar pelo WhatsApp'); a.href = links.portal || zap('Quero cancelar a minha assinatura do ANT. O meu e-mail é ' + eu.email); a.target = '_blank'; a.rel = 'noopener'; d.append(a); } }
+      else if (n !== 'Teste' && !eu.equipe) {
+        if (eu.assina) { const a = el('a', '', 'Mudar para o ' + n); a.href = zap(`Quero mudar para o ANT ${n}. O meu e-mail é ${eu.email}`); a.target = '_blank'; a.rel = 'noopener'; d.append(a); }
+        else if (/^https:\/\/buy\.stripe\.com\//.test(url || '')) { const a = el('a', 'botao', 'Assinar o ' + n), h = new URL(url); h.searchParams.set('client_reference_id', 'ant_' + eu.id); h.searchParams.set('prefilled_email', eu.email); a.href = h.href; d.append(a); }
+        else d.append(el('p', '', 'Em breve'));
+      } return d;
+    }));
+  }
+  const zap = (t) => 'https://wa.me/5581992512747?text=' + encodeURIComponent(t);
+  const trocar = (d) => { if (d.eu) { eu = d.eu; por('eu', eu); AntRelatorio.marcar(eu.marca); } };
+  let logo = '';
+  function pintarEmpresa() {
+    const e = eu.plano === 'Enterprise', dono = e && !eu.equipe; $('ent').hidden = !e; $('entDono').hidden = !dono; $('cEq').hidden = !eu.equipe; if (eu.equipe) { const b = el('button', '', 'Sair da equipe'); b.type = 'button'; b.onclick = async () => { try { trocar(await pedir({ action: 'sair-equipe' })); $('bConta').onclick(); } catch (x) { b.after(el('p', 'falha', x.dito)); } }; $('cEq').replaceChildren(`Equipe de ${eu.equipe}. `, b); }
+    $('bResumo').textContent = eu.resumo ? 'Desligar o resumo' : 'Ligar o resumo'; $('rF').textContent = ''; if (!dono) return;
+    $('mN').value = eu.marca?.nome || ''; $('mC').value = eu.marca?.cor || '#3c7422'; logo = eu.marca?.logo || ''; $('mI').hidden = !logo; if (logo) $('mI').src = logo; $('mF').textContent = $('eF').textContent = ''; $('eq').replaceChildren(); pedir({ action: 'equipe' }).then(pintarEquipe).catch(() => {});
+  }
+  function pintarEquipe(d) { $('eqP').textContent = `${d.pessoas.length + 1} de ${d.limite} pessoas, contando você. Todos usam as mensagens do mesmo plano, e cada um tem a sua conversa.`; $('eq').replaceChildren(...d.pessoas.map((p) => { const l = el('li', '', `${p.nome}, ${p.email}`), b = el('button', '', 'Tirar'); b.type = 'button'; b.setAttribute('aria-label', 'Tirar ' + p.nome); b.onclick = () => pedir({ action: 'tirar', id: p.id }).then(pintarEquipe).catch((x) => { $('eF').textContent = x.dito; }); l.append(b); return l; })); }
+  $('bResumo').onclick = async () => { const b = $('bResumo'); b.disabled = true; try { const ligar = !eu.resumo; trocar(await pedir({ action: 'resumo', ligar, tokens: acessos })); pintarEmpresa(); $('rF').className = 'feito'; $('rF').textContent = ligar ? 'Ligado. O primeiro chega amanhã de manhã.' : 'Desligado, e os acessos foram apagados.'; } catch (x) { $('rF').className = 'falha'; $('rF').textContent = x.dito; } b.disabled = false; };
+  $('mL').onchange = async () => { const f = $('mL').files[0]; if (!f) return; try { const b = await createImageBitmap(f), k = Math.min(1, 420 / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = Math.max(1, b.width * k); c.height = Math.max(1, b.height * k); c.getContext('2d').drawImage(b, 0, 0, c.width, c.height); logo = c.toDataURL('image/webp', .9); if (logo.length > 210000) logo = c.toDataURL('image/jpeg', .7); $('mI').src = logo; $('mI').hidden = false; } catch { $('mF').textContent = 'Não consegui abrir este logotipo. Use PNG ou JPG.'; } };
+  $('fMarca').onsubmit = async (e) => { e.preventDefault(); const f = $('mF'); try { trocar(await pedir({ action: 'marca', marca: { nome: $('mN').value, cor: $('mC').value, logo } })); f.className = 'feito'; f.textContent = 'Marca salva.'; } catch (x) { f.className = 'falha'; f.textContent = x.dito; } };
+  $('fEq').onsubmit = async (e) => { e.preventDefault(); const f = $('eF'); f.className = 'falha'; f.textContent = ''; try { const d = await pedir({ action: 'convidar', email: $('eE').value }); f.className = 'feito'; f.textContent = `Convite enviado para ${d.enviado}.`; $('eE').value = ''; } catch (x) { f.textContent = x.dito; } };
+  // Convite aberto pelo e-mail: espera a pessoa entrar na conta e só entra na equipe se ela tocar no botão
+  function oferecerConvite() {
+    if (!convite || !eu) return; const d = el('div', 'cartao'), b = el('button', 'add', 'Entrar na equipe'), f = el('p', 'falha'), pe = el('div', 'pe'), n = el('button', '', 'Agora não'); b.type = n.type = 'button'; pe.append(b, n); d.append(el('h3', '', 'Você foi convidado para uma equipe no ANT Enterprise'), el('p', '', 'Você passa a usar o plano da equipe. As suas conversas continuam só suas.'), pe, f); n.onclick = () => { convite = ''; d.remove(); };
+    b.onclick = async () => { b.disabled = true; try { const x = await pedir({ action: 'aceitar', convite }); convite = ''; trocar(x); d.replaceChildren(el('p', 'feito', `Pronto. Você está na equipe de ${x.equipe}.`)); } catch (x) { f.textContent = x.dito; b.disabled = false; } }; $('aviso').replaceChildren(d); rolo.scrollTop = 0;
+  }
+
+  const PLANOS = [['Teste', 'Grátis', '30 mensagens', '3 imagens', 'Todos os conectores'], ['Pro', 'R$ 60 por mês', '1.500 mensagens por mês', '100 imagens por mês', 'Todos os conectores'], ['Enterprise', 'R$ 400 por mês', '10.000 mensagens por mês', '1.000 imagens por mês', 'Equipe de até 10 pessoas', 'A marca da sua empresa nos relatórios e orçamentos', 'Resumo por e-mail toda manhã']];
 
   /* ---------- conectores: a pessoa adiciona um por um ---------- */
   function salvarCon() { guardar('conectores', ligados); guardar('acessos', acessos); $('bCon').textContent = ligados.length ? `Conectores (${ligados.length})` : 'Conectores'; if (eu && !conversa.length && !corte) desenhar(); }
@@ -222,7 +253,7 @@
     };
     return f;
   }
-  const buscar = () => fetch(API).then((r) => r.json()).then((d) => { lista = d.conectores || []; const ids = lista.map((x) => x.id); ligados = ligados.filter((x) => ids.includes(x)); $('cheg').textContent = d.chegando?.length ? 'A caminho: ' + d.chegando.join(', ') + '.' : ''; salvarCon(); }).catch(() => {});
+  const buscar = () => fetch(API).then((r) => r.json()).then((d) => { links = d.links || {}; lista = d.conectores || []; const ids = lista.map((x) => x.id); ligados = ligados.filter((x) => ids.includes(x)); $('cheg').textContent = d.chegando?.length ? 'A caminho: ' + d.chegando.join(', ') + '.' : ''; salvarCon(); }).catch(() => {});
   $('bCon').onclick = async () => { $('dCon').showModal(); if (!lista.length) await buscar(); mostrarCon(); };
   for (const d of document.querySelectorAll('dialog')) { d.querySelector('[data-x]').onclick = () => d.close(); d.onclick = (e) => { if (e.target === d) d.close(); }; }
 
@@ -242,13 +273,13 @@
     [['tA', T.a], ['tB', T.c]].forEach(([i, x]) => { $(i).hidden = !x; if (x) { $(i).textContent = x[0]; $(i).onclick = () => porta(x[1]); } });
   }
   function abrir(d) {
-    eu = d.eu; passe = d.token || passe; por('eu', eu); por('passe', passe); carregar();
-    document.body.classList.remove('fechado'); $('porta').hidden = true; $('pP').value = ''; salvarCon(); desenhar(); if (!lista.length) buscar(); if (pedido) { $('m').value = pedido; pedido = ''; medir(); $('m').focus(); }
+    eu = d.eu; AntRelatorio.marcar(eu.marca); passe = d.token || passe; por('eu', eu); por('passe', passe); carregar();
+    document.body.classList.remove('fechado'); $('porta').hidden = true; $('pP').value = ''; salvarCon(); desenhar(); if (!lista.length) buscar(); if (pedido) { $('m').value = pedido; pedido = ''; medir(); $('m').focus(); } oferecerConvite();
   }
   function sair(aviso) {
     if (corte) corte.abort(); document.querySelectorAll('dialog[open]').forEach((d) => d.close());
     try { for (const k of Object.keys(localStorage)) if (k.startsWith('ant_')) localStorage.removeItem(k); } catch {}
-    AntAnexos.apagarImagens(); calar(); anexos = []; pintarAnexos(); eu = null; passe = ''; carregar(); $('fala').replaceChildren(); $('m').value = ''; porta('entrar', aviso);
+    AntAnexos.apagarImagens(); AntRelatorio.marcar(null); calar(); anexos = []; pintarAnexos(); eu = null; passe = ''; $('aviso').replaceChildren(); carregar(); $('fala').replaceChildren(); $('m').value = ''; porta('entrar', aviso);
   }
   $('fp').onsubmit = async (e) => {
     e.preventDefault(); const T = TELAS[tela], b = $('pI'); if (b.disabled) return; b.disabled = true; $('pF').textContent = '';
@@ -259,14 +290,16 @@
     b.disabled = false;
   };
   $('bDados').onclick = () => $('dDados').showModal();
-  $('bConta').onclick = () => { $('cN').textContent = eu.nome; $('cE').textContent = eu.email; $('cP').textContent = `Plano ${eu.plano}: ${eu.usadas} de ${eu.limite} mensagens usadas${eu.mensal ? ' neste mês' : ''}. Imagens: ${eu.imagens ?? 0} de ${eu.limite_imagens ?? 3}.`; $('planos').replaceChildren(...PLANOS.map(([n, p, ...x]) => { const d = el('div', 'plano'), u = el('ul'); d.append(el('h3', '', n), el('p', 'preco', p)); x.forEach((t) => u.append(el('li', '', t))); d.append(u); if (n === eu.plano) d.append(el('p', 'feito', 'Seu plano')); else if (n !== 'Teste') d.append(el('p', '', 'Em breve')); return d; })); $('aP').value = $('aF').textContent = ''; $('dConta').showModal(); };
+  $('bConta').onclick = () => { $('cN').textContent = eu.nome; $('cE').textContent = eu.email; $('cP').textContent = `Plano ${eu.plano}: ${eu.usadas} de ${eu.limite} mensagens usadas${eu.mensal ? ' neste mês' : ''}. Imagens: ${eu.imagens ?? 0} de ${eu.limite_imagens ?? 3}.`; pintarPlanos(); pintarEmpresa(); $('aP').value = $('aF').textContent = ''; $('dConta').showModal(); };
   $('bSair').onclick = () => sair('Você saiu.');
   $('fa').onsubmit = async (e) => { e.preventDefault(); try { await pedir({ action: 'apagar', password: $('aP').value }); sair('A sua conta foi apagada.'); } catch (x) { $('aF').textContent = x.dito; } };
 
   try { for (const k of ['conversa', 'conectores', 'acessos', 'memoria']) localStorage.removeItem('ant_' + k); } catch {}  // sobras de quando não havia conta
   carregar();
+  addEventListener('hashchange', () => { if (/^#(convite|nova-senha)=/.test(location.hash)) location.reload(); });
+  const cv = location.hash.match(/^#convite=([\w.-]{20,1000})$/); if (cv) { convite = cv[1]; history.replaceState(null, '', location.pathname + location.search); }
   const link = location.hash.match(/^#nova-senha=([a-f0-9]{64})$/);
   if (link) { chave = link[1]; history.replaceState(null, '', location.pathname + location.search); porta('nova'); }
-  else if (passe && eu) { abrir({ eu }); pedir({ action: 'eu' }).then((d) => { eu = d.eu; por('eu', eu); }).catch((x) => { if (x.entrar) { passe = ''; por('passe', ''); porta('entrar', 'Entre de novo para continuar. A sua conversa está guardada.'); } }); }
-  else porta('criar');
+  else if (passe && eu) { abrir({ eu }); pedir({ action: 'eu' }).then(trocar).catch((x) => { if (x.entrar) { passe = ''; por('passe', ''); porta('entrar', 'Entre de novo para continuar. A sua conversa está guardada.'); } }); }
+  else porta('criar', convite ? 'Crie a conta com o e-mail que recebeu o convite. Se já tem, toque em Já tenho conta.' : '');
 })();

@@ -24,6 +24,8 @@ window.AntRelatorio = (() => {
     } catch { alvo.classList.add('sem'); alvo.replaceChildren(el('p', '', 'O mapa não carregou. Estes são os lugares:'), ...pontos.slice(0, 12).map((p) => el('p', '', `${p.nome}, ${p.texto}`))); }
   }
 
+  let marca = null; const vestir = (d) => { if (marca?.cor) d.style.setProperty('--marca', marca.cor); };
+  const timbre = () => { const f = document.createDocumentFragment(); if (marca?.logo && /^data:image\/(png|jpeg|webp);base64,/.test(marca.logo)) { const i = el('img', 'logo'); i.src = marca.logo; i.alt = marca.nome || ''; f.append(i); } else if (marca?.nome) f.append(el('p', 'casa', marca.nome)); return f; };
   /* ---------- partes ---------- */
   function parte(s) {
     const d = el('section', 'parte p-' + s.tipo); d.append(el('h2', '', s.titulo));
@@ -45,11 +47,11 @@ window.AntRelatorio = (() => {
     if (s.tipo === 'texto') for (const p of s.texto.split(/\n+/)) if (p.trim()) d.append(el('p', '', p.trim()));
     return d;
   }
-  const capa = (r) => { const c = el('header', 'capa'); c.append(el('h1', '', r.titulo)); if (r.subtitulo) c.append(el('p', '', r.subtitulo)); c.append(el('p', 'miudo', [brd(r.data), r.fonte && 'Dados do ' + r.fonte, r.origem].filter(Boolean).join(', '))); if (r.interno) c.append(el('p', 'interno', 'Uso interno: mostra custo e resultado. Para o cliente, peça a versão do cliente.')); return c; };
+  const capa = (r) => { const c = el('header', 'capa'); c.append(timbre(), el('h1', '', r.titulo)); if (r.subtitulo) c.append(el('p', '', r.subtitulo)); c.append(el('p', 'miudo', [brd(r.data), r.fonte && 'Dados do ' + r.fonte, r.origem].filter(Boolean).join(', '))); if (r.interno) c.append(el('p', 'interno', 'Uso interno: mostra custo e resultado. Para o cliente, peça a versão do cliente.')); return c; };
 
   /* ---------- janela ---------- */
   function janela(nome, montar) {
-    const d = el('dialog', 'folha'); d.setAttribute('aria-label', nome); const barra = el('div', 'fb'), corpo = el('div', 'fc'), x = el('button', '', 'Fechar'); x.type = 'button'; x.onclick = () => d.close(); barra.append(x); d.append(barra, corpo);
+    const d = el('dialog', 'folha'); d.setAttribute('aria-label', nome); vestir(d); const barra = el('div', 'fb'), corpo = el('div', 'fc'), x = el('button', '', 'Fechar'); x.type = 'button'; x.onclick = () => d.close(); barra.append(x); d.append(barra, corpo);
     d.onclose = () => { d.remove(); document.body.classList.remove('imprimir'); }; document.body.append(d); montar(barra, corpo, d); d.showModal(); return d;
   }
   const pdf = (barra, nome) => { const b = el('button', 'cheio', 'Salvar em PDF'); b.type = 'button'; b.onclick = () => { const t = document.title; document.title = nome; document.body.classList.add('imprimir'); window.print(); setTimeout(() => { document.title = t; }, 500); }; barra.append(b); };
@@ -68,11 +70,11 @@ window.AntRelatorio = (() => {
   }
   function orcamento(o) {
     janela('Orçamento', (b, c) => {
-      pdf(b, `Orçamento ${o.cliente}`); const f = el('article', 'papel orc'), h = el('header', 'capa'); if (o.empresa) h.append(el('p', 'casa', o.empresa)); h.append(el('h1', '', 'Orçamento'), el('p', '', `Para ${o.cliente}${o.titulo ? ': ' + o.titulo : ''}`), el('p', 'miudo', `Data: ${brd(o.data)}${o.validade ? `. Válido até ${brd(o.validade)}` : ''}`));
+      pdf(b, `Orçamento ${o.cliente}`); const f = el('article', 'papel orc'), h = el('header', 'capa'); if (marca?.logo) h.append(timbre()); else if (o.empresa) h.append(el('p', 'casa', o.empresa)); h.append(el('h1', '', 'Orçamento'), el('p', '', `Para ${o.cliente}${o.titulo ? ': ' + o.titulo : ''}`), el('p', 'miudo', `Data: ${brd(o.data)}${o.validade ? `. Válido até ${brd(o.validade)}` : ''}`));
       const ls = el('div', 'itens'); for (const i of o.itens) { const l = el('div', 'item'), t = el('div'); t.append(el('b', '', i.descricao), el('span', '', `${i.quantidade.toLocaleString('pt-BR')} ${i.unidade} x ${reais(i.preco)}`)); l.append(t, el('b', '', reais(i.total))); ls.append(l); }
       const tt = el('div', 'tot'); if (o.desconto) { for (const [k, v] of [['Subtotal', o.subtotal], ['Desconto', -o.desconto]]) { const l = el('p'); l.append(el('span', '', k), el('span', '', reais(v))); tt.append(l); } } const l = el('p', 'final'); l.append(el('span', '', 'Total'), el('span', '', reais(o.total))); tt.append(l); f.append(h, ls, tt);
       for (const [k, v] of [['Pagamento', o.pagamento], ['Prazo', o.prazo], ['Observações', o.observacoes]]) if (v) { const p = el('p', 'cond'); p.append(el('b', '', k + ': '), v); f.append(p); } c.append(f);
     });
   }
-  return { ver, apresentar, orcamento, reais, janela };
+  return { marcar: (m) => { marca = m || null; }, ver, apresentar, orcamento, reais, janela };
 })();

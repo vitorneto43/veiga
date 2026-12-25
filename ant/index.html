@@ -5,7 +5,7 @@
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600&display=swap">
-<link rel="stylesheet" href="ant.css?v=4"></head>
+<link rel="stylesheet" href="ant.css?v=5"></head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><symbol id="ant" viewBox="0 0 64 40"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path class="pa" d="M29 24l-7 6-3 7M35 24l1 7-2 6M40 22l7 6 2 8"/><path class="pb" d="M30 23l-3 8-5 5M36 24l5 6 1 7M41 22l2 7-1 8"/><path d="M51 12l5-7 4 1M53 13l7-3 3 3"/></g><g fill="currentColor"><ellipse cx="14" cy="18" rx="12" ry="8.5"/><ellipse cx="34" cy="20" rx="8.5" ry="5.4"/><ellipse cx="50" cy="17" rx="7.2" ry="6.2"/></g><circle cx="52.5" cy="15.5" r="1.5" fill="#EDF3DF"/></symbol></svg>
 <header><a class="nome" href="./" aria-label="ANT"><svg aria-hidden="true"><use href="#ant"/></svg>ANT</a><nav><button type="button" id="bNova" aria-label="Nova conversa">Nova</button><button type="button" id="bCon">Conectores</button><button type="button" id="bConta">Conta</button></nav></header>
@@ -40,7 +40,7 @@
   <label id="lA" class="ok"><input id="pA" type="checkbox"><span>Tenho 18 anos ou mais e li <button type="button" id="bDados">como usamos os meus dados</button>.</span></label>
   <p id="pF" class="falha" role="alert"></p><button id="pI" type="submit"></button></form>
   <p class="troca"><button type="button" id="tA"></button><button type="button" id="tB"></button></p></section>
-<main id="rolo"><div id="fala" aria-live="polite"></div></main>
+<main id="rolo"><div id="aviso"></div><div id="fala" aria-live="polite"></div></main>
 <footer>
   <div id="trilha" hidden><span id="trilhaT" role="status"></span><i></i></div>
   <div id="anexos"></div>
@@ -51,10 +51,14 @@
   <p>Nenhum vem ligado. Adicione só os que você quiser que o ANT use.</p><div id="cons"></div><p id="cheg"></p>
   <h2>O que o ANT lembra</h2><p>Fica guardado só neste aparelho e vai junto com as suas mensagens.</p><ul id="mem"></ul></dialog>
 <dialog id="dConta" aria-labelledby="cN"><div class="dt"><h2 id="cN"></h2><button type="button" data-x>Fechar</button></div><p id="cE"></p><p id="cP"></p>
-  <h2>Planos</h2><div id="planos"></div>
+  <p id="cEq" hidden></p><div id="ent" hidden>
+    <h2>Resumo da manhã</h2><p>Todo dia, por volta das 7h, um e-mail com a agenda, as contas vencidas e quem chamar. Usa o FX e o Client Prospect que você ligou. Os acessos ficam guardados com cifra e são apagados quando você desliga.</p><button type="button" id="bResumo"></button><p id="rF" class="falha" role="status"></p>
+    <div id="entDono"><h2>Marca da empresa</h2><p>Aparece nos relatórios, nas apresentações e nos orçamentos da equipe.</p><form id="fMarca"><label>Nome da empresa<input id="mN" maxlength="80"></label><label>Cor<input id="mC" type="color" value="#3c7422"></label><label>Logotipo<input id="mL" type="file" accept="image/*"></label><img id="mI" alt="Logotipo atual" hidden><p id="mF" class="falha" role="status"></p><button type="submit">Salvar marca</button></form>
+    <h2>Equipe</h2><p id="eqP"></p><ul id="eq"></ul><form id="fEq"><label>E-mail de quem você quer convidar<input id="eE" type="email" maxlength="160"></label><p id="eF" class="falha" role="status"></p><button type="submit">Convidar</button></form></div></div>
+  <h2>Planos</h2><div id="planos"></div><p class="miudo">A assinatura é mensal e renova sozinha. <a href="termos.html" target="_blank">Regras da assinatura</a>.</p>
   <p>Ao sair, a conversa, a memória e os acessos dos conectores são apagados deste aparelho.</p><button type="button" id="bSair">Sair</button>
   <h2>Apagar a conta</h2><p>Apaga o seu cadastro para sempre. Digite a sua senha para confirmar.</p><form id="fa"><label>Senha<input id="aP" type="password" autocomplete="current-password" required></label><p id="aF" class="falha" role="alert"></p><button type="submit">Apagar a minha conta</button></form></dialog>
 <dialog id="dDados" aria-labelledby="tDa"><div class="dt"><h2 id="tDa">Os seus dados</h2><button type="button" data-x>Fechar</button></div>
   <p>Guardamos o seu nome, o seu e-mail, a senha embaralhada, o plano e quantas mensagens você usou.</p><p>A conversa e a memória ficam neste aparelho. Para responder, o ANT envia as mensagens e os arquivos que você anexar a um serviço de inteligência artificial fora do Brasil. Não escreva senhas, documentos nem dados de cartão.</p><p>Quando você fala em vez de escrever, o seu navegador pode enviar o áudio à empresa dele para virar texto.</p><p>Quando você liga um conector, o ANT usa o acesso da sua conta só para o que você pedir. Ele só grava alguma coisa quando você toca no botão do cartão.</p><p>Você pode apagar a conta quando quiser, no botão Conta.</p></dialog>
-<script src="relatorio.js?v=2"></script><script src="anexos.js?v=1"></script><script src="ant.js?v=4"></script>
+<script src="relatorio.js?v=3"></script><script src="anexos.js?v=1"></script><script src="ant.js?v=5"></script>
 </body></html>
