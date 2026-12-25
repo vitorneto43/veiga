@@ -182,6 +182,7 @@
       .services,.grid-cards,.testi{grid-template-columns:1fr}
     }
   </style>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap"><link rel="stylesheet" href="assets/revista.css?v=1">
 </head>
 <body>
   <!-- Header -->
@@ -327,7 +328,7 @@
     <div class="container">
       <h2 class="section-title reveal">Softwares criados pela Veiga Softwares</h2>
       <p class="muted reveal">Os marcados como <b>✅ Disponível agora</b> já podem ser testados. Os marcados como <b>⏳ Em breve</b> estão quase prontos: aguarde, eles vão entrar em ação.</p>
-      <div id="cards" class="grid-cards"></div>
+      <div id="cards"><div id="revista"></div><button type="button" class="rv-ver" id="verLista" aria-expanded="false">Prefere ver todos em lista?</button><div id="lista" class="grid-cards" hidden></div></div>
       <nav aria-label="Página de cada software" style="margin-top:26px;display:flex;flex-wrap:wrap;gap:10px">
         <a class="chip" href="/ant/">ANT: a inteligência artificial que trabalha nos seus softwares</a>
         <a class="chip" href="/posts/client-prospect.html">Client Prospect: lista de empresas e CRM</a>
@@ -437,6 +438,7 @@
     <div class="container">© <span id="year"></span> Veiga Softwares • Construtora de softwares. Todos os direitos reservados. <a href="/parceiros/" style="text-decoration:underline">Seja parceiro e ganhe 25%</a>. Contamos as visitas sem cookies e sem identificar você.</div>
   </footer>
 
+  <script src="assets/revista.js?v=1"></script>
   <script>
     // ===== Menu hamburguer
     const burger = document.getElementById('burger');
@@ -455,29 +457,29 @@
     // ===== Softwares da Veiga Softwares
     // link vazio ("") = aplicativo sem página pública: o cartão só menciona o produto.
     const projects = [
-      { title: "Traço Vivo • Desenho em vídeo", desc: "Envie a foto de um desenho ou aquarela e veja ele se pintar e se mexer. Os efeitos são grátis, sem conta, em vídeos de até 8 segundos com a marca. Com inteligência artificial, o personagem pisca e sorri: 3 vídeos por R$ 14,90 ou planos a partir de R$ 29,90 por mês.", link: "https://www.veigasoftwares.com.br/traco-vivo/", type: "Site", img: "img/traco-vivo.jpg", video: "videos/traco-vivo", videoLabel: "Vídeo: um desenho de criança na geladeira ganha vida", live: true },
-      { title: "ANT • Inteligência artificial", desc: "A formiga chegou pra trabalhar! No Pro e no Enterprise ela entra nos seus softwares, faz relatórios com gráficos e apresentação, lê planilha, foto e PDF, cria imagens, monta orçamentos e acha clientes. Você só aprova. No grátis são 15 mensagens, só de conversa, sem cartão.", link: "https://www.veigasoftwares.com.br/ant/", type: "Site", img: "img/ant.jpg", video: "videos/ant", videoLabel: "Vídeo: a formiga do ANT carrega o trabalho", live: true },
-      { title: "Doom • Mobilidade", desc: "Plataforma de mobilidade urbana com taxas baixas: só 10% cobrados dos motoristas.", link: "", type: "Aplicativo", img: "img/doom.jpg", video: "videos/doom" },
-      { title: "Search to Sold • Imóveis no Mundo", desc: "Imóveis à venda no mundo inteiro para investidores: um robô reúne os anúncios das imobiliárias, com fotos, preço e localização num globo 3D. 3 buscas grátis.", link: "https://searchtosold.net", type: "Site", img: "img/search-to-sold.jpg", video: "videos/search-to-sold", live: true },
-      { title: "Photo to Talk • Acessibilidade", desc: "Aplicativo Android que lê em voz alta os textos de uma foto, com reconhecimento de texto no próprio celular.", link: "https://github.com/vitorneto43/photo-to-talk", type: "Aplicativo", img: "img/photo-to-talk.jpg", video: "videos/photo-to-talk", soonLabel: "🚧 Em produção • Em breve na Play Store" },
-      { title: "Lixo na Hora • Coleta", desc: "O caminhão de lixo ao vivo no mapa: avisa o morador quando ele está chegando, para colocar o lixo na rua na hora certa, sem saco rasgado e sem atrair rato, barata e escorpião. Feito para empresas de coleta e prefeituras.", link: "https://lixonahora.com", type: "Site", img: "", video: "videos/lixo-na-hora", soonLabel: "⏳ Ainda não lançado", showSite: true },
-      { title: "Real Condominimo • Gestão de Condomínios", desc: "Gestão condominial com áreas para administração, moradores, financeiro, comunicados, reservas e serviços.", link: "https://www.realcondominimo.com.br", type: "Site", img: "img/real-condominimo.jpg", video: "videos/real-condominimo", live: true },
-      { title: "Óculos Guia • Visão", desc: "Óculos inteligente com câmera que ajuda pessoas com pouca visão: avisa em voz alta o que está na frente. Está em teste e ainda não está à venda.", link: "", type: "Óculos inteligente", img: "", video: "videos/oculos-guia", soonLabel: "🧪 Em teste • Ainda não disponível para venda" },
-      { title: "FX • Gestão para Vidraçarias", desc: "Sistema de gestão para vidraçarias: projetos, compras, estoque, agenda de instalação e financeiro de cada obra. Teste grátis por 14 dias, sem cartão.", link: "https://www.fxvidracarias.com", type: "Site", img: "", video: "videos/fx", live: true },
-      { title: "Client Prospect • Vendas", desc: "Encontre clientes B2B por nicho e cidade, com telefone, WhatsApp, e-mail e site, e acompanhe cada venda num CRM. Plano grátis com 50 empresas por mês.", link: "https://www.clientprospect.online", type: "Site", img: "img/client-prospect.jpg", video: "videos/client-prospect", live: true },
-      { title: "Foto em 3D", desc: "Transforma fotos em modelos 3D, sem precisar de uma máquina 3D.", link: "https://foto3d-beta.vercel.app/", type: "Site", img: "", video: "videos/foto-em-3d", soonLabel: "🛠️ Sendo preparado para entrar no ar" },
-      { title: "PV Ambiental • Meio Ambiente", desc: "Serviços ambientais com podas corretas e cuidado com as árvores.", link: "https://github.com/vitorneto43/pv-servicos-ambientais", type: "Site", img: "", video: "videos/pv-ambiental", soonLabel: "⏳ Em breve" },
-      { title: "Ainulon • Busca", desc: "Mecanismo de busca para pesquisar antes de acreditar. Tem site? Cadastre no Ainulon para ser encontrado.", link: "https://ainulon.com", type: "Site", img: "img/ainulon.jpg", video: "videos/ainulon", live: true },
-      { title: "ATS Inteligente • Currículos", desc: "Adapta currículos para cada vaga com auxílio de IA.", link: "https://github.com/vitorneto43/ats-inteligente", type: "Software", img: "img/ats-inteligente.jpg", video: "videos/ats-inteligente", soonLabel: "⏳ Em breve no ar" },
-      { title: "Vision Market • Marketplace", desc: "Marketplace para comprar e vender ideias.", link: "https://github.com/vitorneto43/vision-marketplace", type: "Site", img: "", video: "videos/vision-market", soonLabel: "⏳ Em breve no ar" },
-      { title: "We Love PDF", desc: "Ferramentas para destravar, converter e editar PDFs.", link: "https://pdfwelove.com", type: "Site", img: "", video: "videos/welovepdf", live: true },
-      { title: "Empreenda! • Jogo", desc: "Jogo de empreendedorismo para micro e pequenas empresas, com temporadas e placar.", link: "https://veiganeto48.itch.io/empreenda-simulador-de-gesto", type: "Jogo", img: "img/empreenda.jpg", video: "videos/empreenda", live: true }
+      { title: "Traço Vivo • Desenho em vídeo", desc: "Envie a foto de um desenho ou aquarela e veja ele se pintar e se mexer. Os efeitos são grátis, sem conta, em vídeos de até 8 segundos com a marca. Com inteligência artificial, o personagem pisca e sorri: 3 vídeos por R$ 14,90 ou planos a partir de R$ 29,90 por mês.", link: "https://www.veigasoftwares.com.br/traco-vivo/", type: "Site", img: "img/traco-vivo.jpg", video: "videos/traco-vivo", foco: 62, videoLabel: "Vídeo: um desenho de criança na geladeira ganha vida", live: true },
+      { title: "ANT • Inteligência artificial", desc: "A formiga chegou pra trabalhar! No Pro e no Enterprise ela entra nos seus softwares, faz relatórios com gráficos e apresentação, lê planilha, foto e PDF, cria imagens, monta orçamentos e acha clientes. Você só aprova. No grátis são 15 mensagens, só de conversa, sem cartão.", link: "https://www.veigasoftwares.com.br/ant/", type: "Site", img: "img/ant.jpg", video: "videos/ant", foco: 84, videoLabel: "Vídeo: a formiga do ANT carrega o trabalho", live: true },
+      { title: "Doom • Mobilidade", desc: "Plataforma de mobilidade urbana com taxas baixas: só 10% cobrados dos motoristas.", link: "", type: "Aplicativo", img: "img/doom.jpg", video: "videos/doom", foco: 32 },
+      { title: "Search to Sold • Imóveis no Mundo", desc: "Imóveis à venda no mundo inteiro para investidores: um robô reúne os anúncios das imobiliárias, com fotos, preço e localização num globo 3D. 3 buscas grátis.", link: "https://searchtosold.net", type: "Site", img: "img/search-to-sold.jpg", video: "videos/search-to-sold", foco: 36, live: true },
+      { title: "Photo to Talk • Acessibilidade", desc: "Aplicativo Android que lê em voz alta os textos de uma foto, com reconhecimento de texto no próprio celular.", link: "https://github.com/vitorneto43/photo-to-talk", type: "Aplicativo", img: "img/photo-to-talk.jpg", video: "videos/photo-to-talk", foco: 66, soonLabel: "🚧 Em produção • Em breve na Play Store" },
+      { title: "Lixo na Hora • Coleta", desc: "O caminhão de lixo ao vivo no mapa: avisa o morador quando ele está chegando, para colocar o lixo na rua na hora certa, sem saco rasgado e sem atrair rato, barata e escorpião. Feito para empresas de coleta e prefeituras.", link: "https://lixonahora.com", type: "Site", img: "", video: "videos/lixo-na-hora", foco: 52, soonLabel: "⏳ Ainda não lançado", showSite: true },
+      { title: "Real Condominimo • Gestão de Condomínios", desc: "Gestão condominial com áreas para administração, moradores, financeiro, comunicados, reservas e serviços.", link: "https://www.realcondominimo.com.br", type: "Site", img: "img/real-condominimo.jpg", video: "videos/real-condominimo", foco: 58, live: true },
+      { title: "Óculos Guia • Visão", desc: "Óculos inteligente com câmera que ajuda pessoas com pouca visão: avisa em voz alta o que está na frente. Está em teste e ainda não está à venda.", link: "", type: "Óculos inteligente", img: "", video: "videos/oculos-guia", foco: 50, soonLabel: "🧪 Em teste • Ainda não disponível para venda" },
+      { title: "FX • Gestão para Vidraçarias", desc: "Sistema de gestão para vidraçarias: projetos, compras, estoque, agenda de instalação e financeiro de cada obra. Teste grátis por 14 dias, sem cartão.", link: "https://www.fxvidracarias.com", type: "Site", img: "", video: "videos/fx", foco: 30, live: true },
+      { title: "Client Prospect • Vendas", desc: "Encontre clientes B2B por nicho e cidade, com telefone, WhatsApp, e-mail e site, e acompanhe cada venda num CRM. Plano grátis com 50 empresas por mês.", link: "https://www.clientprospect.online", type: "Site", img: "img/client-prospect.jpg", video: "videos/client-prospect", foco: 26, live: true },
+      { title: "Foto em 3D", desc: "Transforma fotos em modelos 3D, sem precisar de uma máquina 3D.", link: "https://foto3d-beta.vercel.app/", type: "Site", img: "", video: "videos/foto-em-3d", foco: 74, soonLabel: "🛠️ Sendo preparado para entrar no ar" },
+      { title: "PV Ambiental • Meio Ambiente", desc: "Serviços ambientais com podas corretas e cuidado com as árvores.", link: "https://github.com/vitorneto43/pv-servicos-ambientais", type: "Site", img: "", video: "videos/pv-ambiental", foco: 14, soonLabel: "⏳ Em breve" },
+      { title: "Ainulon • Busca", desc: "Mecanismo de busca para pesquisar antes de acreditar. Tem site? Cadastre no Ainulon para ser encontrado.", link: "https://ainulon.com", type: "Site", img: "img/ainulon.jpg", video: "videos/ainulon", foco: 64, live: true },
+      { title: "ATS Inteligente • Currículos", desc: "Adapta currículos para cada vaga com auxílio de IA.", link: "https://github.com/vitorneto43/ats-inteligente", type: "Software", img: "img/ats-inteligente.jpg", video: "videos/ats-inteligente", foco: 34, soonLabel: "⏳ Em breve no ar" },
+      { title: "Vision Market • Marketplace", desc: "Marketplace para comprar e vender ideias.", link: "https://github.com/vitorneto43/vision-marketplace", type: "Site", img: "", video: "videos/vision-market", foco: 32, soonLabel: "⏳ Em breve no ar" },
+      { title: "We Love PDF", desc: "Ferramentas para destravar, converter e editar PDFs.", link: "https://pdfwelove.com", type: "Site", img: "", video: "videos/welovepdf", foco: 48, live: true },
+      { title: "Empreenda! • Jogo", desc: "Jogo de empreendedorismo para micro e pequenas empresas, com temporadas e placar.", link: "https://veiganeto48.itch.io/empreenda-simulador-de-gesto", type: "Jogo", img: "img/empreenda.jpg", video: "videos/empreenda", foco: 58, live: true }
     ];
 
     const fallbackImg = 'img/veiga.png';
     const zap = 'https://wa.me/5581992512747?text=' + encodeURIComponent('Olá! Quero saber mais sobre ');
 
-    const cards = document.getElementById('cards');
+    const cards = document.getElementById('lista');
     const ordered = [...projects.filter(p => p.live), ...projects.filter(p => !p.live)];
     cards.innerHTML = ordered.map(p => {
       const name = p.title.split(' • ')[0];
@@ -509,7 +511,10 @@
         </div>
       </article>`;
     }).join('');
-    document.querySelectorAll('#cards .reveal').forEach(el => io.observe(el));
+    document.querySelectorAll('#lista .reveal').forEach(el => io.observe(el));
+    VeigaRevista(document.getElementById('revista'), ordered, { capa: 'img/revista-capa.jpg', reserva: fallbackImg, zap: t => zap + encodeURIComponent(t) });
+    const verLista = document.getElementById('verLista');
+    verLista.onclick = () => { const abrir = cards.hidden; cards.hidden = !abrir; document.getElementById('revista').hidden = abrir; verLista.textContent = abrir ? 'Voltar para a revista' : 'Prefere ver todos em lista?'; verLista.setAttribute('aria-expanded', abrir); };
 
     // ===== Formulário
     const form = document.getElementById('contactForm');
@@ -563,6 +568,6 @@
   </script>
   <script src="assets/produtos.js?v=8" defer></script>
   <script src="assets/veiguinha.js?v=3" defer></script>
-  <script src="assets/contador.js" defer></script>
+  <script src="assets/contador.js?v=2" defer></script>
 </body>
 </html>
