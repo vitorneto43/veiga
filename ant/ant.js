@@ -7,10 +7,14 @@
   let eu = pegar('eu', null), passe = pegar('passe', '');
   const ler = (k, d) => (eu ? pegar(eu.id + '_' + k, d) : d), guardar = (k, v) => { if (eu) por(eu.id + '_' + k, v); };
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-  let conversa, ligados, acessos, memoria, lista = [], corte = null;
+  let conversa, ligados, acessos, memoria, lista = [], corte = null, anexos = [];
   const carregar = () => { conversa = ler('conversa', []); ligados = ler('conectores', []); acessos = ler('acessos', {}); memoria = ler('memoria', []); };
-  const pedir = async (b) => { let r; try { r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...b, conta: passe }) }); } catch { throw Object.assign(new Error(), { dito: 'Não consegui falar com o servidor. Confira a internet e tente de novo.' }); } const d = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(), { dito: d.error || 'Algo deu errado. Tente de novo em um minuto.', entrar: d.entrar }); return d; };
-  if (lugar) document.body.classList.add('dentro');
+  function mascote() { return $('mascote').content.cloneNode(true); }
+  const pedir = async (b) => { let r; try { r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...b, conta: passe }) }); } catch { throw Object.assign(new Error(), { dito: 'Não consegui falar com o servidor. Confira a internet e tente de novo.' }); } const d = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(), { dito: d.error || 'Algo deu errado. Tente de novo em um minuto.', entrar: d.entrar, reconectar: d.reconectar }); return d; };
+  let pedido = (new URLSearchParams(location.search).get('pedido') || '').slice(0, 300);   // vem escrito de outro software; quem envia é a pessoa
+  if (lugar && parent !== window) document.body.classList.add('dentro');
+
+  for (const x of document.querySelectorAll('[data-mascote]')) x.append(mascote());
 
   /* ---------- texto do ANT: monta os elementos sem nunca aceitar HTML pronto ---------- */
   function linha(alvo, t) {
@@ -43,14 +47,63 @@
   const rolo = $('rolo'), perto = () => rolo.scrollHeight - rolo.scrollTop - rolo.clientHeight < 120, descer = () => { rolo.scrollTop = rolo.scrollHeight; };
   function balao(m) {
     const d = el('div', 'msg ' + (m.role === 'user' ? 'eu' : 'ant'));
-    if (m.role === 'user') d.textContent = m.content; else { if (m.usou?.length) d.append(el('p', 'usou', 'Usou ' + m.usou.join(' e '))); const c = el('div'); escrever(c, m.content); d.append(c); }
+    if (m.role === 'user') { d.textContent = m.content; if (m.anexos?.length) d.append(el('span', 'clipe', 'Anexo: ' + m.anexos.join(', '))); } else { if (m.usou?.length) d.append(el('p', 'usou', 'Usou ' + m.usou.join(' e '))); const c = el('div'); escrever(c, m.content); d.append(c); for (const k of m.cartoes || []) d.append(cartao(k)); ouvir(d, m.content); }
     $('fala').append(d); return d;
+  }
+  /* ---------- cartões: orçamento, WhatsApp, relatório e o que precisa do sim da pessoa ---------- */
+  const guardarConversa = () => guardar('conversa', conversa.slice(-60));
+  function cartao(k) {
+    const d = el('section', 'cartao c-' + k.tipo), bt = (t, f, c = 'add') => { const b = el('button', c, t); b.type = 'button'; b.onclick = f; return b; }, pe = el('div', 'pe'), av = el('p', 'falha'); av.setAttribute('role', 'status');
+    if (k.tipo === 'orcamento') { const o = k.orcamento; d.append(el('h3', '', `Orçamento para ${o.cliente}`), el('p', 'grande', AntRelatorio.reais(o.total)), el('p', '', `${o.itens.length} ${o.itens.length === 1 ? 'item' : 'itens'}${o.titulo ? ', ' + o.titulo : ''}`)); pe.append(bt('Abrir orçamento', () => AntRelatorio.orcamento(o))); }
+    if (k.tipo === 'relatorio') { const r = k.relatorio; d.append(el('h3', '', r.titulo), el('p', '', r.secoes.map((s) => s.titulo).slice(0, 5).join(', '))); pe.append(bt('Ver relatório', () => AntRelatorio.ver(r)), bt('Apresentar', () => AntRelatorio.apresentar(r), '')); }
+    if (k.tipo === 'imagem') {
+      const im = el('img', 'arte'); im.alt = k.titulo; const mostrar = (u) => { if (!u) { im.replaceWith(el('p', '', 'Esta imagem não está mais neste aparelho.')); return; } im.src = u; const b = el('a', 'botao', 'Baixar'); b.href = u; b.download = 'ant-imagem.' + (u.match(/^data:image\/(\w+)/)?.[1] || 'webp'); pe.append(b); if (navigator.canShare) pe.append(bt('Compartilhar', async () => { try { const f = new File([await (await fetch(u)).blob()], b.download, { type: u.slice(5, u.indexOf(';')) }); if (navigator.canShare({ files: [f] })) await navigator.share({ files: [f] }); else av.textContent = 'Este aparelho não compartilha imagem por aqui. Use Baixar.'; } catch (e) { if (e.name !== 'AbortError') av.textContent = 'Não consegui compartilhar. Use Baixar.'; } }, '')); };
+      d.append(im); k.dados ? mostrar(k.dados) : AntAnexos.pegarImagem(k.id).then(mostrar);
+    }
+    if (k.tipo === 'zap') {
+      d.append(el('h3', '', `WhatsApp para ${k.nome}`), el('p', 'balaozap', k.texto)); const a = el('a', 'botao', 'Abrir no WhatsApp'); a.href = `https://wa.me/${String(k.numero).replace(/\D/g, '')}?text=${encodeURIComponent(k.texto)}`; a.target = '_blank'; a.rel = 'noopener noreferrer'; pe.append(a);
+      a.onclick = () => { if (k.bilhete && !k.feito) fazer(k, av, null); else if (!k.feito) { k.feito = 'WhatsApp aberto'; guardarConversa(); } };
+    }
+    if (k.tipo === 'fazer') {
+      d.append(el('h3', '', k.titulo)); const ul = el('ul'); for (const l of k.linhas || []) ul.append(el('li', '', l)); d.append(ul);
+      if (k.feito) pe.append(el('p', 'feito', k.feito)); else { const b = bt(k.botao || 'Fazer', () => fazer(k, av, b)); pe.append(b); }
+    }
+    d.append(pe, av); if (k.tipo === 'zap' && k.feito) av.className = 'feito', av.textContent = k.feito; return d;
+  }
+  async function fazer(k, av, b) {
+    if (b) { b.disabled = true; b.textContent = 'Fazendo'; } av.className = 'falha'; av.textContent = '';
+    try {
+      const d = await pedir({ action: 'fazer', bilhete: k.bilhete, tokens: acessos }); k.feito = d.feito; delete k.bilhete; guardarConversa();
+      if (b) b.replaceWith(el('p', 'feito', d.feito)); else { av.className = 'feito'; av.textContent = d.feito; }
+    } catch (x) {
+      av.textContent = x.dito; if (b) { b.disabled = false; b.textContent = k.botao || 'Fazer'; }
+      if (x.reconectar) { desligar(x.reconectar); $('bCon').click(); }
+      if (x.entrar) { passe = ''; por('passe', ''); porta('entrar', 'Entre de novo para continuar. A sua conversa está guardada.'); }
+    }
+  }
+  const desligar = (id) => { delete acessos[id]; ligados = ligados.filter((x) => x !== id); salvarCon(); };
+  const situacao = () => conversa.flatMap((m) => m.cartoes || []).slice(-12).map((k) => `${k.titulo || (k.tipo === 'zap' ? 'WhatsApp para ' + k.nome : k.tipo === 'orcamento' ? 'Orçamento para ' + k.orcamento.cliente : k.tipo === 'imagem' ? 'Imagem' : 'Relatório: ' + k.relatorio.titulo)}: ${k.feito ? 'feito' : k.tipo === 'fazer' ? 'a pessoa ainda não aprovou' : k.tipo === 'zap' ? 'pronto, ainda não aberto' : 'mostrado'}`.slice(0, 160));
+  // O que o ANT faz com os conectores que a pessoa ligou
+  function ideias() {
+    const tem = (i) => ligados.includes(i), l = [];
+    if (tem('fx') || tem('clientprospect')) l.push(['O que precisa da minha atenção hoje?']);
+    if (tem('fx')) l.push(['Faça o relatório de uma obra, com gráficos e apresentação']);
+    if (tem('imoveis')) l.push(['Junte as minhas pesquisas de imóveis num mapa, com gráficos, prós e contras']);
+    if (tem('clientprospect')) l.push(['Ache 10 empresas para eu vender e deixe prontas para salvar'], ['Faça o relatório das minhas vendas']);
+    if (tem('condominio')) l.push(['Faça a prestação de contas do condomínio, com gráficos']);
+    if (l.length < 3) l.push(['Analisar uma planilha, foto ou PDF', () => $('arq').click()]);
+    if (l.length < 4) l.push(['Crie uma arte para o meu negócio']);
+    if (l.length < 4) l.push(['Monte um orçamento para um cliente']);
+    if (l.length < 4 && tem('ainulon')) l.push(['Pesquise a fundo um assunto e me entregue o relatório']);
+    if (!ligados.length) l.push(['Ligar os meus softwares', () => $('bCon').click()]);
+    return l.slice(0, 5);
   }
   function desenhar() {
     $('fala').replaceChildren();
     if (!conversa.length) {
-      const o = el('div', 'oi'); o.append(el('h1', '', `Oi, ${eu.nome.split(' ')[0]}. O que vamos carregar hoje?`), el('p', '', 'Pergunte, peça uma ideia ou me conte um problema. Se quiser que eu pesquise ou use outros softwares, adicione um conector.'));
-      for (const t of ['Me ajude a escrever uma mensagem para um cliente', 'Tenho uma ideia de negócio. Me diga a verdade sobre ela', 'Me explique um assunto difícil de um jeito simples']) { const b = el('button', '', t); b.type = 'button'; b.onclick = () => enviar(t); o.append(b); }
+      const o = el('div', 'oi'); o.append(el('h1', '', `Oi, ${eu.nome.split(' ')[0]}. O que vamos carregar hoje?`), el('p', '', ligados.length ? 'Eu consulto os seus softwares, monto relatórios e deixo o trabalho pronto. Você só aprova.' : 'Leio planilha, foto e PDF, crio imagens, faço relatório com gráficos e orçamento. Ligue os seus softwares e eu trabalho dentro deles.'));
+      const mc = el('div', 'mc'); mc.append(mascote()); o.prepend(mc);
+      for (const [t, f] of ideias()) { const b = el('button', '', t); b.type = 'button'; b.onclick = f || (() => enviar(t)); o.append(b); }
       $('fala').append(o); rolo.scrollTop = 0; return;
     }
     conversa.forEach(balao); descer();
@@ -64,12 +117,12 @@
   async function enviar(t) {
     t = t.trim(); if (!t || corte) return;
     if (!conversa.length) $('fala').replaceChildren();
-    const minha = { role: 'user', content: t }; conversa.push(minha); balao(minha); descer(); $('m').value = ''; medir();
-    const d = el('div', 'msg ant'), usou = [], us = el('p', 'usou'), c = el('div'); us.hidden = true; d.append(us, c); $('fala').append(d);
+    const leva = anexos.filter((a) => !a.lendo); const minha = { role: 'user', content: t, ...(leva.some((a) => a.novo) ? { anexos: leva.filter((a) => a.novo).map((a) => a.nome) } : {}) }; leva.forEach((a) => { a.novo = false; }); calar(); conversa.push(minha); balao(minha); descer(); $('m').value = ''; $('m').placeholder = 'Fale com o ANT'; medir();
+    const d = el('div', 'msg ant'), usou = [], cartoes = [], us = el('p', 'usou'), c = el('div'); us.hidden = true; d.append(us, c); $('fala').append(d);
     let texto = '', erro = '', quadro = 0, fora = false; corte = new AbortController(); botao(true); trabalhando('Pensando');
     const pintar = () => { quadro = 0; const f = perto(); escrever(c, texto); if (f) descer(); };
     try {
-      const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: corte.signal, body: JSON.stringify({ messages: conversa.slice(-24).map(({ role, content }) => ({ role, content })), connectors: ligados, tokens: acessos, memory: memoria, place: lugar, conta: passe }) });
+      const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: corte.signal, body: JSON.stringify({ messages: conversa.slice(-24).map(({ role, content }) => ({ role, content })), fotos: leva.flatMap((a) => a.fotos || []).slice(-4), tabelas: leva.flatMap((a) => a.tabelas || []).slice(-3), textos: leva.flatMap((a) => a.textos || []).slice(-3), connectors: ligados, tokens: Object.fromEntries(ligados.filter((i) => acessos[i]).map((i) => [i, acessos[i]])), feitos: situacao(), memory: memoria, place: lugar, conta: passe }) });
       if (!r.ok) { const x = await r.json().catch(() => ({})); throw Object.assign(new Error(), { dito: x.error, entrar: x.entrar }); }
       const rd = r.body.getReader(), dec = new TextDecoder(); let resto = '';
       for (;;) {
@@ -80,18 +133,20 @@
           if (e.texto) { if (!texto) trabalhando(null); texto += e.texto; quadro ||= requestAnimationFrame(pintar); }
           if (e.usando) { if (texto && !/\n$/.test(texto)) texto += '\n\n'; if (!usou.includes(e.usando)) usou.push(e.usando); us.hidden = false; us.textContent = 'Usou ' + usou.join(' e '); trabalhando('Usando ' + e.usando); }
           if (e.lembrar && !memoria.includes(e.lembrar)) { memoria = [...memoria, e.lembrar].slice(-30); guardar('memoria', memoria); }
-          if (e.entrar_de_novo) { for (const id of e.entrar_de_novo) { delete acessos[id]; ligados = ligados.filter((x) => x !== id); } salvarCon(); }
+          if (e.entrar_de_novo) e.entrar_de_novo.forEach(desligar);
+          if (e.cartao) { const g = { ...e.cartao }; if (g.dados && g.tipo === 'imagem') { delete g.dados; AntAnexos.guardarImagem(g.id, e.cartao.dados); } cartoes.push(g); const f = perto(); d.append(cartao(e.cartao)); if (f) descer(); }
           if (e.eu) { eu = e.eu; por('eu', eu); }
           if (e.erro) erro = e.erro;
         }
       }
-      if (!texto.trim() && !erro) erro = 'Fiquei sem resposta. Mande de novo, por favor.';
+      if (!texto.trim() && !cartoes.length && !erro) erro = 'Fiquei sem resposta. Mande de novo, por favor.';
     } catch (e) { fora = !!e.entrar; if (e.name !== 'AbortError') erro = e.dito || 'Não consegui falar com o servidor. Confira a internet e tente de novo.'; }
     cancelAnimationFrame(quadro); pintar(); trabalhando(null); corte = null; botao(false);
-    if (texto.trim()) conversa.push({ role: 'assistant', content: texto.trim(), usou });
+    if (texto.trim() || cartoes.length) conversa.push({ role: 'assistant', content: texto.trim() || 'Deixei pronto no cartão.', usou, ...(cartoes.length ? { cartoes } : {}) });
     else { conversa.pop(); if (erro) $('m').value = t; else d.remove(); medir(); }   // não perde o que a pessoa escreveu
+    if (texto.trim()) ouvir(d, texto);
     if (erro) c.append(el('p', 'falha', erro));
-    guardar('conversa', conversa.slice(-60)); descer();
+    guardarConversa(); descer();
     if (fora) { passe = ''; por('passe', ''); porta('entrar', 'Entre de novo para continuar. A sua conversa está guardada.'); }
   }
   const botao = (ocupado) => { $('ir').textContent = ocupado ? 'Parar' : 'Enviar'; $('ir').classList.toggle('parar', ocupado); };
@@ -99,10 +154,44 @@
   $('f').onsubmit = (e) => { e.preventDefault(); if (corte) corte.abort(); else enviar($('m').value); };
   $('m').oninput = medir;
   $('m').onkeydown = (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer:fine)').matches) { e.preventDefault(); if (!corte) enviar($('m').value); } };
-  $('bNova').onclick = () => { if (corte) corte.abort(); conversa = []; guardar('conversa', []); setTimeout(desenhar); $('m').focus(); };
+  $('bNova').onclick = () => { if (corte) corte.abort(); calar(); anexos = []; pintarAnexos(); conversa = []; guardar('conversa', []); setTimeout(desenhar); $('m').focus(); };
+
+  /* ---------- anexos: foto, PDF e planilha ---------- */
+  function pintarAnexos() {
+    $('anexos').replaceChildren(...anexos.map((a) => { const s = el('span', 'anexo' + (a.erro ? ' ruim' : '')), x = el('button', '', 'Tirar'); if (a.fotos?.[0]) { const i = el('img'); i.src = a.fotos[0]; i.alt = ''; s.append(i); } s.append(el('span', '', a.erro ? `${a.nome}: ${a.erro}` : a.lendo ? `Lendo ${a.nome}` : a.nome + (a.nota ? `, ${a.nota}` : ''))); x.type = 'button'; x.setAttribute('aria-label', 'Tirar ' + a.nome); x.onclick = () => { anexos = anexos.filter((y) => y !== a); pintarAnexos(); }; s.append(x); return s; }));
+  }
+  async function anexar(arqs) {
+    for (const f of [...arqs].slice(0, 4)) {
+      const a = { nome: f.name.slice(0, 60), lendo: true, novo: true }; anexos = [...anexos.filter((x) => !x.erro), a].slice(-4); pintarAnexos();
+      try { Object.assign(a, await AntAnexos.ler(f), { nome: a.nome }); } catch (e) { a.erro = e.dito || 'não consegui ler'; } a.lendo = false; pintarAnexos();
+    }
+    if (!$('m').value) $('m').placeholder = 'O que faço com isso?'; $('m').focus();
+  }
+  $('bAnexo').onclick = () => $('arq').click(); $('arq').onchange = () => { anexar($('arq').files); $('arq').value = ''; };
+  document.addEventListener('dragover', (e) => { if (eu) e.preventDefault(); }); document.addEventListener('drop', (e) => { if (eu && e.dataTransfer?.files.length) { e.preventDefault(); anexar(e.dataTransfer.files); } });
+  $('m').addEventListener('paste', (e) => { const f = [...(e.clipboardData?.files || [])]; if (f.length) { e.preventDefault(); anexar(f); } });
+
+  /* ---------- voz: falar com o ANT e ouvir a resposta ---------- */
+  const Voz = window.SpeechRecognition || window.webkitSpeechRecognition; let ouvindo = null;
+  if (Voz) {
+    $('bVoz').hidden = false;
+    $('bVoz').onclick = () => {
+      if (ouvindo) return ouvindo.stop(); calar(); const r = ouvindo = new Voz(), antes = $('m').value; r.lang = navigator.language?.startsWith('pt') ? navigator.language : 'pt-BR'; r.interimResults = true;
+      const fim = () => { ouvindo = null; $('bVoz').classList.remove('ligado'); $('bVoz').setAttribute('aria-label', 'Falar'); };
+      r.onresult = (e) => { $('m').value = (antes ? antes + ' ' : '') + [...e.results].map((x) => x[0].transcript).join(''); medir(); }; r.onend = fim;
+      r.onerror = (e) => { fim(); if (e.error === 'not-allowed') { $('m').placeholder = 'Libere o microfone no navegador para falar'; } };
+      try { r.start(); $('bVoz').classList.add('ligado'); $('bVoz').setAttribute('aria-label', 'Parar de ouvir'); } catch { fim(); }
+    };
+  }
+  function calar() { try { speechSynthesis.cancel(); } catch {} document.querySelectorAll('.ouvir').forEach((b) => { b.textContent = 'Ouvir'; }); }
+  function ouvir(d, t) {
+    if (!('speechSynthesis' in window) || !t.trim()) return; const b = el('button', 'ouvir', 'Ouvir'); b.type = 'button'; d.append(b);
+    b.onclick = () => { const falando = b.textContent === 'Parar'; calar(); if (falando) return; const limpo = t.replace(/```[\s\S]*?```/g, ' ').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/https?:\/\/\S+/g, '').replace(/[*#`|_]/g, ' '); for (const p of limpo.match(/[^.!?\n]+[.!?]*/g) || []) if (p.trim()) { const u = new SpeechSynthesisUtterance(p.trim()); u.lang = 'pt-BR'; u.onerror = () => { b.textContent = 'Ouvir'; }; speechSynthesis.speak(u); b.ultima = u; } if (b.ultima) b.ultima.onend = () => { b.textContent = 'Ouvir'; }; b.textContent = 'Parar'; };
+  }
+  const PLANOS = [['Teste', 'Grátis', '30 mensagens', '3 imagens', 'Todos os conectores'], ['Pro', 'R$ 60 por mês', '1.500 mensagens por mês', '100 imagens por mês', 'Todos os conectores'], ['Enterprise', 'R$ 400 por mês', '10.000 mensagens por mês', '1.000 imagens por mês', 'Todos os conectores']];
 
   /* ---------- conectores: a pessoa adiciona um por um ---------- */
-  function salvarCon() { guardar('conectores', ligados); guardar('acessos', acessos); $('bCon').textContent = ligados.length ? `Conectores (${ligados.length})` : 'Conectores'; }
+  function salvarCon() { guardar('conectores', ligados); guardar('acessos', acessos); $('bCon').textContent = ligados.length ? `Conectores (${ligados.length})` : 'Conectores'; if (eu && !conversa.length && !corte) desenhar(); }
   function mostrarCon(aberto) {
     $('cons').replaceChildren(...lista.map((k) => {
       const on = ligados.includes(k.id), d = el('div', 'con'), b = el('button', on ? '' : 'add', on ? 'Remover' : 'Adicionar'); b.type = 'button'; b.setAttribute('aria-label', b.textContent + ' ' + k.nome);
@@ -154,12 +243,12 @@
   }
   function abrir(d) {
     eu = d.eu; passe = d.token || passe; por('eu', eu); por('passe', passe); carregar();
-    document.body.classList.remove('fechado'); $('porta').hidden = true; $('pP').value = ''; salvarCon(); desenhar(); if (!lista.length) buscar();
+    document.body.classList.remove('fechado'); $('porta').hidden = true; $('pP').value = ''; salvarCon(); desenhar(); if (!lista.length) buscar(); if (pedido) { $('m').value = pedido; pedido = ''; medir(); $('m').focus(); }
   }
   function sair(aviso) {
     if (corte) corte.abort(); document.querySelectorAll('dialog[open]').forEach((d) => d.close());
     try { for (const k of Object.keys(localStorage)) if (k.startsWith('ant_')) localStorage.removeItem(k); } catch {}
-    eu = null; passe = ''; carregar(); $('fala').replaceChildren(); $('m').value = ''; porta('entrar', aviso);
+    AntAnexos.apagarImagens(); calar(); anexos = []; pintarAnexos(); eu = null; passe = ''; carregar(); $('fala').replaceChildren(); $('m').value = ''; porta('entrar', aviso);
   }
   $('fp').onsubmit = async (e) => {
     e.preventDefault(); const T = TELAS[tela], b = $('pI'); if (b.disabled) return; b.disabled = true; $('pF').textContent = '';
@@ -170,7 +259,7 @@
     b.disabled = false;
   };
   $('bDados').onclick = () => $('dDados').showModal();
-  $('bConta').onclick = () => { $('cN').textContent = eu.nome; $('cE').textContent = eu.email; $('cP').textContent = `Plano ${eu.plano}: ${eu.usadas} de ${eu.limite} mensagens usadas${eu.mensal ? ' neste mês' : ''}.`; $('aP').value = $('aF').textContent = ''; $('dConta').showModal(); };
+  $('bConta').onclick = () => { $('cN').textContent = eu.nome; $('cE').textContent = eu.email; $('cP').textContent = `Plano ${eu.plano}: ${eu.usadas} de ${eu.limite} mensagens usadas${eu.mensal ? ' neste mês' : ''}. Imagens: ${eu.imagens ?? 0} de ${eu.limite_imagens ?? 3}.`; $('planos').replaceChildren(...PLANOS.map(([n, p, ...x]) => { const d = el('div', 'plano'), u = el('ul'); d.append(el('h3', '', n), el('p', 'preco', p)); x.forEach((t) => u.append(el('li', '', t))); d.append(u); if (n === eu.plano) d.append(el('p', 'feito', 'Seu plano')); else if (n !== 'Teste') d.append(el('p', '', 'Em breve')); return d; })); $('aP').value = $('aF').textContent = ''; $('dConta').showModal(); };
   $('bSair').onclick = () => sair('Você saiu.');
   $('fa').onsubmit = async (e) => { e.preventDefault(); try { await pedir({ action: 'apagar', password: $('aP').value }); sair('A sua conta foi apagada.'); } catch (x) { $('aF').textContent = x.dito; } };
 

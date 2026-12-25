@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 300" role="img" aria-label="Formiga carregando peso">
+<g class="mc-corpo">
+ <g class="mc-carga">
+  <path d="M96 96l92-14 14 46-98 14z" fill="#E0A63A"/><path d="M96 96l92-14 4 13-92 14z" fill="#F0C163"/><path d="M137 90l6 46 14-2-6-46z" fill="#B97F1E"/>
+  <rect x="112" y="40" width="70" height="46" rx="6" transform="rotate(-6 147 63)" fill="#FBFDF6" stroke="#17301D" stroke-width="4"/>
+  <g transform="rotate(-6 147 63)" fill="#3C7422"><rect x="122" y="64" width="11" height="15"/><rect x="138" y="55" width="11" height="24"/><rect x="154" y="48" width="11" height="31" fill="#A63A1B"/></g>
+  <path d="M116 34C104 4 146-8 214 10 210 36 160 50 116 34Z" fill="#4C8A2E"/><path d="M118 33C146 28 178 20 212 11" fill="none" stroke="#2F5F1A" stroke-width="4" stroke-linecap="round"/><path d="M146 28l-6-15M168 23l-8-15M160 25l12 9M182 19l10 8" stroke="#2F5F1A" stroke-width="3" stroke-linecap="round"/>
+ </g>
+ <g fill="none" stroke="#7C2810" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+  <path class="mc-p1" d="M134 206l-24 22-8 40"/><path class="mc-p2" d="M150 212l-4 26-12 32"/><path class="mc-p1" d="M168 212l12 26-2 32"/><path class="mc-p2" d="M182 204l26 20 6 42"/>
+ </g>
+ <ellipse cx="78" cy="196" rx="56" ry="40" fill="#A63A1B" transform="rotate(-14 78 196)"/><path d="M46 182c10-14 28-20 46-18" fill="none" stroke="#D9704C" stroke-width="7" stroke-linecap="round"/><path d="M98 164c12 16 14 38 6 56" fill="none" stroke="#7C2810" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+ <ellipse cx="156" cy="188" rx="38" ry="28" fill="#B8431F"/>
+ <g fill="none" stroke="#7C2810" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path d="M136 176l-30-14 4-26"/><path d="M178 174l24-14-6-36"/></g>
+ <circle cx="110" cy="134" r="8" fill="#7C2810"/><circle cx="196" cy="124" r="8" fill="#7C2810"/>
+ <g class="mc-cabeca">
+  <g fill="none" stroke="#7C2810" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path class="mc-a1" d="M236 140l10-32 22-8"/><path class="mc-a2" d="M256 144l22-22 20 4"/></g>
+  <circle cx="269" cy="99" r="6" fill="#7C2810"/><circle cx="299" cy="127" r="6" fill="#7C2810"/>
+  <ellipse cx="236" cy="174" rx="48" ry="42" fill="#A63A1B"/><path d="M204 152c8-10 20-14 32-13" fill="none" stroke="#D9704C" stroke-width="6" stroke-linecap="round"/>
+  <ellipse cx="230" cy="170" rx="13" ry="16" fill="#fff"/><ellipse cx="260" cy="168" rx="11" ry="15" fill="#fff"/>
+  <g class="mc-olho" fill="#17301D"><circle cx="234" cy="171" r="7"/><circle cx="263" cy="169" r="6.500"/></g><circle cx="236.500" cy="168" r="2.500" fill="#fff"/><circle cx="265" cy="166" r="2.200" fill="#fff"/>
+  <path d="M216 150l18-5M253 146l15 3" stroke="#7C2810" stroke-width="5" stroke-linecap="round"/>
+  <path d="M230 196c10 8 24 8 34-3" fill="none" stroke="#5A1B0A" stroke-width="5" stroke-linecap="round"/><path d="M240 201l3 8 6-7z" fill="#fff"/>
+ </g>
+ <path class="mc-suor" d="M212 118c-6 9-6 15 0 15s6-6 0-15z" fill="#6FA9C9"/>
+</g>
+<path d="M20 274H300" stroke="#4C8A2E" stroke-width="5" stroke-dasharray="1 13" stroke-linecap="round"/>
+</svg>

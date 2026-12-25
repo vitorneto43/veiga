@@ -5,11 +5,37 @@
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;600&display=swap">
-<link rel="stylesheet" href="ant.css?v=2"></head>
+<link rel="stylesheet" href="ant.css?v=4"></head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><symbol id="ant" viewBox="0 0 64 40"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path class="pa" d="M29 24l-7 6-3 7M35 24l1 7-2 6M40 22l7 6 2 8"/><path class="pb" d="M30 23l-3 8-5 5M36 24l5 6 1 7M41 22l2 7-1 8"/><path d="M51 12l5-7 4 1M53 13l7-3 3 3"/></g><g fill="currentColor"><ellipse cx="14" cy="18" rx="12" ry="8.5"/><ellipse cx="34" cy="20" rx="8.5" ry="5.4"/><ellipse cx="50" cy="17" rx="7.2" ry="6.2"/></g><circle cx="52.5" cy="15.5" r="1.5" fill="#EDF3DF"/></symbol></svg>
 <header><a class="nome" href="./" aria-label="ANT"><svg aria-hidden="true"><use href="#ant"/></svg>ANT</a><nav><button type="button" id="bNova" aria-label="Nova conversa">Nova</button><button type="button" id="bCon">Conectores</button><button type="button" id="bConta">Conta</button></nav></header>
-<section id="porta" hidden><h1 id="pT"></h1><p id="pS"></p>
+<template id="mascote"><svg class="mascote" viewBox="0 0 320 300" aria-hidden="true"><g class="mc-corpo">
+ <g class="mc-carga">
+  <path d="M96 96l92-14 14 46-98 14z" fill="#E0A63A"/><path d="M96 96l92-14 4 13-92 14z" fill="#F0C163"/><path d="M137 90l6 46 14-2-6-46z" fill="#B97F1E"/>
+  <rect x="112" y="40" width="70" height="46" rx="6" transform="rotate(-6 147 63)" fill="#FBFDF6" stroke="#17301D" stroke-width="4"/>
+  <g transform="rotate(-6 147 63)" fill="#3C7422"><rect x="122" y="64" width="11" height="15"/><rect x="138" y="55" width="11" height="24"/><rect x="154" y="48" width="11" height="31" fill="#A63A1B"/></g>
+  <path d="M116 34C104 4 146-8 214 10 210 36 160 50 116 34Z" fill="#4C8A2E"/><path d="M118 33C146 28 178 20 212 11" fill="none" stroke="#2F5F1A" stroke-width="4" stroke-linecap="round"/><path d="M146 28l-6-15M168 23l-8-15M160 25l12 9M182 19l10 8" stroke="#2F5F1A" stroke-width="3" stroke-linecap="round"/>
+ </g>
+ <g fill="none" stroke="#7C2810" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+  <path class="mc-p1" d="M134 206l-24 22-8 40"/><path class="mc-p2" d="M150 212l-4 26-12 32"/><path class="mc-p1" d="M168 212l12 26-2 32"/><path class="mc-p2" d="M182 204l26 20 6 42"/>
+ </g>
+ <ellipse cx="78" cy="196" rx="56" ry="40" fill="#A63A1B" transform="rotate(-14 78 196)"/><path d="M46 182c10-14 28-20 46-18" fill="none" stroke="#D9704C" stroke-width="7" stroke-linecap="round"/><path d="M98 164c12 16 14 38 6 56" fill="none" stroke="#7C2810" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+ <ellipse cx="156" cy="188" rx="38" ry="28" fill="#B8431F"/>
+ <g fill="none" stroke="#7C2810" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path d="M136 176l-30-14 4-26"/><path d="M178 174l24-14-6-36"/></g>
+ <circle cx="110" cy="134" r="8" fill="#7C2810"/><circle cx="196" cy="124" r="8" fill="#7C2810"/>
+ <g class="mc-cabeca">
+  <g fill="none" stroke="#7C2810" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path class="mc-a1" d="M236 140l10-32 22-8"/><path class="mc-a2" d="M256 144l22-22 20 4"/></g>
+  <circle cx="269" cy="99" r="6" fill="#7C2810"/><circle cx="299" cy="127" r="6" fill="#7C2810"/>
+  <ellipse cx="236" cy="174" rx="48" ry="42" fill="#A63A1B"/><path d="M204 152c8-10 20-14 32-13" fill="none" stroke="#D9704C" stroke-width="6" stroke-linecap="round"/>
+  <ellipse cx="230" cy="170" rx="13" ry="16" fill="#fff"/><ellipse cx="260" cy="168" rx="11" ry="15" fill="#fff"/>
+  <g class="mc-olho" fill="#17301D"><circle cx="234" cy="171" r="7"/><circle cx="263" cy="169" r="6.500"/></g><circle cx="236.500" cy="168" r="2.500" fill="#fff"/><circle cx="265" cy="166" r="2.200" fill="#fff"/>
+  <path d="M216 150l18-5M253 146l15 3" stroke="#7C2810" stroke-width="5" stroke-linecap="round"/>
+  <path d="M230 196c10 8 24 8 34-3" fill="none" stroke="#5A1B0A" stroke-width="5" stroke-linecap="round"/><path d="M240 201l3 8 6-7z" fill="#fff"/>
+ </g>
+ <path class="mc-suor" d="M212 118c-6 9-6 15 0 15s6-6 0-15z" fill="#6FA9C9"/>
+</g>
+<path d="M20 274H300" stroke="#4C8A2E" stroke-width="5" stroke-dasharray="1 13" stroke-linecap="round"/></svg></template>
+<section id="porta" hidden><div class="mc" data-mascote></div><h1 id="pT"></h1><p id="pS"></p>
   <form id="fp" novalidate><label id="lN">Como o ANT deve chamar você?<input id="pN" autocomplete="name" maxlength="60"></label><label id="lE">E-mail<input id="pE" type="email" autocomplete="username" maxlength="160"></label><label id="lS"><span id="tS">Senha</span><input id="pP" type="password"></label>
   <label id="lA" class="ok"><input id="pA" type="checkbox"><span>Tenho 18 anos ou mais e li <button type="button" id="bDados">como usamos os meus dados</button>.</span></label>
   <p id="pF" class="falha" role="alert"></p><button id="pI" type="submit"></button></form>
@@ -17,16 +43,18 @@
 <main id="rolo"><div id="fala" aria-live="polite"></div></main>
 <footer>
   <div id="trilha" hidden><span id="trilhaT" role="status"></span><i></i></div>
-  <form id="f"><label class="so" for="m">Mensagem para o ANT</label><textarea id="m" rows="1" maxlength="6000" placeholder="Fale com o ANT" enterkeyhint="send"></textarea><button id="ir" type="submit">Enviar</button></form>
+  <div id="anexos"></div>
+  <form id="f"><button type="button" id="bAnexo" aria-label="Anexar foto, PDF ou planilha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11l-8.500 8.500a5 5 0 0 1-7-7L13 4a3.400 3.400 0 0 1 4.800 4.800l-8.400 8.400a1.700 1.700 0 0 1-2.400-2.400L14.500 7.500"/></svg></button><input id="arq" type="file" accept="image/*,.pdf,.csv,.tsv,.txt,.md,.xlsx,.xls" multiple hidden><label class="so" for="m">Mensagem para o ANT</label><textarea id="m" rows="1" maxlength="6000" placeholder="Fale com o ANT" enterkeyhint="send"></textarea><button type="button" id="bVoz" aria-label="Falar" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button id="ir" type="submit">Enviar</button></form>
   <p class="nota">O ANT é uma IA e pode errar. Confira o que for importante. Criado pela Veiga Softwares.</p>
 </footer>
 <dialog id="dCon" aria-labelledby="tCon"><div class="dt"><h2 id="tCon">Conectores</h2><button type="button" data-x>Fechar</button></div>
   <p>Nenhum vem ligado. Adicione só os que você quiser que o ANT use.</p><div id="cons"></div><p id="cheg"></p>
   <h2>O que o ANT lembra</h2><p>Fica guardado só neste aparelho e vai junto com as suas mensagens.</p><ul id="mem"></ul></dialog>
 <dialog id="dConta" aria-labelledby="cN"><div class="dt"><h2 id="cN"></h2><button type="button" data-x>Fechar</button></div><p id="cE"></p><p id="cP"></p>
+  <h2>Planos</h2><div id="planos"></div>
   <p>Ao sair, a conversa, a memória e os acessos dos conectores são apagados deste aparelho.</p><button type="button" id="bSair">Sair</button>
   <h2>Apagar a conta</h2><p>Apaga o seu cadastro para sempre. Digite a sua senha para confirmar.</p><form id="fa"><label>Senha<input id="aP" type="password" autocomplete="current-password" required></label><p id="aF" class="falha" role="alert"></p><button type="submit">Apagar a minha conta</button></form></dialog>
 <dialog id="dDados" aria-labelledby="tDa"><div class="dt"><h2 id="tDa">Os seus dados</h2><button type="button" data-x>Fechar</button></div>
-  <p>Guardamos o seu nome, o seu e-mail, a senha embaralhada, o plano e quantas mensagens você usou.</p><p>A conversa e a memória ficam neste aparelho. Para responder, o ANT envia as mensagens a um serviço de inteligência artificial fora do Brasil. Não escreva senhas, documentos nem dados de cartão.</p><p>Quando você liga um conector, ele recebe o que precisa para fazer a pesquisa que você pediu.</p><p>Você pode apagar a conta quando quiser, no botão Conta.</p></dialog>
-<script src="ant.js?v=2"></script>
+  <p>Guardamos o seu nome, o seu e-mail, a senha embaralhada, o plano e quantas mensagens você usou.</p><p>A conversa e a memória ficam neste aparelho. Para responder, o ANT envia as mensagens e os arquivos que você anexar a um serviço de inteligência artificial fora do Brasil. Não escreva senhas, documentos nem dados de cartão.</p><p>Quando você fala em vez de escrever, o seu navegador pode enviar o áudio à empresa dele para virar texto.</p><p>Quando você liga um conector, o ANT usa o acesso da sua conta só para o que você pedir. Ele só grava alguma coisa quando você toca no botão do cartão.</p><p>Você pode apagar a conta quando quiser, no botão Conta.</p></dialog>
+<script src="relatorio.js?v=2"></script><script src="anexos.js?v=1"></script><script src="ant.js?v=4"></script>
 </body></html>

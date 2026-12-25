@@ -2,8 +2,8 @@
 // status: "ar" = já dá para usar; "breve" = ainda não lançado (só avisa o interessado)
 window.VEIGA_PRODUTOS = [
   { nome: 'ANT', status: 'ar', link: 'https://www.veigasoftwares.com.br/ant/', botao: 'Testar o ANT',
-    resumo: 'Inteligência artificial para conversar, escrever textos e pesquisar. Você escolhe os conectores que ela pode usar.',
-    preco: 'O teste tem 30 mensagens, sem cartão. Os planos Pro e Enterprise ainda não foram lançados.',
+    resumo: 'Inteligência artificial que trabalha dentro do FX, do Real Condominimo, do Client Prospect e do Search to Sold. Faz relatórios com gráficos, lê planilha, foto e PDF e cria imagens. Você só aprova.',
+    preco: 'O teste tem 30 mensagens e 3 imagens, sem cartão. O Pro vai custar R$ 60 por mês e o Enterprise, R$ 400 por mês. Os dois ainda não estão à venda.',
     chaves: ['inteligencia artificial', 'chatgpt', 'gpt', 'formiga', 'conector', 'conectores', 'assistente virtual'] },
   { nome: 'Real Condominimo', status: 'ar', link: 'https://www.realcondominimo.com.br', botao: 'Testar 15 dias grátis',
     resumo: 'Organiza o condomínio inteiro num lugar só: financeiro, portaria, encomendas, reservas, avisos e zeladoria.',
