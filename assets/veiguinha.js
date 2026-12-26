@@ -10,6 +10,7 @@
     { id: 'humano', chaves: ['humano', 'pessoa de verdade', 'atendente', 'falar com alguem', 'whatsapp', 'telefone', 'cnpj', 'nota fiscal', 'contrato'] },
     { id: 'robo', chaves: ['robo', 'voce e uma ia', 'inteligencia artificial', 'e gente'] },
     { id: 'preco', chaves: ['preco', 'quanto', 'valor', 'custa', 'mensalidade', 'plano', 'planos', 'gratis', 'gratuito', 'pagar'] },
+    { id: 'oque', chaves: ['o que e', 'o que faz', 'como funciona', 'para que serve', 'explica', 'saber mais'] },
     { id: 'caro', chaves: ['caro', 'carissimo', 'desconto', 'sem dinheiro', 'mais barato', 'nao tenho dinheiro'] },
     { id: 'seguro', chaves: ['golpe', 'confiavel', 'seguro', 'seguranca', 'confiar', 'fraude', 'cartao'] },
     { id: 'pensar', chaves: ['vou pensar', 'depois', 'mais tarde', 'agora nao', 'talvez'] },
@@ -117,7 +118,7 @@
   const ok = el('button', '', 'Enviar'); say.append(inp, ok); box.append(topo, log, say);
   document.body.append(abrir, box);
 
-  let atual = null, comecou = false, parceria = false;
+  let atual = null, comecou = false, parceria = false, diag = null, pausa = null;
   const conversa = [];
   const descer = n => { log.scrollTop = Math.max(0, n.offsetTop - log.offsetTop - 60); };
   const fala = (t, quem = 'bot') => { const m = el('div', 'vg-m ' + quem, t); log.append(m); descer(m); conversa.push((quem === 'eu' ? 'Cliente: ' : 'Veiguinha: ') + t); };
@@ -131,9 +132,11 @@
       d.append(e);
     }
     log.append(d);
+    const falta = d.getBoundingClientRect().bottom + 14 - log.getBoundingClientRect().bottom; if (falta > 0) log.scrollTop += falta;
   }
   const zap = t => ZAP + encodeURIComponent(t);
 
+  const contou = {}; // o que a pessoa respondeu, por produto, com as palavras dela
   const op = {
     menu: { t: 'Ver os softwares', f: () => inicio('O que você quer resolver?') },
     contato: { t: 'Quero que me chamem', f: () => formulario() },
@@ -142,12 +145,14 @@
     humano: { t: 'Falar no WhatsApp', get href() { return zap('Olá! Vim do chat do Veiguinha' + (parceria ? ' e quero saber sobre a parceria' : atual ? ' e quero saber sobre: ' + atual.nome : '')); } }
   };
   const ir = p => ({ t: p.botao, go: true, href: p.link, f: () => evento('link', p.nome) });
-  const acoes = (p, semPreco) => p.status === 'ar' ? [ir(p), ...(semPreco ? [] : [op.preco]), op.contato, op.menu]
-    : p.status === 'breve' ? [op.aviso, op.menu] : [{ ...op.contato, t: 'Pedir uma proposta', go: true }, op.humano, op.menu];
+  // quem ainda não respondeu pode começar as perguntas, ou continuar de onde parou
+  const segue = p => !p.q || contou[p.nome] ? [] : [pausa && pausa.p === p ? { t: 'Continuar as perguntas', f: () => { diag = pausa; pausa = null; perguntar(); } } : { t: 'Ver se serve para mim', f: () => produto(p) }];
+  const acoes = (p, semPreco) => p.status === 'ar' ? [ir(p), ...segue(p), ...(semPreco ? [] : [op.preco]), op.contato, op.menu]
+    : p.status === 'breve' ? [op.aviso, op.menu] : [{ ...op.contato, t: 'Pedir uma proposta', go: true }, ...segue(p), op.humano, op.menu];
 
   function inicio(t) {
-    atual = null; parceria = false; fala(t);
-    opcoes([['Cuidar do condomínio', 'Real Condominimo'], ['Conseguir clientes', 'Client Prospect'], ['Encontrar imóveis', 'Search to Sold'], ['Divulgar meu site', 'Ainulon'],
+    atual = null; parceria = false; diag = null; fala(t);
+    opcoes([['Cuidar do condomínio', 'Real Condominimo'], ['Cuidar da vidraçaria', 'FX'], ['Conseguir clientes', 'Client Prospect'], ['Encontrar imóveis', 'Search to Sold'], ['Divulgar meu site', 'Ainulon'],
       ['Mexer com PDF', 'We Love PDF'], ['Melhorar meu currículo', 'ATS Inteligente'], ['Criar meu software', 'Software sob medida']]
       .map(([t, n]) => ({ t, f: () => produto(PRODUTOS.find(p => p.nome === n)) })).concat({ t: 'Ser parceiro e ganhar 25%', go: true, f: () => falarParceria() }, { t: 'Ver todos', f: () => responder('lista') }));
   }
@@ -180,8 +185,22 @@
     return true;
   }
 
+  /* ---------- o cliente se vende: só perguntas, sem argumento nem preço ---------- */
+  function perguntar() {
+    const { p, n } = diag, [t, l] = p.q[n]; fala(t);
+    opcoes([...l.map(t => ({ t, f: () => anotar(t) })), { t: 'Pular as perguntas', f: () => { pausa = diag; diag = null; fala('Sem problema. Como você prefere seguir?'); opcoes(acoes(p)); } }]);
+  }
+  function anotar(t) {
+    const { p, r } = diag; r.push(t); if (++diag.n < p.q.length) return perguntar();
+    diag = null; contou[p.nome] = r;
+    fala('Foi isto que você me contou:\n\n' + r.map(x => '• ' + x).join('\n'));
+    fala(p.status === 'medida' ? 'Quer que a gente desenhe isso com você?' : `Quer ver se o ${p.nome} dá conta disso no seu caso?`);
+    opcoes(acoes(p));
+  }
   function produto(p, comPreco) {
-    parceria = false; atual = p; evento('interesse', p.nome);
+    parceria = false; atual = p; diag = null; evento('interesse', p.nome);
+    if (p.q && !comPreco) { diag = { p, n: 0, r: [] }; return perguntar(); }
+    if (p.q) { fala(`${p.nome}: ${p.preco}`); return opcoes(acoes(p, true)); }
     fala(p.status === 'medida' ? p.resumo : `${p.nome}: ${p.resumo}`);
     if (p.status === 'breve') fala('Ele ainda não foi lançado. Deixe o seu contato e a gente avisa quando entrar no ar.');
     else if (comPreco) fala(p.preco);
@@ -192,8 +211,9 @@
     if (id === 'preco' || id === 'caro') {
       if (!p) { fala('Cada software tem o seu preço. Qual deles interessa a você?'); return responder('lista', true); }
       if (p.status === 'breve') { fala(`O preço do ${p.nome} ainda não foi divulgado, porque ele não foi lançado. Posso avisar quando sair.`); return opcoes(acoes(p)); }
-      fala(id === 'preco' ? p.preco : p.caro); return opcoes(acoes(p, true));
+      fala(id === 'preco' ? p.preco : p.q ? 'Entendo. E quanto custa para você deixar como está hoje?' : p.caro); return opcoes(acoes(p, true));
     }
+    if (id === 'oque') { if (!p) return inicio('Me conta: o que você quer resolver?'); fala(`${p.nome}: ${p.resumo}`); return opcoes(acoes(p)); }
     if (id === 'lista') {
       if (!arguments[1]) fala('Estes são os softwares da Veiga Softwares. Os marcados com ⏳ ainda não foram lançados.');
       return opcoes(PRODUTOS.map(q => ({ t: (q.status === 'breve' ? '⏳ ' : '') + q.nome, f: () => produto(q, !!arguments[1]) })));
@@ -211,7 +231,12 @@
     if (id === 'oi') return inicio('Olá! O que você quer resolver?');
   }
   function entender(t) {
-    const txt = norm(t); if (entenderParceria(txt)) return;
+    const txt = norm(t);
+    if (diag) { // no meio das perguntas, o que a pessoa escreve é a resposta dela; dúvida direta é respondida na hora
+      const d = melhor(txt, RESPOSTAS), duvida = d && ['humano', 'robo', 'preco', 'oque', 'caro', 'seguro', 'problema'].includes(d.id) && (/\?/.test(t) || txt.trim().split(' ').length <= 3 || d.id === 'humano' && /humano|atendente|whatsapp/.test(txt) && txt.trim().split(' ').length <= 6);
+      if (!duvida) return anotar(t); pausa = diag; diag = null; return responder(d.id);
+    }
+    if (entenderParceria(txt)) return;
     const r = melhor(txt, RESPOSTAS), p = acharProduto(txt);
     if (r && ['humano', 'problema', 'robo'].includes(r.id)) { if (p) atual = p; return responder(r.id); }
     if (p && p !== atual) return r && r.id === 'preco' ? produto(p, true) : produto(p);
@@ -228,7 +253,8 @@
     const campo = (rot, tag, extra) => { const l = el('label', '', rot), i = el(tag); Object.assign(i, extra); l.append(i); f.append(l); return i; };
     const nome = campo('Seu nome', 'input', { required: true, maxLength: 80, autocomplete: 'name' });
     const cont = campo('WhatsApp com DDD ou e-mail', 'input', { required: true, maxLength: 120 });
-    const obs = p.status === 'breve' ? null : campo(p.status === 'medida' ? 'Conte a sua ideia' : 'Sua dúvida (opcional)', 'textarea', { maxLength: 500, rows: 2 });
+    const obs = p.status === 'breve' ? null : campo(p.status === 'medida' ? 'Conte a sua ideia' : 'O que você contou, ou a sua dúvida (opcional)', 'textarea', { maxLength: 500, rows: 2 });
+    if (obs && contou[p.nome]) { obs.value = contou[p.nome].join('; ').slice(0, 480); obs.style.height = '96px'; }
     const l = el('label', 'vg-ok'), aceito = el('input'); aceito.type = 'checkbox'; aceito.required = true;
     l.append(aceito, el('span', '', `Autorizo a Veiga Softwares a guardar estes dados e me chamar sobre ${p.nome}. Posso pedir para apagar quando quiser.`)); f.append(l);
     const b = el('button', '', 'Enviar'), erro = el('p'); erro.setAttribute('role', 'alert'); f.append(b, erro);
@@ -250,10 +276,12 @@
   }
 
   const OLA = 'Oi! Eu sou o Veiguinha, o atendente automático da Veiga Softwares. ';
-  const mostrar = sobreParceria => {
+  const mostrar = (sobreParceria, nome) => {
     box.hidden = false; abrir.hidden = true;
     const novo = !comecou; if (novo) { comecou = true; evento('abriu'); }
-    if (sobreParceria && !parceria || novo && NA_PARCERIA) {
+    const alvo = nome && PRODUTOS.find(p => p.nome === nome);
+    if (alvo) { if (novo) fala(OLA + 'São 4 perguntas rápidas.'); produto(alvo); }
+    else if (sobreParceria && !parceria || novo && NA_PARCERIA) {
       parceria = true; atual = null; fala((novo ? OLA : '') + 'Pergunte o que quiser sobre a parceria.');
       opcoes(PARCERIA.filter(y => y.t).slice(0, 6).map(y => ({ t: y.t, f: () => falarParceria(y) })));
     } else if (novo) { inicio(OLA + 'O que você quer resolver?'); }
@@ -261,6 +289,8 @@
   };
   abrir.addEventListener('click', () => mostrar());
   document.querySelectorAll('[data-veiguinha]').forEach(b => { b.hidden = false; b.addEventListener('click', () => mostrar(true)); });
+  window.VeiguinhaAbre = nome => mostrar(false, nome);
+  const pede = new URLSearchParams(location.search).get('conversa'); if (pede) mostrar(false, pede);
   const fechar = () => { box.hidden = true; abrir.hidden = false; abrir.focus(); };
   x.addEventListener('click', fechar);
   box.addEventListener('keydown', e => { if (e.key === 'Escape') fechar(); });

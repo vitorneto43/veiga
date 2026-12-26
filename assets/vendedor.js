@@ -2,6 +2,8 @@
 // {empresa} e {cidade} são trocados sozinhos. Edite os textos à vontade.
 window.VEIGA_VENDAS = (() => {
   const POST = 'https://www.veigasoftwares.com.br/posts/';
+  // Nos produtos pagos não há argumento, benefício nem preço: dor, pergunta e fechar são três perguntas, uma por vez, e quem conclui é o cliente.
+  // Preço: sempre dito na hora quando ele perguntar.
   // cobra: true = tem venda em dinheiro. false = hoje é grátis; o resultado é cliente ganho.
   const ofertas = {
     'Macaco': { cobra: false, url: 'https://www.veigasoftwares.com.br/ide/', img: '/img/macaco.jpg', publicos: ['Escola'],
@@ -13,37 +15,29 @@ window.VEIGA_VENDAS = (() => {
       oferta: 'A Aiba é uma linguagem de programação com IDE em português. O aluno dá os exemplos e cria a própria inteligência artificial em poucas linhas, no navegador ou no computador. É grátis e sem conta.',
       pergunta: 'Quer abrir agora no celular e rodar o primeiro exemplo?', fechar: 'Abra a página, toque em Abrir no navegador e rode o exemplo pronto. Leva um minuto. Quer que eu mostre como usar em uma aula?' },
     'Traço Vivo': { cobra: true, url: 'https://www.veigasoftwares.com.br/traco-vivo/', img: '/img/traco-vivo.jpg', publicos: ['Escola', 'Loja de roupas', 'Confecção'],
-      dor: 'Vocês têm desenhos dos alunos ou artes da loja que ficam só no papel?',
-      oferta: 'O Traço Vivo transforma desenho e aquarela em vídeo animado, pelo celular. Os efeitos são grátis, com vídeos de até 8 segundos e a marca. Com inteligência artificial, 3 vídeos custam R$ 14,90, e o plano Escola e Empresa, de R$ 99,90 por mês, tem 30 vídeos.',
-      pergunta: 'Quer testar com um desenho de vocês, sem pagar nada?', fechar: 'Comece pelos efeitos grátis hoje. Se gostar, o plano Escola e Empresa tem 30 vídeos com inteligência artificial por mês, por R$ 99,90. Quer que eu ajude no primeiro vídeo?' },
+      dor: 'Vocês têm desenhos dos alunos ou artes da loja guardados no papel?',
+      pergunta: 'O que acontece com esses desenhos depois que ficam prontos?', fechar: 'Se eles ganhassem movimento, para quem vocês mostrariam primeiro?' },
     'ANT': { cobra: true, url: 'https://www.veigasoftwares.com.br/ant/', img: '/img/ant.jpg', publicos: ['Contabilidade', 'Agência de marketing', 'Construtora', 'Imobiliária', 'Vidraçaria', 'Administradora de condomínios'],
-      dor: 'Quanto tempo vocês gastam por semana montando relatório, orçamento e e-mail?',
-      oferta: 'O ANT é uma inteligência artificial que deixa esse trabalho pronto: relatório com gráficos, orçamento, e-mail e imagem, e lê planilha, foto e PDF. Você só aprova. Isso tudo é do Pro, de R$ 60 por mês. No grátis são 15 mensagens, só de conversa, sem cartão.',
-      pergunta: 'Qual dessas tarefas mais toma o tempo de vocês hoje?', fechar: 'Crie a sua conta grátis e converse com o ANT. Para ele fazer o trabalho, o plano é o Pro, de R$ 60 por mês, no botão Conta. Quer que eu acompanhe o seu primeiro acesso?' },
+      dor: 'Qual tarefa de escritório mais toma o tempo de vocês hoje?',
+      pergunta: 'O que fica para trás por causa dela?', fechar: 'Se essas horas voltassem, o que vocês fariam com elas?' },
     'FX': { cobra: true, url: 'https://www.fxvidracarias.com', publicos: ['Vidraçaria'],
-      dor: 'Como vocês controlam as obras hoje: caderno, planilha ou WhatsApp? E dá para saber na hora qual vidro falta pedir e quanto cada obra deu de lucro?',
-      oferta: 'O FX é um sistema feito só para vidraçaria: junta medição, pedido de vidro, estoque, agenda de instalação e o lucro de cada obra. Funciona no celular e dá para testar 14 dias grátis, sem cartão.',
-      pergunta: 'Quer cadastrar uma obra de vocês junto comigo, em 10 minutos, para ver como fica?', fechar: 'Vamos começar por uma obra que está em andamento? Me diga o nome dela e o que falta fazer, que eu ajudo a cadastrar.' },
+      dor: 'Como vocês controlam as obras hoje: caderno, planilha ou WhatsApp?',
+      pergunta: 'O que já deu errado numa obra por causa disso, e quanto custou?', fechar: 'Se vocês soubessem na hora como está cada obra, o que mudaria?' },
     'Topo da Busca': { cobra: true, url: 'https://www.veigasoftwares.com.br/topo-da-busca/', publicos: ['Clínica odontológica', 'Advocacia', 'Oficina mecânica', 'Academia', 'Pet shop', 'Hotel'],
-      dor: 'Quando alguém procura no Google o que vocês fazem, a empresa de vocês aparece?',
-      oferta: 'O Topo da Busca mostra o que as pessoas pesquisam no Google sobre o seu tipo de negócio, dá uma nota de 0 a 100 para o site e diz o que corrigir primeiro. A análise é grátis e sai na hora.',
-      pergunta: 'Quer que eu faça a análise de vocês e mande a nota aqui?', fechar: 'Vocês podem corrigir por conta própria, com a lista que o sistema mostra, ou a Veiga Softwares corrige. Quer que eu mande uma proposta com prazo e valor?' },
+      dor: 'Quando alguém procura no Google o que vocês fazem, quem aparece primeiro?',
+      pergunta: 'De onde vêm os clientes de vocês hoje, e o que acontece quando isso falha?', fechar: 'O que mudaria se essas pessoas encontrassem vocês?' },
     'Real Condominimo': { cobra: true, post: 'real-condominimo', publicos: ['Condomínio', 'Administradora de condomínios', 'Imobiliária'],
-      dor: 'Vocês cuidam de condomínios? Financeiro, portaria, encomendas, reservas e avisos costumam ficar espalhados em papel e grupo de WhatsApp.',
-      oferta: 'O Real Condominimo junta tudo isso num sistema só. Dá para testar 15 dias grátis e depois custa R$ 118 por mês por condomínio, sem cobrar por morador.',
-      pergunta: 'Posso mostrar em 10 minutos como fica com um condomínio de vocês?', fechar: 'Se fizer sentido, começamos pelo teste de 15 dias com um condomínio só. Me passa o nome dele e quem é o responsável?' },
+      dor: 'Como vocês cuidam do condomínio hoje: papel, planilha ou grupo de WhatsApp?',
+      pergunta: 'O que mais dá dor de cabeça, e o que acontece quando dá errado?', fechar: 'Se isso parasse de acontecer, o que mudaria para vocês?' },
     'Client Prospect': { cobra: true, post: 'client-prospect', publicos: ['Confecção', 'Agência de marketing', 'Contabilidade', 'Seguros', 'Software', 'Gráfica rápida'],
-      dor: 'Vocês vendem para outras empresas? Procurar contato por contato toma muito tempo.',
-      oferta: 'O Client Prospect lista empresas por nicho e cidade e acompanha cada venda num CRM. É grátis com 50 empresas por mês, e o Pro custa R$ 97 por mês com 2.000.',
-      pergunta: 'Que tipo de cliente vocês procuram hoje? Eu mostro como a busca fica para o caso de vocês.', fechar: 'Comece pelo grátis hoje. Se ajudar a vender, você passa para o Pro de R$ 97. Quer que eu acompanhe o seu primeiro acesso?' },
+      dor: 'Como vocês procuram cliente novo hoje?',
+      pergunta: 'O que mais trava nessa procura?', fechar: 'Se isso não travasse mais, o que vocês fariam primeiro?' },
     'Search to Sold': { cobra: true, post: 'search-to-sold', publicos: ['Imobiliária'],
-      dor: 'Vocês têm imóveis que interessariam a compradores de fora da cidade ou de outros países?',
-      oferta: 'No Search to Sold a imobiliária anuncia de graça, e os imóveis aparecem num globo 3D em 8 idiomas. Quem paga é o comprador que quiser ver os contatos: US$ 5 por mês.',
-      pergunta: 'Quer colocar alguns imóveis de vocês sem custo?', fechar: 'Podemos começar com 3 imóveis ainda hoje, sem pagar nada. Quais vocês querem mostrar primeiro?' },
+      dor: 'Como vocês mostram os imóveis para compradores de fora da cidade hoje?',
+      pergunta: 'Quantos desses compradores chegaram até vocês este ano?', fechar: 'Qual imóvel vocês mais gostariam que fosse visto lá fora?' },
     'Ainulon': { cobra: true, post: 'ainulon', publicos: ['Restaurante', 'Clínica odontológica', 'Academia', 'Pet shop', 'Loja de roupas', 'Hotel'],
-      dor: 'Quando alguém procura na internet o que vocês vendem, a empresa de vocês aparece?',
-      oferta: 'O Ainulon é um buscador novo. Vocês podem cadastrar o site ou anunciar com as palavras do negócio, e o anúncio aparece no topo com o selo Patrocinado.',
-      pergunta: 'Quer que eu ajude a cadastrar o site de vocês?', fechar: 'Vamos começar com um anúncio e as palavras que mais trazem cliente. Quais são elas? O valor aparece na página antes de pagar.' },
+      dor: 'O que alguém digitaria na internet para achar o negócio de vocês?',
+      pergunta: 'E hoje, quem procura isso encontra vocês?', fechar: 'Se essas pessoas chegassem até vocês, o que mudaria?' },
     'We Love PDF': { cobra: false, post: 'we-love-pdf', publicos: ['Contabilidade', 'Advocacia', 'Gráfica rápida'],
       dor: 'Vocês mexem com muito PDF no dia a dia?',
       oferta: 'O We Love PDF converte para Word e Excel, junta, divide e comprime. É grátis, sem cadastro, e o arquivo não sai do computador de vocês.',
@@ -53,9 +47,8 @@ window.VEIGA_VENDAS = (() => {
       oferta: 'O Empreenda! é um jogo em que o aluno cuida de um pequeno negócio e vê a consequência de cada decisão.',
       pergunta: 'Algum professor de vocês gostaria de testar com uma turma?', fechar: 'Vamos marcar um teste com uma turma? Qual professor eu procuro?' },
     'Software sob medida': { cobra: true, post: 'sob-medida', publicos: ['Confecção', 'Construtora', 'Clínica médica', 'Oficina mecânica', 'Escola', 'Contabilidade'],
-      dor: 'Tem alguma tarefa aí que ainda é feita em papel ou planilha e toma tempo demais?',
-      oferta: 'A Veiga Softwares constrói o sistema, site ou aplicativo do jeito que a empresa trabalha.',
-      pergunta: 'Qual tarefa vocês mais gostariam de resolver?', fechar: 'Me conte como a tarefa funciona hoje e eu mando uma proposta com prazo e valor.' }
+      dor: 'Qual tarefa aí ainda é feita em papel ou planilha?',
+      pergunta: 'O que acontece quando quem cuida dela falta ou erra?', fechar: 'Se ela andasse sozinha, o que vocês fariam com o tempo?' }
   };
 
   const saida = '\n\nSe preferir não receber mensagens, é só me avisar que não chamo mais.';
@@ -66,6 +59,10 @@ window.VEIGA_VENDAS = (() => {
   function mensagem(c) {
     const o = ofertas[c.product]; if (!o) return '';
     if (['respondeu', 'negociando'].includes(c.stage)) return o.fechar;
+    if (o.cobra) {
+      if (c.contacts === 0) return `${oi()}! Aqui é o Vitor, da Veiga Softwares. ${c.source === 'receita' ? `Este contato é da ${c.name}${c.city ? ', em ' + c.city : ''}? Encontrei no cadastro público de empresas. Se não for, me avise que não chamo mais.\n\nSe for, queria fazer uma pergunta:` : `Encontrei o contato de vocês (${c.name}${c.city ? ', em ' + c.city : ''}) e queria fazer uma pergunta:`} ${o.dor}${saida}`;
+      if (c.contacts === 1) return `${oi()}! É o Vitor, da Veiga Softwares. Fiquei com uma dúvida sobre vocês: ${o.pergunta.charAt(0).toLowerCase() + o.pergunta.slice(1)}`;
+    }
     // o telefone do CNPJ pode ter mudado de dono: primeiro confirma com quem está falando
     if (c.contacts === 0 && c.source === 'receita') return `${oi()}! Aqui é o Vitor, da Veiga Softwares. Este contato é da ${c.name}${c.city ? ', em ' + c.city : ''}? Encontrei no cadastro público de empresas. Se não for, me avise que não chamo mais.\n\nSe for: ${o.dor}\n\n${o.oferta}\n\n${o.pergunta}\n\n${link(o)}${saida}`;
     if (c.contacts === 0) return `${oi()}! Aqui é o Vitor, da Veiga Softwares. Encontrei o contato de vocês (${c.name}${c.city ? ', em ' + c.city : ''}).\n\n${o.dor}\n\n${o.oferta}\n\n${o.pergunta}\n\n${link(o)}${saida}`;
@@ -95,11 +92,11 @@ window.VEIGA_VENDAS = (() => {
       errado: 'Desculpe o engano! O número estava no cadastro público dessa empresa. Já tirei da minha lista e não chamo mais. Bom trabalho!',
       robo: 'Sou o Vitor, da Veiga Softwares. Uso um assistente para organizar os contatos, mas quem está falando com você sou eu. Como posso ajudar?',
       quem: `Sou o Vitor, da Veiga Softwares. Encontrei o contato de vocês em fontes públicas, como o cadastro de CNPJ, mapas e o site da empresa. Pode conhecer o nosso trabalho em https://www.veigasoftwares.com.br. Se preferir, apago o seu contato.`,
-      caro: `Entendo. ${p.caro || ''} ${o.pergunta}`,
+      caro: o.cobra ? 'Entendo. Caro comparado com o quê? E quanto custa para vocês deixar como está hoje?' : `Entendo. ${p.caro || ''} ${o.pergunta}`,
       tenho: `Que bom que vocês já têm isso organizado. O que mais incomoda no que usam hoje? Se o ${c.product} não resolver melhor, eu mesmo digo que não vale trocar.`,
       pensar: 'Claro, sem pressa. O que falta saber para decidir? E qual dia fica bom para eu voltar a falar com você?',
       preco: `${p.preco || ''} ${o.fechar}`,
-      mais: `${o.oferta} Veja aqui: ${link(o)}\n\n${o.pergunta}`,
+      mais: `${o.oferta || (p.nome ? p.nome + ': ' : '') + (p.resumo || '')} Veja aqui: ${link(o)}\n\n${o.pergunta}`,
       sim: o.fechar,
       outro: `Obrigado por responder! ${o.pergunta}`
     }[id];
@@ -108,6 +105,14 @@ window.VEIGA_VENDAS = (() => {
 
   function ligacao(c) {
     const o = ofertas[c.product], p = (window.VEIGA_PRODUTOS || []).find(x => x.nome === c.product) || {};
+    if (o.cobra) return [
+      ['Abra', `${oi()}! Aqui é o Vitor, da Veiga Softwares. Falo com o responsável por ${c.name}? Tem um minutinho?`],
+      ['1ª pergunta. Escute sem interromper', o.dor], ['2ª pergunta. Anote as palavras dele', o.pergunta],
+      ['Repita o que ele contou, sem acrescentar nada', 'Então hoje é assim: (o que ele contou). E isso custa (o que ele disse) para vocês. É isso mesmo?'],
+      ['3ª pergunta', o.fechar], ['Fique em silêncio e deixe ele pedir. Se não pedir', `Quer ver se o ${c.product} dá conta disso no caso de vocês?`],
+      ['Se perguntar o preço, diga na hora', p.preco || 'Depende do projeto. A proposta vai com prazo e valor.'],
+      ['Se achar caro', 'Caro comparado com o quê? E quanto custa deixar como está?'], ['Se não quiser', 'Tudo bem, obrigado pelo seu tempo. Não ligo mais.']
+    ];
     return [
       ['Abra', `${oi()}! Aqui é o Vitor, da Veiga Softwares. Falo com o responsável por ${c.name}? Tem um minutinho?`],
       ['Pergunte e escute', o.dor], ['Mostre a solução', o.oferta],

@@ -12,7 +12,7 @@
 <label class="ck"><input type="checkbox" id="ok" required><span>Autorizo a Veiga Softwares a guardar estes dados e entrar em contato sobre esse software. <span id="aviso"></span></span></label>
 <button class="b">Continuar</button><p class="msg" id="m" role="status"></p></form>
 <div id="fim" hidden><p>Tudo certo. Agora crie a sua conta usando <b>o mesmo e-mail</b> que você acabou de colocar.</p><a class="b" id="ir"></a></div>
-</main><script src="/assets/produtos.js?v=11"></script><script>
+</main><script src="/assets/produtos.js?v=12"></script><script>
 (async () => {
   const API = 'https://www.clientprospect.online/api/parceria', $ = i => document.getElementById(i), q = new URLSearchParams(location.search), code = q.get('c') || '', P = window.VEIGA_PRODUTOS;
   const slug = n => n.toLowerCase().replace(/ /g, '-'), info = () => P.find(x => x.nome === $('sw').value);

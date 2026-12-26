@@ -6,19 +6,19 @@
   // Planos em centavos. O valor da comissão de verdade é sempre calculado no servidor, sobre o que o cliente pagou.
   const PLANOS = [['Real Condominimo', '', 11800], ['FX', 'Essencial', 14900], ['FX', 'Pro', 29900], ['FX', 'Enterprise', 69900], ['Client Prospect', 'Pro', 9700], ['Client Prospect', 'Empresa', 29700]];
   const TEXTOS = {
-    'Real Condominimo': ['real-condominimo', 'Seu condomínio ainda usa caderno e grupo de WhatsApp? O Real Condominimo junta financeiro, portaria, encomendas, reservas e avisos num lugar só. São R$ 118 por mês pelo condomínio inteiro, com 15 dias grátis.'],
-    'FX': ['fx', 'Tem vidraçaria? O FX organiza projetos, compras, estoque, instalação e o financeiro de cada obra. Dá para testar 14 dias grátis, sem cartão.'],
-    'Client Prospect': ['client-prospect', 'Precisa de mais clientes? O Client Prospect encontra empresas por tipo e cidade e acompanha cada venda. O plano grátis tem 50 empresas por mês.']
+    'Real Condominimo': ['real-condominimo', 'Você cuida de condomínio? Como fazem hoje com cobrança, portaria e encomendas: papel, planilha ou WhatsApp? E quando dá errado, quem resolve?'],
+    'FX': ['fx', 'Tem vidraçaria? Quanto custou a última obra que deu errado?'],
+    'Client Prospect': ['client-prospect', 'Como você acha cliente novo hoje? E quando ninguém indica, o que você faz?']
   };
 
   // Primeira mensagem curta e sem link: parece conversa, não propaganda. O link vai quando a empresa responde.
   const VENDA = {
     'Real Condominimo': { slug: 'real-condominimo', dor: 'Vocês cuidam de condomínio? Queria saber como fazem hoje com financeiro, portaria, encomendas e avisos: é no papel, em planilha ou no WhatsApp?',
-      oferta: 'O Real Condominimo junta financeiro, portaria, encomendas, reservas e avisos num sistema só. São R$ 118 por mês pelo condomínio inteiro, sem cobrar por morador, e dá para testar 15 dias grátis.' },
+      oferta: 'O que mais dá dor de cabeça no condomínio hoje, e o que mudaria se isso parasse?' },
     'FX': { slug: 'fx', dor: 'Como vocês controlam as obras hoje: caderno, planilha ou WhatsApp?',
-      oferta: 'O FX é um sistema feito só para vidraçaria: junta medição, pedido de vidro, estoque, agenda de instalação e o financeiro de cada obra. Os planos começam em R$ 149 por mês, e dá para testar 14 dias grátis, sem cartão.' },
+      oferta: 'O que já deu errado numa obra por causa disso, e o que mudaria se vocês soubessem na hora como está cada uma?' },
     'Client Prospect': { slug: 'client-prospect', dor: 'Vocês vendem para outras empresas? Queria saber como procuram cliente novo hoje.',
-      oferta: 'O Client Prospect lista empresas por tipo e cidade, com telefone, e acompanha cada venda. Dá para começar grátis, com 50 empresas por mês.' }
+      oferta: 'O que mais trava na hora de achar cliente, e o que vocês fariam se não travasse?' }
   };
 
   /* ---------- o céu ---------- */
@@ -91,12 +91,12 @@
     const v = VENDA[l.product], nome = eu.name.split(/\s+/)[0], c = el('div', 'lead'), resp = l.status === 'respondeu', dois = l.status === 'chamado';
     c.append(el('p', '', `${l.product}. Novas hoje: ${B.today} de ${B.daily}. Faltam ${novos}.`), el('h3', '', l.name), el('p', '', [l.address || `${l.city}, ${l.state}`, l.phone || l.email].filter(Boolean).join('. ')));
     const tx = el('textarea'); tx.setAttribute('aria-label', 'Mensagem para ' + l.name);
-    tx.value = resp ? `Que bom que respondeu! ${v.oferta}\n\nVeja aqui como funciona: ${linkBase}&s=${v.slug}\n\nSe quiser, eu peço para a equipe te mostrar. Qual o melhor horário?`
-      : dois ? `Oi! Aqui é ${nome} de novo, da parceria da Veiga Softwares. ${v.oferta}\n\nFaz sentido para vocês? Se não fizer, é só me dizer que eu não chamo mais.`
+    tx.value = resp ? `Que bom que respondeu! ${v.oferta}\n\nSe quiser ver com calma, está aqui: ${linkBase}&s=${v.slug}`
+      : dois ? `Oi! Aqui é ${nome} de novo, da parceria da Veiga Softwares. Fiquei com uma dúvida: ${v.dor}\n\nSe preferir que eu não chame mais, é só me dizer.`
       : `Olá, tudo bem? Aqui é ${nome}, da parceria da Veiga Softwares. Achei o contato da ${l.name} em um cadastro público de empresas.\n\n${v.dor}\n\nSe não quiser receber mensagem, é só me avisar que eu não chamo mais.`;
     const espera = jaChamou === l.id || (dois && (!velho(l) || l.contacts >= B.messages));
     if (espera) c.append(el('p', '', jaChamou === l.id ? 'Contato anotado! Siga para a próxima. Quando ela responder, abra a empresa na lista abaixo e toque em "Ela respondeu".' : l.contacts >= B.messages ? 'Você já mandou as duas mensagens. Agora é com ela.' : `Você chamou em ${dia(l.last_contact)}. Espere ${B.retryDays} dias antes de mandar outra.`));
-    else c.append(el('b', '', resp ? 'Ela respondeu. Mande a explicação:' : dois ? 'Já faz uns dias. Segunda e última mensagem:' : 'Mensagem pronta (pode mudar):'), tx);
+    else c.append(el('b', '', resp ? 'Ela respondeu. Faça a próxima pergunta e escute:' : dois ? 'Já faz uns dias. Segunda e última mensagem:' : 'Mensagem pronta (pode mudar):'), tx);
     const chamar = (t, href) => { const a = el('a', 'b', t); a.target = '_blank'; a.rel = 'noopener'; a.href = href(); a.onclick = () => { a.href = href(); aberto = l.id; setTimeout(() => agir({ action: 'chamei', id: l.id }, () => { jaChamou = l.id; }), 0); }; return a; };
     if (!espera) {
       if (l.whatsapp) c.append(chamar('Chamar no WhatsApp', () => `https://wa.me/${l.whatsapp}?text=${encodeURIComponent(tx.value)}`));
