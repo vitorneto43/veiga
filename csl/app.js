@@ -1,5 +1,5 @@
 import * as V from './visao.js?v=2';
-import * as Boneco from './boneco.js?v=1';
+import * as Boneco from './boneco.js?v=2';
 import { Chamada, novaSala } from './chamada.js?v=6';
 const $ = (i) => document.getElementById(i), E = (t, p = {}, ...f) => { const e = Object.assign(document.createElement(t), p); e.append(...f); return e; };
 const v = $('v'), c = $('c'), g = c.getContext('2d'), N = 238, LADO = ['a', 'b'];
@@ -37,12 +37,13 @@ async function prepara() {
 const medida = () => { c.width = v.videoWidth; c.height = v.videoHeight; };
 async function camera() {
   if (!navigator.mediaDevices?.getUserMedia) return avisa('Este navegador não abre a câmera. Tente no Chrome ou no Safari.');
-  try { fluxo = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: frente ? 'user' : 'environment', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } } }); }
+  const pedeMic = liga && !micPedido, cfg = (a) => ({ audio: a, video: { facingMode: frente ? 'user' : 'environment', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } } });
+  try { if (pedeMic) { micPedido = true; try { fluxo = await navigator.mediaDevices.getUserMedia(cfg(true)); for (const t of fluxo.getAudioTracks()) { t.stop(); fluxo.removeTrack(t); } micOk = true; } catch { micOk = false; fluxo = await navigator.mediaDevices.getUserMedia(cfg(false)); } } else fluxo = await navigator.mediaDevices.getUserMedia(cfg(false)); }
   catch (e) { $('ini').hidden = false; est(''); return avisa(e.name === 'NotAllowedError' ? 'A câmera está bloqueada. Permita nas configurações do navegador e tente de novo.' : 'Não consegui abrir a câmera.', 7000); }
   v.src = ''; v.srcObject = fluxo; v.muted = true; await v.play(); $('palco').classList.toggle('esp', frente); $('meu').classList.toggle('esp', frente); // na chamada, primeiro liga os dois aparelhos e só depois abre o leitor de mãos, que pesa em celular fraco
   if (liga && !criei && !olhos) { const k = liga, t0 = Date.now(); while (liga === k && !k.ligado && Date.now() - t0 < 20000) await new Promise((f) => setTimeout(f, 200)); if (liga !== k) return; await new Promise((f) => setTimeout(f, 800)); if (liga !== k) return; }
   if (!await prepara()) { if (!liga) return para(); modo = 'camera'; est(''); avisa('Os sinais não abriram neste aparelho, mas a fala e a escrita funcionam.', 8000); return; } medida(); modo = 'camera'; $('ctl').hidden = false; $('bVira').hidden = $('bGente').hidden = false; w.postMessage({ tipo: 'zera', asp: v.videoWidth / v.videoHeight }); V.esquece(); est(''); const eu = ++passo; let ult = -1, livre = 0;
-  const laco = () => { if (eu !== passo) return; const h = performance.now(); if (v.readyState >= 2 && v.currentTime !== ult && h >= livre && !(liga && !liga.ligado)) { ult = v.currentTime; quadro(h); if (liga) { const d = performance.now() - h; livre = d > 45 ? h + d * 1.8 : 0; } } requestAnimationFrame(laco); }; laco();
+  const laco = () => { if (eu !== passo) return; const h = performance.now(); if (v.readyState >= 2 && v.currentTime !== ult && h >= livre && !(liga && !liga.ligado)) { ult = v.currentTime; quadro(h); if (liga) { const d = performance.now() - h; livre = d > 45 ? h + d * 1.2 : 0; } } requestAnimationFrame(laco); }; laco();
 }
 function para() { passo++; modo = null; fluxo?.getTracks().forEach((t) => t.stop()); fluxo = null; v.pause(); v.srcObject = null; v.removeAttribute('src'); v.load(); v.controls = false; $('fimV').hidden = true; g.clearRect(0, 0, c.width, c.height); $('ctl').hidden = true; $('ini').hidden = false; $('palco').classList.remove('esp'); est(''); legenda(0); legenda(1); if (gravando) { gravando.fim?.(null); gravando = null; } w.postMessage({ tipo: 'zera' }); }
 function quadro(t) {
@@ -90,9 +91,8 @@ function chegou(m) {
   const t = m.sinais.map((x) => mostra(x.palavra)).join(' ');
   if (!m.fim) { if (modo === 'camera' && t) { legenda(m.quem, t + '…'); if (liga) liga.diz({ t: 'parte', x: t }); } return; }
   if (prova) { corrige(m); return; }
-  if (liga && Date.now() - faleiEm < 1800) return; // gesto de quem está falando não é sinal
   if (t && ultimaF[m.quem]?.t === t && m.sinais.length === 1 && m.t - m.T * 1000 / 30 - ultimaF[m.quem].fim < 1700) return; ultimaF[m.quem] = { t, fim: m.t };
-  if (!t) { if (m.palpites) palpite(m); else if (modo === 'camera' && m.T > 30) legenda(m.quem, 'Não entendi'); return; }
+  if (!t) { if (m.palpites || (liga && m.T >= 14)) palpite({ ...m, palpites: m.palpites || [] }); else if (modo === 'camera' && m.T > 30) legenda(m.quem, 'Não entendi'); return; }
   if (liga) { legenda(0, t); if (liga.ligado) { envia(t, 'sinais'); souDe('sinais'); } return; }
   const dur = m.T * 1000 / 30; if (modo === 'video') linhas.push({ quem: m.quem, txt: t, de: m.t - dur, ate: m.t }); legenda(m.quem, t);
   balao(m.quem, m.sinais); diz(t, m.quem);
@@ -145,11 +145,11 @@ const b64 = (a) => { const u = new Uint8Array(a.buffer, a.byteOffset, a.byteLeng
 
 /* ---------- da fala para os sinais ---------- */
 const limpa = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N} ]/gu, ' ').replace(/\s+/g, ' ').trim(); let tocando = 0;
-let filaB = Promise.resolve(), naFila = 0;
+let filaB = Promise.resolve(), naFila = 0, atras = 0;
 // Libras: o boneco faz os sinais, uma frase depois da outra
 function boneco(t) {
-  const eu = tocando; naFila++; filaB = filaB.then(async () => { if (eu !== tocando) return; let p; try { p = await Boneco.separa(t); } catch { avisa('Os sinais do boneco não carregaram. A frase aparece por escrito.'); return; } if (eu !== tocando) return; $('sinal').hidden = $('cs').hidden = false; $('sinT').replaceChildren(...p.flatMap((x) => [E('span', { textContent: x.txt }), ' '])); const sp = $('sinT').querySelectorAll('span');
-    await Boneco.toca($('cs'), p, (i) => sp.forEach((e, k) => e.classList.toggle('ja', k === i)), () => eu === tocando); if (eu === tocando) sp.forEach((e) => e.classList.add('ja')); }).catch((e) => console.error(e)).finally(() => { naFila--; if (liga) setTimeout(() => { if (liga && !naFila) $('sinal').hidden = true; }, 2500); });
+  const eu = tocando; naFila++; Boneco.separa(t).then((p) => { atras += p.length; Boneco.adianta(p); return p; }).catch(() => {}); filaB = filaB.then(async () => { if (eu !== tocando) return; let p; try { p = await Boneco.separa(t); } catch { avisa('Os sinais do boneco não carregaram. A frase aparece por escrito.'); return; } if (eu !== tocando) return; $('sinal').hidden = $('cs').hidden = false; $('sinT').replaceChildren(...p.flatMap((x) => [E('span', { textContent: x.txt }), ' '])); const sp = $('sinT').querySelectorAll('span');
+    await Boneco.toca($('cs'), p, (i) => { atras = Math.max(0, atras - (i ? 1 : 0)); sp.forEach((e, k) => e.classList.toggle('ja', k === i)); }, () => eu === tocando, () => 1 + Math.min(1.2, Math.max(0, atras - 5) / 10)); atras = Math.max(0, atras - 1); if (eu === tocando) sp.forEach((e) => e.classList.add('ja')); }).catch((e) => console.error(e)).finally(() => { naFila--; if (!naFila) atras = 0; if (liga) setTimeout(() => { if (liga && !naFila) $('sinal').hidden = true; }, 2500); });
 }
 async function sinaliza(t, ensinado) {
   if (ls === 'libras' && !ensinado) { if (!liga) tocando++; return boneco(t); }
@@ -181,14 +181,14 @@ $('bProva').onclick = async () => { if (ls !== 'asl' && ls !== 'libras' && new S
 $('bPula').onclick = () => proximo(); $('bPara').onclick = () => { const p = prova; prova = null; $('prova').hidden = true; $('bProva').hidden = false; if (!p.n) { $('nota').textContent = ''; return; } const er = p.l.filter((x) => !x.ok).map((x) => `${mostra(x.pedido)}${x.entendeu ? ' → ' + x.entendeu.split(' ').map(mostra).join(' ') : ''}`); $('nota').textContent = `Resultado: ${p.ok} de ${p.n} (${Math.round(100 * p.ok / p.n)}%).` + (er.length ? ' Errou: ' + er.join(', ') + '.' : ''); $('nota').scrollIntoView({ block: 'center' }); const h = le('provas', []); h.push({ quando: Date.now(), lingua: ls, ok: p.ok, n: p.n, l: p.l }); poe('provas', h.slice(-50)); };
 
 /* ---------- chamada entre dois aparelhos ---------- */
-let liga = null, tipo = null, faleiEm = 0, sinalEm = 0, ouvidos = [], outroTipo = null, sala = null, criei = false, micro = null, ouvindo = false, esc = null, falando = 0, tela = null;
+let micPedido = false, micOk = true, micLa = true, liga = null, tipo = null, direto = false, sinalEm = 0, ouvidos = [], outroTipo = null, sala = null, criei = false, micro = null, ouvindo = false, esc = null, falando = 0, tela = null;
 const passoC = (n) => { for (const i of ['cQuem', 'cEsp', 'cFim']) $(i).hidden = i !== n; }, dizC = (t) => { $('cEst').textContent = t || ''; $('cEst').hidden = !t; };
 const enderecoSala = () => location.origin + location.pathname + '#c=' + sala;
 function abreChamada(cod) {
   if (modo) { if (prova) $('bPara').click(); para(); } sala = cod || novaSala(); criei = !cod; $('cha').hidden = false; document.body.classList.add('emcha'); $('cQt').textContent = cod ? 'Alguém chamou você para conversar' : 'Chamar outra pessoa'; $('cMsgs').replaceChildren(); $('cVideo').hidden = true; $('meu').hidden = true; $('cBarra').hidden = true; dizC(''); passoC('cQuem'); $('cQuem').querySelector('button').focus();
 }
 async function entra() {
-  solta = false; destrava(); avisou = false; vozC = true; pintaVozC(); $('cSom').hidden = true; tipo = outroTipo = null; faleiEm = sinalEm = 0; ouvidos = []; passoC(''); dizC('Abrindo a câmera'); $('meu').prepend(v, c, $('l0')); $('meu').hidden = false; $('meu').className = 'grande'; $('cha').append($('sinal')); $('sinal').hidden = true;
+  solta = false; destrava(); avisou = false; vozC = true; pintaVozC(); $('cSom').hidden = true; tipo = outroTipo = null; direto = false; micPedido = false; micOk = micLa = true; $('cDir').hidden = $('cMic').hidden = true; sinalEm = 0; ouvidos = []; passoC(''); dizC('Abrindo a câmera'); $('meu').prepend(v, c, $('l0')); $('meu').hidden = false; $('meu').className = 'grande'; $('cha').append($('sinal')); $('sinal').hidden = true;
   frente = true; const k = liga = new Chamada({ sala, tipo, mudou: (e) => liga === k && mudouC(e), chegou: (m) => liga === k && chegouC(m), video: (s) => { if (liga !== k) return; const o = $('cVideo'); if (o.srcObject !== s) o.srcObject = s; o.play().catch(() => {}); } });
   // a pessoa que sinaliza já entra na chamada enquanto o leitor de mãos termina de abrir
   const cam = camera(); await new Promise((f) => { const z = setInterval(() => { if (fluxo || liga !== k) { clearInterval(z); f(); } }, 60); cam.then(() => { clearInterval(z); f(); }); }); if (liga !== k) return; if (!fluxo) { liga = null; devolve(); dizC(''); fimC('Preciso da câmera para a chamada. Permita no navegador e tente de novo.'); return; }
@@ -206,27 +206,30 @@ function mudouC(e) {
   else if (e === 'cheia') { encerra(false); fimC('Já há duas pessoas nesta chamada.'); } else if (e === 'cansou') { encerra(false); fimC('Ninguém entrou por 25 minutos. Chame de novo quando quiser.'); } else if (e === 'acabou') { encerra(false); fimC('A outra pessoa saiu da chamada.'); }
 }
 const devolve = () => { $('palco').prepend(v, c); $('palco').append($('l0')); $('fT').after($('sinal')); $('sinal').hidden = true; $('meu').hidden = true; };
-function encerra(avisar) { soltaMic(); calaEscuta(); const k = liga; liga = null; k?.fim(avisar); tela?.release?.().catch(() => {}); tela = null; try { speechSynthesis.cancel(); } catch {} falando = 0; filaV.length = 0; dizendo = false; $('cSom').hidden = true; tocando++; para(); devolve(); $('cVideo').srcObject = null; $('cVideo').hidden = true; $('cBarra').hidden = true; dizC(''); }
+function encerra(avisar) { soltaMic(); calaEscuta(); const k = liga; liga = null; k?.fim(avisar); tela?.release?.().catch(() => {}); tela = null; try { speechSynthesis.cancel(); } catch {} falando = 0; filaV.length = 0; dizendo = false; $('cSom').hidden = $('cDir').hidden = $('cMic').hidden = true; tocando++; para(); devolve(); $('cVideo').srcObject = null; $('cVideo').hidden = true; $('cBarra').hidden = true; dizC(''); }
 function fimC(t) { $('cFimT').textContent = t; passoC('cFim'); }
 function fechaC() { if (liga) encerra(true); $('cha').hidden = true; document.body.classList.remove('emcha'); history.replaceState(null, '', location.pathname); }
 // voz com voz: o som passa direto. Se um dos dois sinaliza, a fala vira texto e sinais
 async function acertaSom() {
-  const k = liga; if (tipo !== 'voz' || outroTipo !== 'voz' || liga?.ponte) { soltaMic(); $('cFala').hidden = false; ligaEscuta(); return; } calaEscuta(); $('cFala').hidden = true;
-  try { const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); if (liga !== k || outroTipo !== 'voz') return s.getTracks().forEach((t) => t.stop()); micro = s; await k.microfone(s.getAudioTracks()[0]); } catch { avisa('O microfone está bloqueado. Escreva para conversar, ou permita nas configurações.', 8000); }
+  const k = liga; $('cDir').hidden = !(tipo === 'voz' && outroTipo === 'voz' && !liga?.ponte); $('cDir').textContent = direto ? 'Voltar aos sinais' : 'Ouvir a voz da pessoa'; if (!direto || liga?.ponte) { soltaMic(); $('cFala').hidden = false; ligaEscuta(); return; } calaEscuta(); $('cFala').hidden = true;
+  try { const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); if (liga !== k || !direto) return s.getTracks().forEach((t) => t.stop()); micro = s; await k.microfone(s.getAudioTracks()[0]); } catch { avisa('O microfone está bloqueado. Escreva para conversar, ou permita nas configurações.', 8000); }
 }
 function soltaMic() { micro?.getTracks().forEach((t) => t.stop()); micro = null; liga?.microfone(null); }
+// os dois ficam sabendo quando o áudio de um lado está desligado
+function pintaMic() { const m = $('cMic'); m.textContent = !SR ? 'Este navegador não escuta a fala. Abra no Chrome ou escreva.' : !micOk ? 'Seu microfone está desligado. Toque aqui para ligar.' : !micLa ? 'O microfone da outra pessoa está desligado. Peça para ela tocar no aviso e ligar.' : ''; m.hidden = !m.textContent || !liga?.ligado; m.disabled = micOk; }
+function meuMic(ok) { micOk = ok; liga?.diz({ t: 'mic', on: ok && !!SR }); pintaMic(); }
 function linhaC(meu, t, parte) {
   const l = $('cMsgs'), cl = meu ? 'eu' : 'ele'; let e = l.querySelector('.parte.' + cl); if (!t) { e?.remove(); return; } if (!e) { e = E('li', {}, E('small', { textContent: meu ? 'Você' : 'Outra pessoa' }), E('span')); l.append(e); } e.className = cl + (parte ? ' parte' : ''); e.lastChild.textContent = t; while (l.children.length > 60) l.firstChild.remove(); l.scrollTop = l.scrollHeight; return e;
 }
-function envia(t, como) { if (!liga) return false; if (!liga.diz({ t: 'texto', x: String(t).slice(0, 600), l: lf, como })) { avisa('Ainda não há ninguém do outro lado.'); return false; } if (como !== 'sinais') lembra(t); linhaC(true, t); return true; }
+function envia(t, como) { if (!liga) return false; if (!liga.diz({ t: 'texto', x: String(t).slice(0, 600), l: lf, como })) { avisa('Ainda não há ninguém do outro lado.'); return false; } if (como !== 'fala') lembra(t); linhaC(true, t); return true; }
 // Ninguém escolhe nada: quem faz sinal é percebido pela câmera, quem fala é percebido pelo microfone
-function souDe(t) { if (t === 'sinais') { sinalEm = Date.now(); calaEscuta(); clearTimeout(souDe.z); souDe.z = setTimeout(() => { if (liga?.ligado && !micro) ligaEscuta(); }, 30000); } else faleiEm = Date.now(); if (t === tipo || (t === 'voz' && tipo === 'sinais' && Date.now() - sinalEm < 25000)) return; tipo = t; if (liga) { liga.tipo = t; liga.diz({ t: 'sou', tipo: t }); acertaSom(); } }
+function souDe(t) { if (t === 'sinais') { sinalEm = Date.now(); calaEscuta(); clearTimeout(souDe.z); souDe.z = setTimeout(() => { if (liga?.ligado && !micro) ligaEscuta(); }, 7000); if (direto) { direto = false; liga?.diz({ t: 'direto', on: false }); tipo = null; } } if (t === tipo || (t === 'voz' && tipo === 'sinais' && Date.now() - sinalEm < 25000)) return; tipo = t; if (liga) { liga.tipo = t; liga.diz({ t: 'sou', tipo: t }); acertaSom(); } }
 // dois celulares na mesma sala ouvem a mesma pessoa, e um ouve a voz do outro: não repete o que acabou de ser dito
 const palavrasDe = (t) => limpa(t).split(' ').filter(Boolean), lembra = (t) => { ouvidos.push([Date.now(), palavrasDe(t)]); ouvidos = ouvidos.slice(-12); };
-const eco = (t) => { const a = palavrasDe(t); return ouvidos.some(([q, b]) => Date.now() - q < 9000 && a.filter((x) => b.includes(x)).length >= Math.max(1, .6 * Math.max(a.length, Math.min(b.length, a.length + 3)))); };
+const eco = (t) => { const a = palavrasDe(t); return ouvidos.some(([q, b]) => Date.now() - q < (a.length < 3 ? 4000 : 9000) && a.filter((x) => b.includes(x)).length >= Math.max(1, .6 * Math.max(a.length, Math.min(b.length, a.length + 3)))); };
 function chegouC(m) {
-  if (m.t === 'sou') { outroTipo = m.tipo === 'sinais' || m.tipo === 'voz' ? m.tipo : null; $('cSom').hidden = false; acertaSom(); if (!avisou) { avisou = true; const t = lf === 'pt-BR' ? 'Chamada ligada' : 'Call connected'; fala(t, lf); } return; }
-  const x = String(m.x || '').slice(0, 600); if (m.t === 'parte') return linhaC(false, x, true); if (m.t !== 'texto' || !x) return; if (m.como === 'fala' && eco(x)) return linhaC(false, ''); lembra(x);
+  if (m.t === 'sou') { outroTipo = m.tipo === 'sinais' || m.tipo === 'voz' ? m.tipo : null; $('cSom').hidden = false; meuMic(micOk); acertaSom(); if (!avisou) { avisou = true; const t = lf === 'pt-BR' ? 'Chamada ligada' : 'Call connected'; fala(t, lf); } return; }
+  const x = String(m.x || '').slice(0, 600); if (m.t === 'mic') { micLa = !!m.on; return pintaMic(); } if (m.t === 'direto') { direto = !!m.on; return acertaSom(); } if (m.t === 'parte') return linhaC(false, x, true); if (m.t !== 'texto' || !x) return;
   const e = linhaC(false, x); e.onclick = () => fala(x, m.l, true); e.title = 'Ouvir';
   if (m.como === 'sinais' || (m.como !== 'fala' && tipo !== 'sinais') || (liga.ponte && tipo === 'voz')) fala(x, m.l); // sinal feito lá vira voz aqui
   if (m.como !== 'sinais' && (m.como === 'fala' || tipo !== 'voz')) sinaliza(x).then(() => { if (ls !== 'libras') $('sinal').hidden = $('cs').hidden; }); // fala de lá vira sinais aqui
@@ -245,17 +248,23 @@ function proximaV() {
 }
 function escuta() {
   if (!ouvindo || esc || falando || !liga) return; const r = esc = new SR(); r.lang = lf; r.interimResults = true; r.continuous = false; let dito = '', erro = '', t0 = Date.now();
-  r.onresult = (e) => { let t = '', f = ''; for (const x of e.results) { t += x[0].transcript; if (x.isFinal) f += x[0].transcript; } dito = f || t; if (t && eco(t)) return; linhaC(true, t, true); liga?.diz({ t: 'parte', x: t }); }; r.onerror = (e) => { erro = e.error; };
-  r.onend = () => { if (esc === r) esc = null; linhaC(true, ''); const d = dito.trim(); if (d && !eco(d)) { envia(d, 'fala'); souDe('voz'); } else liga?.diz({ t: 'parte', x: '' }); if (erro === 'not-allowed' || erro === 'service-not-allowed' || erro === 'audio-capture') { calaEscuta(); return avisa(sozinha ? 'Toque no botão verde para falar.' : 'O microfone está bloqueado. Permita nas configurações do navegador, ou escreva.', 7000); } if (ouvindo) setTimeout(escuta, Date.now() - t0 < 700 ? 1500 : 120); };
+  let foram = 0, palavras = [];
+  // alguns celulares repetem o texto inteiro em cada resultado: junta sem duplicar
+  const junta_ = (rs) => { let t = ''; for (const x of rs) { const y = x[0].transcript.trim(); if (!y) continue; t = !t || limpa(y).startsWith(limpa(t)) ? y : t + ' ' + y; } return t; };
+  const solta_ = (ate) => { const p = palavras.slice(foram, ate).join(' '); foram = Math.max(foram, ate); if (p && !eco(p)) { envia(p, 'fala'); souDe('voz'); } };
+  r.onresult = (e) => { const t = junta_(e.results), fim = e.results[e.results.length - 1]?.isFinal; palavras = t.split(/\s+/).filter(Boolean); dito = t; clearTimeout(r.z); if (palavras.length - foram >= 7) solta_(palavras.length - 2); if (fim) solta_(palavras.length); else r.z = setTimeout(() => solta_(palavras.length), 1300); const resto = palavras.slice(foram).join(' '); if (resto && eco(resto)) return; linhaC(true, resto, true); liga?.diz({ t: 'parte', x: resto }); }; r.onerror = (e) => { erro = e.error; };
+  r.onend = () => { if (esc === r) esc = null; clearTimeout(r.z); solta_(palavras.length); linhaC(true, ''); liga?.diz({ t: 'parte', x: '' }); if (erro === 'not-allowed' || erro === 'service-not-allowed' || erro === 'audio-capture') { calaEscuta(); meuMic(false); return; } if (ouvindo) setTimeout(escuta, Date.now() - t0 < 700 ? 1500 : 120); };
+  r.onstart = r.onaudiostart = () => { if (!micOk) meuMic(true); };
   try { r.start(); } catch { esc = null; calaEscuta(); }
 }
 let sozinha = false; function ligaEscuta() { if (ouvindo || !SR || !liga) return; sozinha = true; ouvindo = true; $('cFala').classList.add('on'); $('cFala').setAttribute('aria-pressed', true); $('cFala').lastElementChild.textContent = 'Ouvindo. Toque para parar'; escuta(); }
 function calaEscuta() { ouvindo = false; const r = esc; if (r) try { r.stop(); } catch {} $('cFala').classList.remove('on'); $('cFala').lastElementChild.textContent = 'Toque para falar'; $('cFala').setAttribute('aria-pressed', false); }
 function palpiteL(m) {
-  if (!liga.ligado || Date.now() - faleiEm < 6000 || (tipo === 'voz' && Date.now() - faleiEm < 25000)) return;
-  const d = $('cPal'), x = { L: m.tudo }, some = () => { d.hidden = true; clearTimeout(d.z); }; clearTimeout(d.z); d.replaceChildren(E('p', { textContent: 'Não tenho certeza. Foi um destes?' })); for (const t of m.palpites) { const b = E('button', { type: 'button', textContent: t }); b.onclick = async () => { some(); envia(t, 'sinais'); souDe('sinais'); legenda(0, t); await aprende(t, m.tudo); }; d.append(b); } const n = E('button', { type: 'button', textContent: 'Nenhum', className: 'du' }); n.onclick = some; d.append(n); d.hidden = false; d.z = setTimeout(some, 14000);
+  if (!$('cPal').hidden && $('cPal').contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return; // está escrevendo a palavra do sinal anterior
+  if (!liga.ligado) return;
+  const d = $('cPal'), x = { L: m.tudo }, some = () => { d.hidden = true; clearTimeout(d.z); }; clearTimeout(d.z); d.replaceChildren(E('p', { textContent: m.palpites.length ? 'Que sinal foi este? Toque e a voz sai lá.' : 'Não conheço este sinal. Escreva o que é e a voz sai lá.' })); for (const t of m.palpites) { const b = E('button', { type: 'button', textContent: t }); b.onclick = async () => { some(); envia(t, 'sinais'); souDe('sinais'); legenda(0, t); await aprende(t, m.tudo); }; d.append(b); } const n = E('button', { type: 'button', textContent: 'Fechar', className: 'du' }), i = E('input', { placeholder: 'Outra palavra', maxLength: 40, ariaLabel: 'Palavra deste sinal', autocomplete: 'off' }), f = E('form', {}, i, E('button', { textContent: 'Falar' })); n.onclick = some; i.onfocus = () => clearTimeout(d.z); f.onsubmit = async (e) => { e.preventDefault(); const t = i.value.trim().toLowerCase(); if (!t) return; some(); envia(t, 'sinais'); souDe('sinais'); legenda(0, t); await aprende(t, m.tudo); avisa('Aprendi: “' + t + '”. Da próxima vez falo sozinho.'); }; d.append(n, f); d.hidden = false; d.z = setTimeout(some, 25000);
 }
-$('cSom').onclick = () => { vozC = !vozC; pintaVozC(); if (vozC) fala('Voz ligada', 'pt-BR', true); else { filaV.length = 0; try { speechSynthesis.cancel(); } catch {} } }; $('bCha').onclick = () => { abreChamada(); entra(); }; $('cEntra').onclick = entra; for (const b of document.querySelectorAll('.cSai')) b.onclick = fechaC; $('cDeNovo').onclick = () => { const s = sala, k = criei; abreChamada(s); criei = k; entra(); };
+$('cMic').onclick = async () => { try { (await navigator.mediaDevices.getUserMedia({ audio: true })).getTracks().forEach((t) => t.stop()); meuMic(true); calaEscuta(); setTimeout(ligaEscuta, 300); } catch { avisa('O navegador bloqueou o microfone. Toque no cadeado ao lado do endereço, abra Permissões e ligue o Microfone. Depois entre de novo.', 14000); } }; $('cDir').onclick = () => { direto = !direto; liga?.diz({ t: 'direto', on: direto }); acertaSom(); }; $('cSom').onclick = () => { vozC = !vozC; pintaVozC(); if (vozC) fala('Voz ligada', 'pt-BR', true); else { filaV.length = 0; try { speechSynthesis.cancel(); } catch {} } }; $('bCha').onclick = () => { abreChamada(); entra(); }; $('cEntra').onclick = entra; for (const b of document.querySelectorAll('.cSai')) b.onclick = fechaC; $('cDeNovo').onclick = () => { const s = sala, k = criei; abreChamada(s); criei = k; entra(); };
 const TEXTO = () => 'Vamos conversar por vídeo no CSL? Toque no link para entrar: ' + enderecoSala(), CEL = /android|iphone|ipad/i.test(navigator.userAgent), zap = (n) => (CEL ? 'whatsapp://send?' : 'https://wa.me/' + (n || '') + '?') + (CEL && n ? 'phone=' + n + '&' : '') + 'text=' + encodeURIComponent(TEXTO());
 // números do Brasil sem +55 ganham o 55; sem DDD não dá para chamar
 const numero = (t) => { let n = String(t || '').replace(/[^\d+]/g, ''); if (n.startsWith('+')) return n.slice(1); if (n.startsWith('00')) return n.slice(2); n = n.replace(/^0(\d{2})?(?=\d{10,11}$)/, '').replace(/^0+/, ''); return n.length === 10 || n.length === 11 ? '55' + n : n.length >= 12 && n.length <= 15 ? n : ''; };

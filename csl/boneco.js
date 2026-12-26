@@ -4,7 +4,7 @@ const FPS = 12, B = 92, FORA = new Set('a o as os um uma uns umas de do da dos d
 const tira = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 let lista, semA; const blocos = new Map();
 const abre = () => lista ??= fetch('sinais/lista.json?v=1').then((r) => { if (!r.ok) throw 0; return r.json(); }).then((j) => { semA = {}; for (const k in j) semA[tira(k)] ??= j[k]; return j; }).catch((e) => { lista = null; throw e; });
-const bloco = (g) => { if (!blocos.has(g)) blocos.set(g, fetch(`sinais/${g}.bin?v=1`).then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then((b) => { const h = new Uint16Array(b, 0, 1)[0], t = new Uint16Array(b, 2, h * 2), m = new Map(); let o = 2 + h * 4; for (let i = 0; i < h; i++) { m.set(t[i * 2], new Uint8Array(b, o, t[i * 2 + 1] * B)); o += t[i * 2 + 1] * B; } return m; }).catch((e) => { blocos.delete(g); throw e; })); return blocos.get(g); };
+const bloco = (g) => { if (!blocos.has(g)) blocos.set(g, fetch(`sinais/${g}.bin?v=1`, { signal: AbortSignal.timeout?.(8000) }).then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then((b) => { const h = new Uint16Array(b, 0, 1)[0], t = new Uint16Array(b, 2, h * 2), m = new Map(); let o = 2 + h * 4; for (let i = 0; i < h; i++) { m.set(t[i * 2], new Uint8Array(b, o, t[i * 2 + 1] * B)); o += t[i * 2 + 1] * B; } return m; }).catch((e) => { blocos.delete(g); throw e; })); return blocos.get(g); };
 export const prepara = () => abre().catch(() => {});
 // texto -> [{ txt, ids, soletra }]
 export async function separa(texto) {
@@ -31,9 +31,10 @@ export function desenha(g, q, W) {
 }
 let ultimo = null;
 // toca a frase; palavra(i) avisa qual está sendo feita; vale() diz se ainda é para continuar
-export async function toca(cv, partes, palavra, vale) {
+export const adianta = (partes) => { for (const p of partes) for (const i of p.ids) bloco(i % 256).catch(() => {}); };
+export async function toca(cv, partes, palavra, vale, pressa = () => 1) {
   const g = cv.getContext('2d'), todos = partes.flatMap((p) => p.ids); await Promise.all([...new Set(todos.map((i) => i % 256))].map((x) => bloco(x).catch(() => null))); const passa = (a, b, ms) => new Promise((k) => { const t0 = performance.now(), f = () => { if (!vale()) return k(); const t = Math.min(1, (performance.now() - t0) / ms), e = t * t * (3 - 2 * t); desenha(g, a.map((v, i) => v + (b[i] - v) * e), cv.width); t < 1 ? requestAnimationFrame(f) : k(); }; f(); });
   for (let i = 0; i < partes.length; i++) { if (!vale()) return; palavra(i); for (const id of partes[i].ids) {
-    const D = (await bloco(id % 256).catch(() => null))?.get(id); if (!D || !vale()) continue; const T = D.length / B, q = (t) => { const a = Math.min(T - 1, Math.floor(t)), b = Math.min(T - 1, a + 1), f = t - a, r = new Array(B); for (let j = 0; j < B; j++) r[j] = D[a * B + j] * (1 - f) + D[b * B + j] * f; return r; }, V = partes[i].soletra ? 1.7 : 1; if (ultimo) await passa(ultimo, q(0), 170);
+    const D = (await bloco(id % 256).catch(() => null))?.get(id); if (!D || !vale()) continue; const T = D.length / B, q = (t) => { const a = Math.min(T - 1, Math.floor(t)), b = Math.min(T - 1, a + 1), f = t - a, r = new Array(B); for (let j = 0; j < B; j++) r[j] = D[a * B + j] * (1 - f) + D[b * B + j] * f; return r; }, V = (partes[i].soletra ? 1.7 : 1) * pressa(); if (ultimo) await passa(ultimo, q(0), 170 / pressa());
     await new Promise((k) => { const t0 = performance.now(), f = () => { if (!vale()) return k(); const t = (performance.now() - t0) / 1000 * FPS * V; ultimo = q(Math.min(t, T - 1)); desenha(g, ultimo, cv.width); t < T - 1 ? requestAnimationFrame(f) : k(); }; f(); });
   } } }
