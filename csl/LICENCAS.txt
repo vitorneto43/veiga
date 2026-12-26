@@ -1,5 +1,7 @@
 Licenças do CSL • Comunicação Sem Limites
 
+sinais/ (movimentos do boneco): sinais livres do LAViD-UFPB (fonte 2 abaixo), modificados em dezembro de 2026, GPL-3.0.
+
 libras.bin (sinais de Libras)
   Rede treinada em dezembro de 2026 pela Veiga Softwares com duas fontes, transformadas em pontos das mãos e do rosto:
   1. MINDS-Libras: Almeida, S. G. M.; Rezende, T. M.; Almeida, G. T. B.; Toffolo, A. C. R.; Guimarães, F. G. (2019).

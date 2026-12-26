@@ -29,12 +29,14 @@ export class Chamada {
     if (m.t === 'cheia') { if (!this.ligado) { this.fim(false); this.mudou('cheia'); } return; }
     if (m.t === 'oferta') {
       if (this.ligado && eu !== this.outro && this.pc?.connectionState === 'connected') return; if (this.oferta && this.outro === eu && this.eu < eu) return; // os dois ofereceram juntos: vale a do código menor
-      const pc = this._novo(eu, false); await pc.setRemoteDescription({ type: 'offer', sdp: m.sdp }); this._sons(); await pc.setLocalDescription(); await this._junta(pc); if (pc === this.pc) await this._manda({ t: 'resposta', n: m.n, sdp: pc.localDescription.sdp }, eu); return;
+      const pc = this._novo(eu, false); await pc.setRemoteDescription({ type: 'offer', sdp: m.sdp }); this._sons(); await pc.setLocalDescription(); await this._junta(pc); if (pc === this.pc) { await this._manda({ t: 'resposta', n: m.n, sdp: pc.localDescription.sdp }, eu); if (pc === this.pc && pc.connectionState !== 'connected') this._prazo(25000); } return;
     }
-    if (m.t === 'resposta' && this.oferta === m.n && this.outro === eu) { this.oferta = null; await this.pc.setRemoteDescription({ type: 'answer', sdp: m.sdp }); }
+    if (m.t === 'resposta' && this.oferta === m.n && this.outro === eu) { this.oferta = null; if (!this.pc) return; await this.pc.setRemoteDescription({ type: 'answer', sdp: m.sdp }); if (this.pc && this.pc.connectionState !== 'connected') this._prazo(15000); }
   }
   async _oferece(eu) { const pc = this._novo(eu, true), n = this.oferta = sorte(6); await pc.setLocalDescription(); await this._junta(pc); if (pc === this.pc) await this._manda({ t: 'oferta', n, sdp: pc.localDescription.sdp }, eu); }
   _junta(pc) { return pc.iceGatheringState === 'complete' ? null : Promise.race([new Promise((k) => pc.addEventListener('icegatheringstatechange', () => pc.iceGatheringState === 'complete' && k())), espera(3500)]); }
+  // o relógio curto só começa quando os dois já trocaram os dados: aparelho lento demora para responder
+  _prazo(ms) { clearTimeout(this.prazo); const pc = this.pc; this.prazo = setTimeout(() => { if (pc && pc === this.pc && pc.connectionState !== 'connected') this._ponte(); }, ms); }
   _limpa() { return this._api('limpa', { de: this.ultimo }).catch(() => {}); }
   // o vídeo não passou direto: segue só com texto, pelo servidor
   _ponte() { if (this.ponte || !this.vivo) return; this._larga(); this.ponte = this.ligado = true; this.pulso = 0; this.sinalDele = Date.now(); this.mudou('ponte'); this.diz({ t: 'sou', tipo: this.tipo }); this.acorda?.(); }
@@ -44,7 +46,7 @@ export class Chamada {
     if (dono) { const cam = this.fluxo.getVideoTracks()[0]; pc.addTransceiver(cam, { direction: 'sendrecv', streams: [this.fluxo] }); this.som = pc.addTransceiver('audio', { direction: 'sendrecv', streams: [this.fluxo] }); this._canal(pc.createDataChannel('conversa')); }
     else pc.ondatachannel = (e) => this._canal(e.channel);
     pc.ontrack = (e) => { vem.addTrack(e.track); this.video(vem); };
-    this.prazo = setTimeout(() => { if (pc === this.pc && pc.connectionState !== 'connected') this._ponte(); }, 15000);
+    this._prazo(45000);
     pc.onconnectionstatechange = () => { if (pc !== this.pc || !this.vivo) return; const s = pc.connectionState; clearTimeout(this.caiu);
       if (s === 'connected') { clearTimeout(this.prazo); const a = this.ligado; this.ligado = true; if (!a) setTimeout(() => this._limpa(), 3000); this.mudou('ligado'); for (const t of pc.getSenders()) if (t.track?.kind === 'video') { const p = t.getParameters(); if (p.encodings?.[0]) { p.encodings[0].maxBitrate = 700000; t.setParameters(p).catch(() => {}); } } }
       else if (s === 'failed' || s === 'disconnected') { this.mudou('oscilou'); this.caiu = setTimeout(() => { if (pc !== this.pc || !this.vivo) return; this.ligado = false; this._larga(); this.inicio = Date.now(); this.mudou('caiu'); this._manda({ t: 'oi' }).catch(() => {}); this.acorda?.(); }, s === 'failed' ? 300 : 5000); } };

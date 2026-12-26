@@ -1,5 +1,6 @@
 import * as V from './visao.js?v=2';
-import { Chamada, novaSala } from './chamada.js?v=4';
+import * as Boneco from './boneco.js?v=1';
+import { Chamada, novaSala } from './chamada.js?v=5';
 const $ = (i) => document.getElementById(i), E = (t, p = {}, ...f) => { const e = Object.assign(document.createElement(t), p); e.append(...f); return e; };
 const v = $('v'), c = $('c'), g = c.getContext('2d'), N = 238, LADO = ['a', 'b'];
 const LINGUAS = [['libras', 'Libras (Brasil)'], ['asl', 'Americana'], ['lsm', 'Mexicana'], ['lsa', 'Argentina'], ['lse', 'Espanhola'], ['lgp', 'Portuguesa'], ['lsf', 'Francesa'], ['bsl', 'Britânica'], ['lis', 'Italiana'], ['dgs', 'Alemã'], ['isl', 'Indiana'], ['jsl', 'Japonesa'], ['outra', 'Outra']];
@@ -90,7 +91,7 @@ function chegou(m) {
   if (liga && !meusSinais) return;
   if (t && ultimaF[m.quem]?.t === t && m.sinais.length === 1 && m.t - m.T * 1000 / 30 - ultimaF[m.quem].fim < 1700) return; ultimaF[m.quem] = { t, fim: m.t };
   if (!t) { if (m.palpites) palpite(m); else if (modo === 'camera' && m.T > 30) legenda(m.quem, 'Não entendi'); return; }
-  if (liga) { ultimaS = m.sinais; legenda(0, t); return envia(t); }
+  if (liga) { legenda(0, t); if (liga.ligado) envia(t); return; }
   const dur = m.T * 1000 / 30; if (modo === 'video') linhas.push({ quem: m.quem, txt: t, de: m.t - dur, ate: m.t }); legenda(m.quem, t);
   balao(m.quem, m.sinais); diz(t, m.quem);
 }
@@ -136,16 +137,22 @@ async function grava(palavra) {
 const REAIS = ['acontecer', 'aluno', 'amarelo', 'América', 'aproveitar', 'bala', 'banco', 'banheiro', 'barulho', 'cinco', 'conhecer', 'espelho', 'esquina', 'filho', 'maçã', 'medo', 'ruim', 'sapo', 'vacina', 'vontade'];
 function pintaEns() {
   $('sabe').textContent = (ls === 'asl' ? 'Já vem com 250 sinais da língua americana. ' : ls === 'libras' ? 'Fala sozinho estes 20 sinais: ' + REAIS.join(', ') + '. Conhece mais 214 do dia a dia, como oi, obrigado e ajudar, mas neles só dá palpites: toque no certo e ele aprende. ' : 'Esta língua ainda está vazia: ensine os primeiros sinais. ') + (ens.length ? '' : 'Três gravações de cada sinal já bastam para testar.'); const m = new Map(); for (const x of ens) m.set(x.palavra, [...(m.get(x.palavra) || []), x]);
-  $('ens').replaceChildren(...[...m].sort().map(([p, l]) => { const a = E('button', { textContent: 'Ver' }), b = E('button', { textContent: 'Gravar' }), d = E('button', { textContent: 'Apagar' }); a.onclick = () => sinaliza(p); b.onclick = () => grava(p); d.onclick = async () => { if (d.dataset.ok) { for (const x of l) await tira(x.id); recarrega(); } else { d.dataset.ok = 1; d.textContent = 'Apagar mesmo?'; setTimeout(() => { delete d.dataset.ok; d.textContent = 'Apagar'; }, 3000); } }; return E('li', {}, E('b', { textContent: p }, E('small', { textContent: l.length + (l.length > 1 ? ' gravações' : ' gravação') })), a, b, d); }));
+  $('ens').replaceChildren(...[...m].sort().map(([p, l]) => { const a = E('button', { textContent: 'Ver' }), b = E('button', { textContent: 'Gravar' }), d = E('button', { textContent: 'Apagar' }); a.onclick = () => sinaliza(p, true); b.onclick = () => grava(p); d.onclick = async () => { if (d.dataset.ok) { for (const x of l) await tira(x.id); recarrega(); } else { d.dataset.ok = 1; d.textContent = 'Apagar mesmo?'; setTimeout(() => { delete d.dataset.ok; d.textContent = 'Apagar'; }, 3000); } }; return E('li', {}, E('b', { textContent: p }, E('small', { textContent: l.length + (l.length > 1 ? ' gravações' : ' gravação') })), a, b, d); }));
 }
 const b64 = (a) => { const u = new Uint8Array(a.buffer, a.byteOffset, a.byteLength); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); }, un = (s) => Uint8Array.from(atob(s), (x) => x.charCodeAt(0)).buffer;
 
 /* ---------- da fala para os sinais ---------- */
 const limpa = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N} ]/gu, ' ').replace(/\s+/g, ' ').trim(); let tocando = 0;
-async function sinaliza(t) {
-  if (ls === 'libras' && vlibras(t)) { $('sinal').hidden = false; $('cs').hidden = true; $('sinT').textContent = t; if (!ens.length) return; }
+let filaB = Promise.resolve(), naFila = 0;
+// Libras: o boneco faz os sinais, uma frase depois da outra
+function boneco(t) {
+  const eu = tocando; naFila++; filaB = filaB.then(async () => { if (eu !== tocando) return; let p; try { p = await Boneco.separa(t); } catch { avisa('Os sinais do boneco não carregaram. A frase aparece por escrito.'); return; } if (eu !== tocando) return; $('sinal').hidden = $('cs').hidden = false; $('sinT').replaceChildren(...p.flatMap((x) => [E('span', { textContent: x.txt }), ' '])); const sp = $('sinT').querySelectorAll('span');
+    await Boneco.toca($('cs'), p, (i) => sp.forEach((e, k) => e.classList.toggle('ja', k === i)), () => eu === tocando); if (eu === tocando) sp.forEach((e) => e.classList.add('ja')); }).catch((e) => console.error(e)).finally(() => { naFila--; if (liga) setTimeout(() => { if (liga && !naFila) $('sinal').hidden = true; }, 2500); });
+}
+async function sinaliza(t, ensinado) {
+  if (ls === 'libras' && !ensinado) { if (!liga) tocando++; return boneco(t); }
   const orig = t.replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(Boolean), pal = orig.map(limpa), dic = new Map(); for (const x of ens) dic.set(limpa(x.palavra), x); const r = []; for (let i = 0; i < pal.length;) { let k = Math.min(4, pal.length - i), a; for (; k > 0; k--) if (a = dic.get(pal.slice(i, i + k).join(' '))) break; k = Math.max(1, k); r.push([orig.slice(i, i + k).join(' '), a]); i += k; }
-  const tem = r.some((x) => x[1]); $('sinal').hidden = false; if (ls === 'libras' && !tem) return; $('cs').hidden = !tem; $('sinT').replaceChildren(...r.flatMap(([p, a]) => [E('span', { textContent: p, className: a ? '' : 'nao', title: a ? '' : 'Sinal ainda não ensinado' }), ' '])); const sp = $('sinT').querySelectorAll('span'), eu = ++tocando, h = $('cs').getContext('2d');
+  const tem = r.some((x) => x[1]); $('sinal').hidden = false; $('cs').hidden = !tem; $('sinT').replaceChildren(...r.flatMap(([p, a]) => [E('span', { textContent: p, className: a ? '' : 'nao', title: a ? '' : 'Sinal ainda não ensinado' }), ' '])); const sp = $('sinT').querySelectorAll('span'), eu = ++tocando, h = $('cs').getContext('2d');
   for (let i = 0; i < r.length; i++) { sp[i].classList.add('ja'); if (r[i][1]) await toca(h, dec(r[i][1].clipe), () => eu === tocando); else if (tem) await new Promise((k) => setTimeout(k, 500)); if (eu !== tocando) return; if (i < r.length - 1) sp[i].classList.remove('ja'); }
 }
 function toca(h, L, vale) {
@@ -153,10 +160,6 @@ function toca(h, L, vale) {
   return new Promise((k) => { const f = () => { const t = Math.floor((performance.now() - t0) / 1000 * 26); if (t >= T || !vale()) return k(); h.clearRect(0, 0, 480, 480); const o = t * N, P = (i) => [X(L[o + i * 2]), Y(L[o + i * 2 + 1])]; h.lineCap = h.lineJoin = 'round';
     if (L[o + 172] === L[o + 172]) { const [ax, ay] = P(86), [bx, by] = P(102), [mx, my] = P(118), l = Math.hypot(ax - bx, ay - by), cx = (ax + bx) / 2, cy = (ay + by) / 2 * .55 + my * .45; h.fillStyle = '#cfe5dc'; h.beginPath(); h.ellipse(cx, cy, l * .82, l * 1.08, 0, 0, 7); h.fill(); h.fillStyle = '#10151c'; for (const b of [86, 102]) { let sx = 0, sy = 0; for (let i = 0; i < 16; i++) { const q = P(b + i); sx += q[0] / 16; sy += q[1] / 16; } h.beginPath(); h.arc(sx, sy, l * .07, 0, 7); h.fill(); } h.strokeStyle = '#10151c'; h.lineWidth = 4; h.beginPath(); for (const i of [1, 2, 3, 4, 5, 0, 6, 7, 8, 9, 10, 19, 18, 17, 16, 15, 14, 13, 12, 11]) h.lineTo(...P(i)); h.closePath(); h.stroke(); }
     for (const [b, cor] of [[40, '#0b46d9'], [61, '#006b4f']]) if (L[o + b * 2] === L[o + b * 2]) { h.strokeStyle = cor; h.lineWidth = 11; h.beginPath(); for (const [i, j] of V.OSSOS) { h.moveTo(...P(b + i)); h.lineTo(...P(b + j)); } h.stroke(); } requestAnimationFrame(f); }; f(); });
-}
-let vl = 0; function vlibras(t) {
-  if (!vl) { vl = 1; const s = E('script', { src: 'https://vlibras.gov.br/app/vlibras-plugin.js' }); s.onerror = () => { vl = -1; avisa('O avatar do VLibras não abriu agora. A frase aparece por escrito.'); }; s.onload = () => { try { new window.VLibras.Widget('https://vlibras.gov.br/app'); window.VLibrasWidget.open?.(false); } catch (e) { console.error(e); vl = -1; } }; document.head.append(s); avisa('Abrindo o avatar do VLibras. Na primeira vez demora um pouco.', 7000); }
-  if (vl < 0) return true; try { window.VLibrasWidget?.open?.(false); } catch {} const eu = ++tocando, t0 = Date.now(), z = setInterval(() => { if (eu !== tocando && !ens.length) return clearInterval(z); if (window.plugin?.translate) { clearInterval(z); if (t) window.plugin.translate(t); } else if (Date.now() - t0 > 60000) { clearInterval(z); avisa('O avatar do VLibras não respondeu. A frase aparece por escrito.'); } }, 300); return true;
 }
 function ouvinte(t) { t = t.trim(); if (!t) return; poeLi(E('li', { className: 'o' }, E('small', { textContent: 'Falou' }), E('div', { className: 'w', textContent: t }))); sinaliza(t); }
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let rec = null;
@@ -176,7 +179,7 @@ $('bProva').onclick = async () => { if (ls !== 'asl' && ls !== 'libras' && new S
 $('bPula').onclick = () => proximo(); $('bPara').onclick = () => { const p = prova; prova = null; $('prova').hidden = true; $('bProva').hidden = false; if (!p.n) { $('nota').textContent = ''; return; } const er = p.l.filter((x) => !x.ok).map((x) => `${mostra(x.pedido)}${x.entendeu ? ' → ' + x.entendeu.split(' ').map(mostra).join(' ') : ''}`); $('nota').textContent = `Resultado: ${p.ok} de ${p.n} (${Math.round(100 * p.ok / p.n)}%).` + (er.length ? ' Errou: ' + er.join(', ') + '.' : ''); $('nota').scrollIntoView({ block: 'center' }); const h = le('provas', []); h.push({ quando: Date.now(), lingua: ls, ok: p.ok, n: p.n, l: p.l }); poe('provas', h.slice(-50)); };
 
 /* ---------- chamada entre dois aparelhos ---------- */
-let liga = null, meusSinais = false, tipo = null, outroTipo = null, sala = null, ultimaS = null, criei = false, micro = null, ouvindo = false, esc = null, falando = 0, tela = null;
+let liga = null, meusSinais = false, tipo = null, outroTipo = null, sala = null, criei = false, micro = null, ouvindo = false, esc = null, falando = 0, tela = null;
 const passoC = (n) => { for (const i of ['cQuem', 'cEsp', 'cFim']) $(i).hidden = i !== n; }, dizC = (t) => { $('cEst').textContent = t || ''; $('cEst').hidden = !t; };
 const enderecoSala = () => location.origin + location.pathname + '#c=' + sala;
 function abreChamada(cod) {
@@ -215,9 +218,9 @@ function linhaC(meu, t, parte) {
 }
 function envia(t, como) { if (!liga) return; if (!liga.diz({ t: 'texto', x: String(t).slice(0, 600), l: lf, como })) return avisa('Ainda não há ninguém do outro lado.'); linhaC(true, t); }
 function chegouC(m) {
-  if (m.t === 'sou') { outroTipo = m.tipo === 'sinais' ? 'sinais' : 'voz'; acertaSom(); if (meusSinais && ls === 'libras' && outroTipo === 'voz') vlibras(''); return; }
+  if (m.t === 'sou') { outroTipo = m.tipo === 'sinais' ? 'sinais' : 'voz'; acertaSom(); if (meusSinais && ls === 'libras') Boneco.prepara(); return; }
   const x = String(m.x || '').slice(0, 600); if (m.t === 'parte') return linhaC(false, x, true); if (m.t !== 'texto' || !x) return; linhaC(false, x);
-  if (meusSinais) { if (outroTipo === 'voz') { sinaliza(x); $('sinal').hidden = $('cs').hidden; } } else if (outroTipo === 'sinais' || liga.ponte) fala(x, m.l);
+  if (meusSinais) { if (outroTipo === 'voz') sinaliza(x).then(() => { if (ls !== 'libras') $('sinal').hidden = $('cs').hidden; }); } else if (outroTipo === 'sinais' || liga.ponte) fala(x, m.l);
 }
 // enquanto o aparelho fala, a escuta para, senão ele escuta a si mesmo
 function fala(t, l) {
@@ -232,6 +235,7 @@ function escuta() {
 }
 function calaEscuta() { ouvindo = false; const r = esc; if (r) try { r.stop(); } catch {} $('cFala').classList.remove('on'); $('cFala').lastElementChild.textContent = 'Toque para falar'; $('cFala').setAttribute('aria-pressed', false); }
 function palpiteL(m) {
+  if (!liga.ligado) return;
   const d = $('cPal'), x = { L: m.tudo }, some = () => { d.hidden = true; clearTimeout(d.z); }; clearTimeout(d.z); d.replaceChildren(E('p', { textContent: 'Não tenho certeza. Foi um destes?' })); for (const t of m.palpites) { const b = E('button', { type: 'button', textContent: t }); b.onclick = async () => { some(); envia(t); legenda(0, t); await aprende(t, m.tudo); }; d.append(b); } const n = E('button', { type: 'button', textContent: 'Nenhum', className: 'du' }); n.onclick = some; d.append(n); d.hidden = false; d.z = setTimeout(some, 14000);
 }
 $('bCha').onclick = () => abreChamada(); $('cSin').onclick = () => entra('sinais'); $('cVoz').onclick = () => entra('voz'); for (const b of document.querySelectorAll('.cSai')) b.onclick = fechaC; $('cDeNovo').onclick = () => { const s = sala, k = criei; abreChamada(s); criei = k; $('cQt').textContent = 'Voltar para a chamada'; };
