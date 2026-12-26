@@ -1,0 +1,122 @@
+# Monta e testa o Autonomia em Windows, Mac e Linux. Quando a versão muda no main, publica para baixar.
+name: Autonomia
+on:
+  push:
+    branches: [main, 'teste-autonomia*']
+    paths: ['fontes/autonomia/**', '.github/workflows/autonomia.yml']
+permissions:
+  contents: write
+concurrency: {group: "autonomia-${{ github.ref }}", cancel-in-progress: true}
+defaults:
+  run: {working-directory: fontes/autonomia}
+env: {GOFLAGS: -mod=mod, GOPROXY: 'off', GOSUMDB: 'off'}
+jobs:
+  programas:
+    runs-on: ubuntu-latest
+    outputs: {versao: "${{ steps.v.outputs.v }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: {go-version: '1.26', cache: false}
+      - id: v
+        run: echo "v=$(sed -n 's/^const Versao = "\(.*\)"/\1/p' motor/servidor.go)" >> "$GITHUB_OUTPUT"
+      - run: go vet ./... && go test ./motor
+      - run: |
+          export CGO_ENABLED=0; mkdir -p pronto; f(){ GOOS=$1 GOARCH=$2 go build -trimpath -ldflags "-s -w $4" -o "pronto/$3" .; }
+          f windows amd64 autonomia.exe -H=windowsgui; f darwin arm64 mac-arm64; f darwin amd64 mac-amd64; f linux amd64 linux
+          GOOS=windows go build -o pronto/prova.exe . ; GOOS=windows go test -c -o pronto/testes.exe ./motor; GOOS=darwin GOARCH=amd64 go test -c -o pronto/testes-mac ./motor
+      - uses: actions/upload-artifact@v4
+        with: {name: pronto, path: fontes/autonomia/pronto}
+  windows:
+    needs: programas
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: pronto, path: fontes/autonomia/pronto}
+      - shell: pwsh
+        run: iscc /Qp "/DVersao=${{ needs.programas.outputs.versao }}" instalador\windows.iss; if ($LASTEXITCODE) { exit 1 }
+      - name: Instalar, usar e desinstalar
+        shell: pwsh
+        timeout-minutes: 8
+        run: |
+          mkdir prova | Out-Null
+          & {
+          $d = "$env:LOCALAPPDATA\Programs\Autonomia"; $v = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup\Autonomia.vbs"
+          pronto\testes.exe '-test.v'; "testes do motor: $LASTEXITCODE"
+          $x = Start-Process saida\Autonomia-Windows.exe '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /TASKS="area,junto"' -Wait -PassThru; "instalador: $($x.ExitCode)"; "abre junto: $(Test-Path $v)"; "atalho: $(Test-Path "$([Environment]::GetFolderPath('Desktop'))\Autonomia.lnk")"
+          node instalador/prova.mjs pronto\prova.exe; "prova: $LASTEXITCODE"
+          & $d\autonomia.exe --junto; Start-Sleep 2; cscript //nologo $v; Start-Sleep 15
+          "abriu pelo atalho de início: $([bool](Get-Process autonomia -ErrorAction SilentlyContinue))"
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $b=[Windows.Forms.Screen]::PrimaryScreen.Bounds; $i=New-Object Drawing.Bitmap $b.Width,$b.Height; [Drawing.Graphics]::FromImage($i).CopyFromScreen(0,0,0,0,$i.Size); $i.Save("$pwd\prova\windows.png")
+          Get-Process msedge -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 16; "fechou junto: $(-not (Get-Process autonomia -ErrorAction SilentlyContinue))"
+          Start-Process "$d\unins000.exe" '/VERYSILENT' -Wait; Start-Sleep 4; "sobrou: $((Test-Path "$d\autonomia.exe") -or (Test-Path $v))"
+          } 2>&1 | Tee-Object prova\windows.txt
+          if (-not (Select-String 'prova: 0' prova\windows.txt) -or -not (Select-String 'testes do motor: 0' prova\windows.txt)) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: prova-windows, path: fontes/autonomia/prova}
+      - uses: actions/upload-artifact@v4
+        with: {name: saida-windows, path: fontes/autonomia/saida}
+  mac:
+    needs: programas
+    runs-on: macos-15-intel
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: pronto, path: fontes/autonomia/pronto}
+      - run: PROVA=/tmp/janela-prova instalador/mac.sh ${{ needs.programas.outputs.versao }}
+      - name: Instalar e usar
+        timeout-minutes: 8
+        run: |
+          set +e; mkdir prova; J="/Applications/Autonomia.app/Contents/MacOS"; t(){ perl -e 'alarm shift; exec @ARGV' "$@"; }; foto(){ t 15 screencapture -x prova/mac-$1.png; }; vivos(){ pgrep -f "$J/$1" | wc -l | tr -d ' '; }
+          {
+          chmod +x pronto/testes-mac; t 60 pronto/testes-mac -test.v; echo "testes do motor: $?"
+          sudo installer -pkg saida/Autonomia-Mac.pkg -target /; sleep 15; echo "abriu sozinho: janela $(vivos autonomia$) motor $(vivos autonomia-motor)"; foto 1
+          codesign -v --deep --strict /Applications/Autonomia.app && echo "assinatura local ok"; lipo -archs "$J/autonomia" "$J/autonomia-motor"
+          t 150 node instalador/prova.mjs "$J/autonomia-motor"; echo "prova: $?"
+          t 20 open /Applications/Autonomia.app; sleep 2; echo "segundo clique, janelas: $(vivos autonomia$)"; pkill -f "$J/"; sleep 2
+          echo 'const z=ms=>new Promise(r=>setTimeout(r,ms));const c=t=>[...document.querySelectorAll("button")].find(b=>b.offsetParent&&b.textContent===t)?.click();const r={vozes:speechSynthesis.getVoices().filter(v=>/^pt/i.test(v.lang)).map(v=>v.name).slice(0,12)};c("Pular");await z(200);c("Obrigado, estou cansado");await z(200);c("Teclado e mouse");await z(1500);const x=document.getElementById("txt");x.value="Eu quero ";x.dispatchEvent(new Event("input"));await z(300);r.frases=[...document.querySelectorAll(".fr>button:first-child")].map(b=>b.innerText);r.falou=await new Promise(k=>{const u=new SpeechSynthesisUtterance("oi");u.onend=()=>k("sim");u.onerror=e=>k("erro "+e.error);setTimeout(()=>k("tempo"),6000);speechSynthesis.speak(u)});return JSON.stringify(r)' > /tmp/prova.js
+          sudo cp /tmp/janela-prova "$J/autonomia"; sudo codesign -f -s - /Applications/Autonomia.app; t 20 open /Applications/Autonomia.app; sleep 28; foto 2; echo "tela: $(cat /tmp/prova-tela.txt)"; pkill -f "$J/"
+          } 2>&1 | tee prova/mac.txt; grep -q 'prova: 0' prova/mac.txt && grep -q 'testes do motor: 0' prova/mac.txt && grep -q 'Eu quero beber' prova/mac.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: prova-mac, path: fontes/autonomia/prova}
+      - uses: actions/upload-artifact@v4
+        with: {name: saida-mac, path: fontes/autonomia/saida}
+  linux:
+    needs: programas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: pronto, path: fontes/autonomia/pronto}
+      - run: instalador/linux.sh ${{ needs.programas.outputs.versao }}
+      - run: |
+          set +e; mkdir prova; { sudo dpkg -i saida/Autonomia-Linux.deb; node instalador/prova.mjs /usr/bin/autonomia; echo "prova: $?"; sudo dpkg -r autonomia; ls /opt/autonomia 2>&1; } 2>&1 | tee prova/linux.txt; grep -q 'prova: 0' prova/linux.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: prova-linux, path: fontes/autonomia/prova}
+      - uses: actions/upload-artifact@v4
+        with: {name: saida-linux, path: fontes/autonomia/saida}
+  publica:
+    needs: [programas, windows, mac, linux]
+    if: always()
+    runs-on: ubuntu-latest
+    defaults: {run: {working-directory: .}}
+    env: {GH_TOKEN: "${{ github.token }}", V: "${{ needs.programas.outputs.versao }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: tudo}
+      - name: Guardar a prova
+        run: |
+          mkdir /tmp/r; cp tudo/prova-*/* /tmp/r/ || true; ls -la tudo/*/ > /tmp/r/arquivos.txt; echo "$GITHUB_SHA ${{ needs.windows.result }} ${{ needs.mac.result }} ${{ needs.linux.result }}" > /tmp/r/resultado.txt
+          cd /tmp/r; git init -q; git add -A; git -c user.name=robo -c user.email=robo@users.noreply.github.com commit -qm "Prova do Autonomia"; git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" HEAD:refs/heads/prova-autonomia
+      - name: Publicar
+        if: github.ref == 'refs/heads/main' && needs.windows.result == 'success' && needs.mac.result == 'success' && needs.linux.result == 'success'
+        run: |
+          if gh release view "autonomia-$V" >/dev/null 2>&1; then echo "Já publicada"; exit 0; fi
+          gh release create "autonomia-$V" --target "$GITHUB_SHA" --title "Autonomia $V" --notes "Comunicação para quem não fala. Grátis." tudo/saida-*/*
