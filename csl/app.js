@@ -186,7 +186,7 @@ function abreChamada(cod) {
   if (modo) { if (prova) $('bPara').click(); para(); } sala = cod || novaSala(); criei = !cod; $('cha').hidden = false; document.body.classList.add('emcha'); $('cQt').textContent = cod ? 'Alguém chamou você para conversar' : 'Chamar outra pessoa'; $('cMsgs').replaceChildren(); $('cVideo').hidden = true; $('meu').hidden = true; $('cBarra').hidden = true; dizC(''); passoC('cQuem'); $('cQuem').querySelector('button').focus();
 }
 async function entra(t) {
-  destrava(); tipo = t; meusSinais = t === 'sinais'; outroTipo = null; passoC(''); dizC('Abrindo a câmera'); $('meu').prepend(v, c, $('l0')); $('meu').hidden = false; $('meu').className = 'grande'; if (meusSinais) $('cha').append($('sinal')); $('sinal').hidden = true;
+  solta = false; destrava(); avisou = false; vozC = true; pintaVozC(); $('cSom').hidden = true; tipo = t; meusSinais = t === 'sinais'; outroTipo = null; passoC(''); dizC('Abrindo a câmera'); $('meu').prepend(v, c, $('l0')); $('meu').hidden = false; $('meu').className = 'grande'; if (meusSinais) $('cha').append($('sinal')); $('sinal').hidden = true;
   frente = true; const k = liga = new Chamada({ sala, tipo, mudou: (e) => liga === k && mudouC(e), chegou: (m) => liga === k && chegouC(m), video: (s) => { if (liga !== k) return; const o = $('cVideo'); if (o.srcObject !== s) o.srcObject = s; o.play().catch(() => {}); } });
   // a pessoa que sinaliza já entra na chamada enquanto o leitor de mãos termina de abrir
   const cam = camera(); await new Promise((f) => { const z = setInterval(() => { if (fluxo || liga !== k) { clearInterval(z); f(); } }, 60); cam.then(() => { clearInterval(z); f(); }); }); if (liga !== k) return; if (!fluxo) { liga = null; devolve(); dizC(''); passoC('cQuem'); return; }
@@ -204,7 +204,7 @@ function mudouC(e) {
   else if (e === 'cheia') { encerra(false); fimC('Já há duas pessoas nesta chamada.'); } else if (e === 'cansou') { encerra(false); fimC('Ninguém entrou por 25 minutos. Chame de novo quando quiser.'); } else if (e === 'acabou') { encerra(false); fimC('A outra pessoa saiu da chamada.'); }
 }
 const devolve = () => { $('palco').prepend(v, c); $('palco').append($('l0')); $('fT').after($('sinal')); $('sinal').hidden = true; $('meu').hidden = true; };
-function encerra(avisar) { soltaMic(); calaEscuta(); const k = liga; liga = null; k?.fim(avisar); tela?.release?.().catch(() => {}); tela = null; try { speechSynthesis.cancel(); } catch {} falando = 0; tocando++; para(); devolve(); $('cVideo').srcObject = null; $('cVideo').hidden = true; $('cBarra').hidden = true; dizC(''); }
+function encerra(avisar) { soltaMic(); calaEscuta(); const k = liga; liga = null; k?.fim(avisar); tela?.release?.().catch(() => {}); tela = null; try { speechSynthesis.cancel(); } catch {} falando = 0; filaV.length = 0; dizendo = false; $('cSom').hidden = true; tocando++; para(); devolve(); $('cVideo').srcObject = null; $('cVideo').hidden = true; $('cBarra').hidden = true; dizC(''); }
 function fimC(t) { $('cFimT').textContent = t; passoC('cFim'); }
 function fechaC() { if (liga) encerra(true); $('cha').hidden = true; document.body.classList.remove('emcha'); history.replaceState(null, '', location.pathname); }
 // voz com voz: o som passa direto. Se um dos dois sinaliza, a fala vira texto e sinais
@@ -218,14 +218,21 @@ function linhaC(meu, t, parte) {
 }
 function envia(t, como) { if (!liga) return false; if (!liga.diz({ t: 'texto', x: String(t).slice(0, 600), l: lf, como })) { avisa('Ainda não há ninguém do outro lado.'); return false; } linhaC(true, t); return true; }
 function chegouC(m) {
-  if (m.t === 'sou') { outroTipo = m.tipo === 'sinais' ? 'sinais' : 'voz'; acertaSom(); if (meusSinais && ls === 'libras') Boneco.prepara(); return; }
-  const x = String(m.x || '').slice(0, 600); if (m.t === 'parte') return linhaC(false, x, true); if (m.t !== 'texto' || !x) return; linhaC(false, x);
-  if (meusSinais) { if (outroTipo === 'voz') sinaliza(x).then(() => { if (ls !== 'libras') $('sinal').hidden = $('cs').hidden; }); } else if (outroTipo === 'sinais' || liga.ponte) fala(x, m.l);
+  if (m.t === 'sou') { outroTipo = m.tipo === 'sinais' ? 'sinais' : 'voz'; acertaSom(); $('cSom').hidden = !(outroTipo === 'sinais' || (!meusSinais && liga.ponte)); if (outroTipo === 'sinais' && !avisou) { avisou = true; fala(lf === 'pt-BR' ? 'Chamada ligada' : 'Call connected', lf); } if (meusSinais && ls === 'libras') Boneco.prepara(); return; }
+  const x = String(m.x || '').slice(0, 600); if (m.t === 'parte') return linhaC(false, x, true); if (m.t !== 'texto' || !x) return; const e = linhaC(false, x); e.onclick = () => fala(x, m.l, true); e.title = 'Ouvir'; if (outroTipo === 'sinais' || (!meusSinais && liga.ponte)) fala(x, m.l);
+  if (meusSinais) { if (outroTipo === 'voz') sinaliza(x).then(() => { if (ls !== 'libras') $('sinal').hidden = $('cs').hidden; }); } 
 }
 // enquanto o aparelho fala, a escuta para, senão ele escuta a si mesmo
-function fala(t, l) {
-  if (!voz || !window.speechSynthesis) return; const u = new SpeechSynthesisUtterance(t), g = l === 'en-US' ? 'en-US' : 'pt-BR', a = vozes.filter((x) => x.lang.replace('_', '-') === g && !RUINS.test(x.name)); u.lang = g; if (a[0]) u.voice = a[0]; falando++; if (esc) esc.abort();
-  let foi = false; const f = () => { if (foi) return; foi = true; falando = Math.max(0, falando - 1); if (!falando && ouvindo) setTimeout(escuta, 250); }; u.onend = u.onerror = f; setTimeout(f, 3500 + t.length * 110); try { speechSynthesis.resume(); speechSynthesis.speak(u); } catch { f(); }
+let vozC = true, avisou = false; const pintaVozC = () => { $('cSom').textContent = vozC ? 'Voz ligada' : 'Voz desligada'; $('cSom').setAttribute('aria-pressed', vozC); };
+const filaV = []; let dizendo = false;
+function fala(t, l, pediu) {
+  if (!window.speechSynthesis) { avisa('Este navegador não tem voz. Tente no Chrome ou no Safari.', 7000); return; } if (!vozC && !pediu) return; if (pediu) try { speechSynthesis.cancel(); } catch {} filaV.push([t, l]); falando = 1; if (esc) { const r = esc; r.abort(); setTimeout(proximaV, 350); } else proximaV();
+}
+function proximaV() {
+  if (dizendo) return; const x = filaV.shift(); if (!x || !liga) { filaV.length = 0; falando = 0; if (ouvindo) setTimeout(escuta, 250); return; } dizendo = true; const [t, l] = x, lang = l === 'en-US' ? 'en-US' : 'pt-BR'; lv(); const a = vozes.filter((v) => v.lang.replace('_', '-') === lang && !RUINS.test(v.name));
+  // se a voz escolhida não começar, tenta com a voz padrão do aparelho
+  const tenta = (n) => { const u = new SpeechSynthesisUtterance(t); window.vozAtual = u; u.lang = lang; u.volume = 1; if (a[0] && !n) u.voice = a[0]; let foi = 0, acabou = 0; const fim = () => { if (acabou) return; acabou = 1; dizendo = false; proximaV(); }; u.onstart = () => { foi = 1; }; u.onend = fim; u.onerror = () => { if (foi || n) fim(); else { acabou = 1; tenta(1); } };
+    try { speechSynthesis.resume(); speechSynthesis.speak(u); } catch { return fim(); } setTimeout(() => { if (foi || acabou) return; acabou = 1; try { speechSynthesis.cancel(); } catch {} if (!n) return tenta(1); dizendo = false; avisa('A voz não saiu sozinha. Aumente o volume e toque na mensagem para ouvir.', 8000); proximaV(); }, 2800); setTimeout(fim, 5000 + t.length * 120); }; tenta(0);
 }
 function escuta() {
   if (!ouvindo || esc || falando || !liga) return; const r = esc = new SR(); r.lang = lf; r.interimResults = true; r.continuous = false; let dito = '', erro = '', t0 = Date.now();
@@ -238,7 +245,7 @@ function palpiteL(m) {
   if (!liga.ligado) return;
   const d = $('cPal'), x = { L: m.tudo }, some = () => { d.hidden = true; clearTimeout(d.z); }; clearTimeout(d.z); d.replaceChildren(E('p', { textContent: 'Não tenho certeza. Foi um destes?' })); for (const t of m.palpites) { const b = E('button', { type: 'button', textContent: t }); b.onclick = async () => { some(); envia(t); legenda(0, t); await aprende(t, m.tudo); }; d.append(b); } const n = E('button', { type: 'button', textContent: 'Nenhum', className: 'du' }); n.onclick = some; d.append(n); d.hidden = false; d.z = setTimeout(some, 14000);
 }
-$('bCha').onclick = () => abreChamada(); $('cSin').onclick = () => entra('sinais'); $('cVoz').onclick = () => entra('voz'); for (const b of document.querySelectorAll('.cSai')) b.onclick = fechaC; $('cDeNovo').onclick = () => { const s = sala, k = criei; abreChamada(s); criei = k; $('cQt').textContent = 'Voltar para a chamada'; };
+$('cSom').onclick = () => { vozC = !vozC; pintaVozC(); if (vozC) fala('Voz ligada', 'pt-BR', true); else { filaV.length = 0; try { speechSynthesis.cancel(); } catch {} } }; $('bCha').onclick = () => abreChamada(); $('cSin').onclick = () => entra('sinais'); $('cVoz').onclick = () => entra('voz'); for (const b of document.querySelectorAll('.cSai')) b.onclick = fechaC; $('cDeNovo').onclick = () => { const s = sala, k = criei; abreChamada(s); criei = k; $('cQt').textContent = 'Voltar para a chamada'; };
 $('cManda').onclick = async () => { const u = enderecoSala(), t = 'Vamos conversar por vídeo no CSL? Toque no link e escolha sinais ou voz:'; if (navigator.share) { try { await navigator.share({ text: t, url: u }); } catch {} } else open('https://wa.me/?text=' + encodeURIComponent(t + ' ' + u), '_blank', 'noopener'); }; $('cCopia').onclick = async () => { try { await navigator.clipboard.writeText(enderecoSala()); avisa('Link copiado. Mande para a outra pessoa.'); } catch { avisa(enderecoSala(), 15000); } };
 $('cT').onsubmit = (e) => { e.preventDefault(); const t = $('cI').value.trim(); if (t && envia(t, 'escrito')) $('cI').value = ''; }; $('cFala').onclick = () => { if (!SR) { $('cI').focus(); return avisa('Este navegador não escuta a fala. Escreva a frase, ou use o Chrome.'); } if (ouvindo) return calaEscuta(); ouvindo = true; $('cFala').classList.add('on'); $('cFala').setAttribute('aria-pressed', true); $('cFala').lastElementChild.textContent = 'Ouvindo. Toque para parar'; escuta(); };
 $('meu').onclick = async () => { if (!liga?.ligado) return; frente = !frente; const velho = fluxo; passo++; velho?.getTracks().forEach((t) => t.stop()); fluxo = null; const k = liga; camera(); const z = setInterval(() => { if (liga !== k) return clearInterval(z); if (fluxo) { clearInterval(z); k.fluxo = fluxo; k.camera(fluxo.getVideoTracks()[0]); } }, 80); };
