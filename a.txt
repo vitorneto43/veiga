@@ -1,0 +1,9 @@
+48:05 título Alguém chamou você para conversar
+48:09 estado Esperando a outra pessoa
+48:16 LIGOU true 
+48:32 RECEBEU true Outra pessoa
+bom dia, tudo bem?
+Você
+oi, sou a máquina A
+48:37 vídeo andou 4.999000000000002
+48:37 BONECO true
