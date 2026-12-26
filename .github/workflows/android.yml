@@ -1,0 +1,28 @@
+name: Prova Android
+on: {push: {branches: [teste-csl]}}
+permissions: {contents: write}
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy: {fail-fast: false, matrix: {api: [34, 35]}}
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: mkdir -p t && cd t && npm init -y >/dev/null && npm i playwright@1.49 >/dev/null && cp ../prova-android.mjs .
+      - uses: reactivecircus/android-emulator-runner@v2
+        with: {api-level: "${{ matrix.api }}", target: google_apis_playstore, arch: x86_64, profile: pixel_6, ram-size: 4096M, emulator-options: "-no-window -gpu swiftshader_indirect -no-boot-anim -camera-front emulated -camera-back emulated", script: "cd t && (timeout 600 node prova-android.mjs 2>&1 | tee android${{ matrix.api }}.txt)"}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "a${{ matrix.api }}", path: "t/android*"}
+  guarda:
+    needs: android
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {path: /tmp/x}
+      - run: |
+          mkdir /tmp/r; find /tmp/x -type f -exec cp {} /tmp/r/ \; ; echo "$GITHUB_SHA ${{ needs.android.result }}" > /tmp/r/resultado.txt
+          cd /tmp/r; git init -q; git add -A; git -c user.name=robo -c user.email=robo@users.noreply.github.com commit -qm "Prova Android"; git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" HEAD:refs/heads/prova-android
