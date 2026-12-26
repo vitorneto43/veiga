@@ -1,0 +1,30 @@
+=== RUN   TestCorreio
+--- PASS: TestCorreio (0.05s)
+=== RUN   TestAutomatico
+--- PASS: TestAutomatico (0.16s)
+=== RUN   TestVez
+--- PASS: TestVez (0.00s)
+=== RUN   TestPorta
+--- PASS: TestPorta (0.10s)
+=== RUN   TestEnsaio
+    ensaio_test.go:16: 
+--- SKIP: TestEnsaio (0.00s)
+PASS
+testes do motor: 0
+instalador: 0
+abre junto: True
+atalho: True
+ok    abre 
+ok    tela 
+ok    frases 
+ok    mais de 1 milhão 
+ok    sem chave não entra 
+ok    guarda 
+ok    situação 
+ok    explica o Outlook 
+ok    abrir junto liga e desliga 
+ok    fecha sozinho 
+prova: 0
+abriu pelo atalho de início: True
+fechou junto: True
+sobrou: False

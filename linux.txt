@@ -1,0 +1,21 @@
+Selecting previously unselected package autonomia.
+(Reading database ... 214874 files and directories currently installed.)
+Preparing to unpack saida/Autonomia-Linux.deb ...
+Unpacking autonomia (1.0.0) ...
+Setting up autonomia (1.0.0) ...
+Processing triggers for hicolor-icon-theme (0.18-2build1) ...
+ok    abre 
+ok    tela 
+ok    frases 
+ok    mais de 1 milhão 
+ok    sem chave não entra 
+ok    guarda 
+ok    situação 
+ok    explica o Outlook 
+ok    abrir junto liga e desliga 
+ok    fecha sozinho 
+prova: 0
+(Reading database ... 214878 files and directories currently installed.)
+Removing autonomia (1.0.0) ...
+Processing triggers for hicolor-icon-theme (0.18-2build1) ...
+ls: cannot access '/opt/autonomia': No such file or directory

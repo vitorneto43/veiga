@@ -1,0 +1,50 @@
+tudo/pronto/:
+total 74868
+drwxr-xr-x 2 runner runner     4096 Dec 26 04:04 .
+drwxr-xr-x 9 runner runner     4096 Dec 26 04:04 ..
+-rw-r--r-- 1 runner runner  9070080 Dec 26 04:04 autonomia.exe
+-rw-r--r-- 1 runner runner  8773794 Dec 26 04:04 linux
+-rw-r--r-- 1 runner runner  8925776 Dec 26 04:04 mac-amd64
+-rw-r--r-- 1 runner runner  8417250 Dec 26 04:04 mac-arm64
+-rw-r--r-- 1 runner runner 12500480 Dec 26 04:04 prova.exe
+-rw-r--r-- 1 runner runner 14400976 Dec 26 04:04 testes-mac
+-rw-r--r-- 1 runner runner 14553600 Dec 26 04:04 testes.exe
+
+tudo/prova-linux/:
+total 12
+drwxr-xr-x 2 runner runner 4096 Dec 26 04:04 .
+drwxr-xr-x 9 runner runner 4096 Dec 26 04:04 ..
+-rw-r--r-- 1 runner runner  741 Dec 26 04:04 linux.txt
+
+tudo/prova-mac/:
+total 524
+drwxr-xr-x 2 runner runner   4096 Dec 26 04:04 .
+drwxr-xr-x 9 runner runner   4096 Dec 26 04:04 ..
+-rw-r--r-- 1 runner runner 210712 Dec 26 04:04 mac-1.png
+-rw-r--r-- 1 runner runner 308276 Dec 26 04:04 mac-2.png
+-rw-r--r-- 1 runner runner   1834 Dec 26 04:04 mac.txt
+
+tudo/prova-windows/:
+total 52
+drwxr-xr-x 2 runner runner  4096 Dec 26 04:04 .
+drwxr-xr-x 9 runner runner  4096 Dec 26 04:04 ..
+-rw-r--r-- 1 runner runner 37405 Dec 26 04:04 windows.png
+-rw-r--r-- 1 runner runner   654 Dec 26 04:04 windows.txt
+
+tudo/saida-linux/:
+total 2832
+drwxr-xr-x 2 runner runner    4096 Dec 26 04:04 .
+drwxr-xr-x 9 runner runner    4096 Dec 26 04:04 ..
+-rw-r--r-- 1 runner runner 2891424 Dec 26 04:04 Autonomia-Linux.deb
+
+tudo/saida-mac/:
+total 7172
+drwxr-xr-x 2 runner runner    4096 Dec 26 04:04 .
+drwxr-xr-x 9 runner runner    4096 Dec 26 04:04 ..
+-rw-r--r-- 1 runner runner 7334771 Dec 26 04:04 Autonomia-Mac.pkg
+
+tudo/saida-windows/:
+total 4844
+drwxr-xr-x 2 runner runner    4096 Dec 26 04:04 .
+drwxr-xr-x 9 runner runner    4096 Dec 26 04:04 ..
+-rw-r--r-- 1 runner runner 4950988 Dec 26 04:04 Autonomia-Windows.exe

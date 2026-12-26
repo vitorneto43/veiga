@@ -1,0 +1,49 @@
+=== RUN   TestCorreio
+--- PASS: TestCorreio (0.05s)
+=== RUN   TestAutomatico
+--- PASS: TestAutomatico (0.25s)
+=== RUN   TestVez
+--- PASS: TestVez (0.00s)
+=== RUN   TestPorta
+--- PASS: TestPorta (0.20s)
+=== RUN   TestEnsaio
+    ensaio_test.go:16: 
+--- SKIP: TestEnsaio (0.00s)
+PASS
+testes do motor: 0
+installer: Package name is Autonomia 1.0.0
+installer: Installing at base path /
+installer: The install was successful.
+abriu sozinho: janela 1 motor 1
+assinatura local ok
+error: /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo: only one input file allowed with -archs
+usage: lipo <input_file> <command> [<options> ...]
+  command is one of:
+    -archs
+    -create
+    -detailed_info
+    -extract <arch_type> [-extract <arch_type> ...]
+    -extract_family <arch_type> [-extract_family <arch_type> ...]
+    -info
+    -remove <arch_type> [-remove <arch_type> ...]
+    -replace <arch_type> <file_name> [-replace <arch_type> <file_name> ...]
+    -thin <arch_type>
+    -verify_arch <arch_type> ...
+  options are one or more of:
+    -arch <arch_type> <input_file>
+    -hideARM64
+    -output <output_file>
+    -segalign <arch_type> <alignment>
+ok    abre 
+ok    tela 
+ok    frases 
+ok    mais de 1 milhão 
+ok    sem chave não entra 
+ok    guarda 
+ok    situação 
+ok    explica o Outlook 
+ok    abrir junto liga e desliga 
+ok    fecha sozinho 
+prova: 0
+segundo clique, janelas: 1
+tela: {"vozes":["Reed","Luciana","Shelley","Grandma","Grandpa","Rocko","Flo","Sandy","Eddy","Joana","Joana","Luciana"],"frases":["F1\nEu quero participar da conversa.\n","F2\nEu quero beber água.\n","F3\nEu quero comer.\n","F4\nEu quero tomar o meu remédio.\n","F5\nEu quero descansar.\n","F6\nEu quero dormir.\n","F7\nEu quero que você me ajude.\n","F8\nEu quero falar com a minha esposa.\n"],"falou":"sim"}
