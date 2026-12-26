@@ -1,6 +1,6 @@
 import * as V from './visao.js?v=2';
 import * as Boneco from './boneco.js?v=1';
-import { Chamada, novaSala } from './chamada.js?v=5';
+import { Chamada, novaSala } from './chamada.js?v=6';
 const $ = (i) => document.getElementById(i), E = (t, p = {}, ...f) => { const e = Object.assign(document.createElement(t), p); e.append(...f); return e; };
 const v = $('v'), c = $('c'), g = c.getContext('2d'), N = 238, LADO = ['a', 'b'];
 const LINGUAS = [['libras', 'Libras (Brasil)'], ['asl', 'Americana'], ['lsm', 'Mexicana'], ['lsa', 'Argentina'], ['lse', 'Espanhola'], ['lgp', 'Portuguesa'], ['lsf', 'Francesa'], ['bsl', 'Britânica'], ['lis', 'Italiana'], ['dgs', 'Alemã'], ['isl', 'Indiana'], ['jsl', 'Japonesa'], ['outra', 'Outra']];
@@ -216,7 +216,7 @@ function soltaMic() { micro?.getTracks().forEach((t) => t.stop()); micro = null;
 function linhaC(meu, t, parte) {
   const l = $('cMsgs'), cl = meu ? 'eu' : 'ele'; let e = l.querySelector('.parte.' + cl); if (!t) { e?.remove(); return; } if (!e) { e = E('li', {}, E('small', { textContent: meu ? 'Você' : 'Outra pessoa' }), E('span')); l.append(e); } e.className = cl + (parte ? ' parte' : ''); e.lastChild.textContent = t; while (l.children.length > 60) l.firstChild.remove(); l.scrollTop = l.scrollHeight; return e;
 }
-function envia(t, como) { if (!liga) return; if (!liga.diz({ t: 'texto', x: String(t).slice(0, 600), l: lf, como })) return avisa('Ainda não há ninguém do outro lado.'); linhaC(true, t); }
+function envia(t, como) { if (!liga) return false; if (!liga.diz({ t: 'texto', x: String(t).slice(0, 600), l: lf, como })) { avisa('Ainda não há ninguém do outro lado.'); return false; } linhaC(true, t); return true; }
 function chegouC(m) {
   if (m.t === 'sou') { outroTipo = m.tipo === 'sinais' ? 'sinais' : 'voz'; acertaSom(); if (meusSinais && ls === 'libras') Boneco.prepara(); return; }
   const x = String(m.x || '').slice(0, 600); if (m.t === 'parte') return linhaC(false, x, true); if (m.t !== 'texto' || !x) return; linhaC(false, x);
@@ -240,7 +240,7 @@ function palpiteL(m) {
 }
 $('bCha').onclick = () => abreChamada(); $('cSin').onclick = () => entra('sinais'); $('cVoz').onclick = () => entra('voz'); for (const b of document.querySelectorAll('.cSai')) b.onclick = fechaC; $('cDeNovo').onclick = () => { const s = sala, k = criei; abreChamada(s); criei = k; $('cQt').textContent = 'Voltar para a chamada'; };
 $('cManda').onclick = async () => { const u = enderecoSala(), t = 'Vamos conversar por vídeo no CSL? Toque no link e escolha sinais ou voz:'; if (navigator.share) { try { await navigator.share({ text: t, url: u }); } catch {} } else open('https://wa.me/?text=' + encodeURIComponent(t + ' ' + u), '_blank', 'noopener'); }; $('cCopia').onclick = async () => { try { await navigator.clipboard.writeText(enderecoSala()); avisa('Link copiado. Mande para a outra pessoa.'); } catch { avisa(enderecoSala(), 15000); } };
-$('cT').onsubmit = (e) => { e.preventDefault(); const t = $('cI').value.trim(); if (!t) return; envia(t, 'escrito'); $('cI').value = ''; }; $('cFala').onclick = () => { if (!SR) { $('cI').focus(); return avisa('Este navegador não escuta a fala. Escreva a frase, ou use o Chrome.'); } if (ouvindo) return calaEscuta(); ouvindo = true; $('cFala').classList.add('on'); $('cFala').setAttribute('aria-pressed', true); $('cFala').lastElementChild.textContent = 'Ouvindo. Toque para parar'; escuta(); };
+$('cT').onsubmit = (e) => { e.preventDefault(); const t = $('cI').value.trim(); if (t && envia(t, 'escrito')) $('cI').value = ''; }; $('cFala').onclick = () => { if (!SR) { $('cI').focus(); return avisa('Este navegador não escuta a fala. Escreva a frase, ou use o Chrome.'); } if (ouvindo) return calaEscuta(); ouvindo = true; $('cFala').classList.add('on'); $('cFala').setAttribute('aria-pressed', true); $('cFala').lastElementChild.textContent = 'Ouvindo. Toque para parar'; escuta(); };
 $('meu').onclick = async () => { if (!liga?.ligado) return; frente = !frente; const velho = fluxo; passo++; velho?.getTracks().forEach((t) => t.stop()); fluxo = null; const k = liga; camera(); const z = setInterval(() => { if (liga !== k) return clearInterval(z); if (fluxo) { clearInterval(z); k.fluxo = fluxo; k.camera(fluxo.getVideoTracks()[0]); } }, 80); };
 document.addEventListener('visibilitychange', async () => { if (document.hidden || !liga) return; liga.acorda?.(); v.play().catch(() => {}); $('cVideo').play().catch(() => {}); try { tela = await navigator.wakeLock?.request('screen'); } catch {} });
 const doLink = () => { const m = /^#c=([a-z0-9]{30,40})$/.exec(location.hash); if (m && !liga) abreChamada(m[1]); }; addEventListener('hashchange', doLink); addEventListener('pagehide', () => liga?.diz({ t: 'tchau' }));
