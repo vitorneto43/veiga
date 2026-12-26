@@ -32,11 +32,14 @@ const norma = (v) => { let s = 0; for (const x of v) s += x * x; s = Math.sqrt(s
 export function espelha(L) { const r = new Float32Array(L.length); for (let o = 0; o < L.length; o += N) { for (let p = 0; p < 119; p++) { const q = p >= 40 && p < 61 ? p + 21 : p >= 61 && p < 82 ? p - 21 : p; r[o + q * 2] = 1 - L[o + p * 2]; r[o + q * 2 + 1] = L[o + p * 2 + 1]; } } return r; }
 // Junta o que a rede já sabe com o que foi ensinado neste aparelho
 export class Classificador {
-  constructor(rede, nomes, op = {}) { this.rede = rede; this.nomes = nomes; this.ens = []; this.usaRede = op.usaRede ?? true; this.lim = op.lim ?? .45; this.dif = op.dif ?? .06; this.canhoto = op.canhoto ?? true; }
+  constructor(rede, nomes, op = {}) { this.rede = rede; this.nomes = nomes; this.ens = []; this.usaRede = op.usaRede ?? true; this.libras = null; this.usaLibras = false; this.asp = 1; this.lim = op.lim ?? .45; this.dif = op.dif ?? .06; this.canhoto = op.canhoto ?? true; }
   ensina(palavra, e) { this.ens.push({ palavra, e: norma(e) }); }
   ver(L) { const r = this._ver(L); if (!this.canhoto || r?.certeza >= .5) return r; const q = this._ver(espelha(L)); return q && q.certeza > (r?.certeza ?? 0) + .1 ? q : r; }
+  // os 4 sinais mais parecidos, para a pessoa escolher quando ele não tem certeza
+  palpites(L, quantos = 4) { if (!this.usaLibras || !this.libras) return []; const m = new Map(); for (const [M, menos] of [[L, 0], [espelha(L), .08]]) this.libras.le(M, this.rede.roda(M).e, this.asp).r.forEach((v, i) => { if (v - menos > (m.get(i) ?? -1)) m.set(i, v - menos); }); return [...m].sort((a, b) => b[1] - a[1]).slice(0, quantos).filter((x) => x[1] > .3).map((x) => this.libras.sinais[x[0]]); }
   _ver(L) {
     const { p, e } = this.rede.roda(L), r = []; if (this.usaRede) { let k = 0; for (let i = 1; i < p.length; i++) if (p[i] > p[k]) k = i; r.push({ palavra: this.nomes[k], certeza: p[k], fonte: 'rede' }); }
+    if (this.usaLibras && this.libras) { const b = this.libras.le(L, e, this.asp); if (b.palavra && b.certeza >= .5) r.push({ palavra: b.palavra, certeza: b.certeza, fonte: 'rede' }); }
     if (this.ens.length) {
       const q = norma(e), m = new Map(); for (const x of this.ens) { let s = 0; for (let i = 0; i < 384; i++) s += q[i] * x.e[i]; if (!m.has(x.palavra)) m.set(x.palavra, []); m.get(x.palavra).push(s); }
       const l = [...m].map(([w, s]) => { s.sort((a, b) => b - a); const k = Math.min(3, s.length); return [w, s.slice(0, k).reduce((a, b) => a + b, 0) / k]; }).sort((a, b) => b[1] - a[1]), [w, s] = l[0], d = l[1] ? s - l[1][1] : 1;

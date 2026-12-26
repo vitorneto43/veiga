@@ -11,9 +11,16 @@ export const OSSOS = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,1
 let H, P, ultimo = 0;
 export async function abre(diz) {
   const v = await import(CDN + '/vision_bundle.mjs'), fs = await v.FilesetResolver.forVisionTasks(CDN + '/wasm');
-  const cria = async (K, m, o) => { let e; for (const delegate of ['GPU', 'CPU']) try { return await K.createFromOptions(fs, { baseOptions: { modelAssetPath: G + m, delegate }, runningMode: 'VIDEO', ...o }); } catch (x) { e = x; } throw e; };
-  diz('Baixando o olhar das mãos'); H = await cria(v.HandLandmarker, 'hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', { numHands: 4, minHandDetectionConfidence: .4, minHandPresenceConfidence: .4, minTrackingConfidence: .4 });
-  diz('Baixando o olhar do corpo'); P = await cria(v.PoseLandmarker, 'pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task', { numPoses: 2 });
+  const pega = async (m, nome) => {
+    const g = await globalThis.caches?.open('csl-olhar').catch(() => null), ja = await g?.match(G + m).catch(() => null); if (ja) return new Uint8Array(await ja.arrayBuffer());
+    const r = await fetch(G + m); if (!r.ok) throw new Error('baixar ' + m); const tot = +r.headers.get('content-length') || 0, l = r.body.getReader(), p = []; let n = 0;
+    for (;;) { const { done, value } = await l.read(); if (done) break; p.push(value); n += value.length; if (tot) diz(nome + ': ' + Math.round(100 * n / tot) + '%'); }
+    const b = new Uint8Array(n); let o = 0; for (const x of p) { b.set(x, o); o += x.length; } g?.put(G + m, new Response(b)).catch(() => {}); return b;
+  };
+  const cria = async (K, m, o) => { let e; for (const delegate of ['GPU', 'CPU']) try { return await K.createFromOptions(fs, { baseOptions: { modelAssetBuffer: m, delegate }, runningMode: 'VIDEO', ...o }); } catch (x) { e = x; } throw e; };
+  diz('Preparando'); const maos = pega('hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', 'Preparando'), corpo = pega('pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task', 'Quase pronto'); corpo.catch(() => {});
+  H = await cria(v.HandLandmarker, await maos, { numHands: 4, minHandDetectionConfidence: .4, minHandPresenceConfidence: .4, minTrackingConfidence: .4 });
+  P = await cria(v.PoseLandmarker, await corpo, { numPoses: 2 });
 }
 export async function gente(n) { await Promise.all([H.setOptions({ numHands: n * 2 }), P.setOptions({ numPoses: n })]); }
 const d = (a, b, asp) => Math.hypot((a.x - b.x) * asp, a.y - b.y);

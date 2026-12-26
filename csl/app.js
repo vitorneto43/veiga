@@ -1,8 +1,8 @@
-import * as V from './visao.js?v=1';
+import * as V from './visao.js?v=2';
 const $ = (i) => document.getElementById(i), E = (t, p = {}, ...f) => { const e = Object.assign(document.createElement(t), p); e.append(...f); return e; };
 const v = $('v'), c = $('c'), g = c.getContext('2d'), N = 238, LADO = ['a', 'b'];
-const LINGUAS = [['asl', 'Americana'], ['libras', 'Libras (Brasil)'], ['lsm', 'Mexicana'], ['lsa', 'Argentina'], ['lse', 'Espanhola'], ['lgp', 'Portuguesa'], ['lsf', 'Francesa'], ['bsl', 'Britânica'], ['lis', 'Italiana'], ['dgs', 'Alemã'], ['isl', 'Indiana'], ['jsl', 'Japonesa'], ['outra', 'Outra']];
-let nomes = [], porNome = {}, ls = 'asl', lf = 'pt-BR', ens = [], olhos = null, modo = null, duas = true, frente = true, fluxo = null, voz = true, gravando = null, prova = null, passo = 0, tempoAv, conv = 0, filaN = 0;
+const LINGUAS = [['libras', 'Libras (Brasil)'], ['asl', 'Americana'], ['lsm', 'Mexicana'], ['lsa', 'Argentina'], ['lse', 'Espanhola'], ['lgp', 'Portuguesa'], ['lsf', 'Francesa'], ['bsl', 'Britânica'], ['lis', 'Italiana'], ['dgs', 'Alemã'], ['isl', 'Indiana'], ['jsl', 'Japonesa'], ['outra', 'Outra']];
+let nomes = [], porNome = {}, ls = 'libras', lf = 'pt-BR', ens = [], olhos = null, modo = null, duas = true, frente = true, fluxo = null, voz = true, gravando = null, prova = null, passo = 0, tempoAv, conv = 0, filaN = 0;
 const le = (k, d) => { try { return JSON.parse(localStorage['csl-' + k]) ?? d; } catch { return d; } }, poe = (k, x) => { try { localStorage['csl-' + k] = JSON.stringify(x); } catch {} };
 const avisa = (t, ms = 4500) => { $('av').textContent = t; $('av').hidden = false; clearTimeout(tempoAv); tempoAv = setTimeout(() => $('av').hidden = true, ms); };
 const est = (t) => { $('est').textContent = t || ''; };
@@ -14,20 +14,22 @@ let memoria = [], idM = 1; const db = async (f, m = 'readwrite') => { const b = 
 const todos = async () => (await db((s) => s.getAll(), 'readonly')) ?? memoria;
 const junta = async (x) => { const r = await db((s) => s.add(x)); if (r === null) memoria.push({ ...x, id: idM++ }); return r; };
 const tira = async (id) => { await db((s) => s.delete(id)); memoria = memoria.filter((x) => x.id !== id); };
-async function recarrega() { ens = (await todos()).filter((x) => x.lingua === ls); w.postMessage({ tipo: 'ajusta', usaRede: ls === 'asl', ensinados: ens.map((x) => ({ palavra: x.palavra, e: x.e })) }); pintaEns(); }
+async function recarrega() { ens = (await todos()).filter((x) => x.lingua === ls); w.postMessage({ tipo: 'ajusta', usaRede: ls === 'asl', usaLibras: ls === 'libras', ensinados: ens.map((x) => ({ palavra: x.palavra, e: x.e })) }); pintaEns(); }
 
 /* ---------- trabalhador ---------- */
-const w = new Worker('trabalho.js?v=1', { type: 'module' }), esperas = new Map(); let idA = 0; let motorOk; const motor = new Promise((k) => motorOk = k);
+const w = new Worker('trabalho.js?v=2', { type: 'module' }), esperas = new Map(); let idA = 0; let motorOk; const motor = new Promise((k) => motorOk = k);
 w.onmessage = ({ data: m }) => {
   if (m.tipo === 'pronto') motorOk(true); else if (m.tipo === 'erro') { motorOk(false); avisa('O tradutor não carregou. Confira a internet e abra a página de novo.', 9000); }
-  else if (m.tipo === 'aprendeu' || m.tipo === 'fechou') { esperas.get(m.id)?.(m); esperas.delete(m.id); } else if (m.tipo === 'fila') filaN = m.n; else if (m.tipo === 'frase') chegou(m);
+  else if (m.tipo === 'aprendeu' || m.tipo === 'fechou') { esperas.get(m.id)?.(m); esperas.delete(m.id); } else if (m.tipo === 'semlibras') avisa('Os sinais de Libras não carregaram. Confira a internet e abra a página de novo.', 9000); else if (m.tipo === 'fila') filaN = m.n; else if (m.tipo === 'frase') chegou(m);
 }; w.onerror = () => { motorOk(false); avisa('Este navegador não consegue rodar o tradutor. Tente no Chrome ou no Safari atualizado.', 9000); };
 const pede = (m) => new Promise((k) => { const id = ++idA; esperas.set(id, k); w.postMessage({ ...m, id }); });
 
 /* ---------- câmera e vídeo ---------- */
+let solta = false; function destrava() { if (solta || !window.speechSynthesis) return; solta = true; try { const u = new SpeechSynthesisUtterance('.'); u.volume = 0; u.lang = lf; speechSynthesis.speak(u); } catch {} }
+let abrindo; const abreOlhos = () => abrindo ??= V.abre((t) => { if (!olhos && !$('est').dataset.fixo) est(t + '. Só demora na primeira vez.'); }).then(() => { olhos = true; }).catch((e) => { abrindo = null; throw e; });
 async function prepara() {
-  est('Abrindo o tradutor'); $('ini').hidden = true; try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch {}
-  if (!olhos) { try { await V.abre((t) => est(t + '. Só demora na primeira vez.')); olhos = true; } catch (e) { console.error(e); est(''); $('ini').hidden = false; avisa('Não consegui baixar o leitor de mãos. Confira a internet e tente de novo.', 8000); return false; } }
+  est('Abrindo o tradutor'); $('ini').hidden = true; 
+  if (!olhos) { try { await abreOlhos(); } catch (e) { console.error(e); est(''); $('ini').hidden = false; avisa('Não consegui baixar o leitor de mãos. Confira a internet e tente de novo.', 8000); return false; } }
   if (!await motor) return false; await V.gente(duas ? 2 : 1); return true;
 }
 const medida = () => { c.width = v.videoWidth; c.height = v.videoHeight; };
@@ -35,10 +37,10 @@ async function camera() {
   if (!navigator.mediaDevices?.getUserMedia) return avisa('Este navegador não abre a câmera. Tente no Chrome ou no Safari.');
   try { fluxo = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: frente ? 'user' : 'environment', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } } }); }
   catch (e) { $('ini').hidden = false; est(''); return avisa(e.name === 'NotAllowedError' ? 'A câmera está bloqueada. Permita nas configurações do navegador e tente de novo.' : 'Não consegui abrir a câmera.', 7000); }
-  v.src = ''; v.srcObject = fluxo; v.muted = true; await v.play(); $('palco').classList.toggle('esp', frente); if (!await prepara()) return para(); medida(); modo = 'camera'; $('ctl').hidden = false; $('bVira').hidden = $('bGente').hidden = false; w.postMessage({ tipo: 'zera' }); V.esquece(); est(''); const eu = ++passo; let ult = -1;
+  v.src = ''; v.srcObject = fluxo; v.muted = true; await v.play(); $('palco').classList.toggle('esp', frente); if (!await prepara()) return para(); medida(); modo = 'camera'; $('ctl').hidden = false; $('bVira').hidden = $('bGente').hidden = false; w.postMessage({ tipo: 'zera', asp: v.videoWidth / v.videoHeight }); V.esquece(); est(''); const eu = ++passo; let ult = -1;
   const laco = () => { if (eu !== passo) return; if (v.readyState >= 2 && v.currentTime !== ult) { ult = v.currentTime; quadro(performance.now()); } requestAnimationFrame(laco); }; laco();
 }
-function para() { passo++; modo = null; fluxo?.getTracks().forEach((t) => t.stop()); fluxo = null; v.pause(); v.srcObject = null; v.removeAttribute('src'); v.load(); v.controls = false; g.clearRect(0, 0, c.width, c.height); $('ctl').hidden = true; $('ini').hidden = false; $('palco').classList.remove('esp'); est(''); legenda(0); legenda(1); if (gravando) { gravando.fim?.(null); gravando = null; } w.postMessage({ tipo: 'zera' }); }
+function para() { passo++; modo = null; fluxo?.getTracks().forEach((t) => t.stop()); fluxo = null; v.pause(); v.srcObject = null; v.removeAttribute('src'); v.load(); v.controls = false; $('fimV').hidden = true; g.clearRect(0, 0, c.width, c.height); $('ctl').hidden = true; $('ini').hidden = false; $('palco').classList.remove('esp'); est(''); legenda(0); legenda(1); if (gravando) { gravando.fim?.(null); gravando = null; } w.postMessage({ tipo: 'zera' }); }
 function quadro(t) {
   let r; try { r = V.olha(v, v.videoWidth, v.videoHeight); } catch (e) { console.error(e); return []; }
   desenha(g, r, c.width, c.height);
@@ -52,18 +54,30 @@ const COR = ['#5b8bff', '#ff5fa2'];
 function desenha(g, r, W, H) {
   g.clearRect(0, 0, W, H); const e = Math.max(2, W / 220); for (const { quem, p } of r) { g.strokeStyle = g.fillStyle = COR[quem]; g.lineWidth = e; g.lineCap = 'round'; for (const b of [40, 61]) { if (p[b * 2] !== p[b * 2]) continue; g.beginPath(); for (const [i, j] of V.OSSOS) { g.moveTo(p[(b + i) * 2] * W, p[(b + i) * 2 + 1] * H); g.lineTo(p[(b + j) * 2] * W, p[(b + j) * 2 + 1] * H); } g.stroke(); } }
 }
+// O vídeo toca e é lido ao mesmo tempo. No fim, dá para ver de novo com a legenda e a voz no lugar certo.
+let arquivo = null, leu = 0; const quadroNovo = (f) => v.requestVideoFrameCallback ? v.requestVideoFrameCallback((_, m) => f(m.mediaTime)) : requestAnimationFrame(() => f(v.currentTime));
 async function video(f) {
-  v.srcObject = null; v.src = URL.createObjectURL(f); v.muted = true; $('ini').hidden = true;
+  if (arquivo) URL.revokeObjectURL(arquivo); v.srcObject = null; v.src = arquivo = URL.createObjectURL(f); v.muted = true; v.loop = false; $('ini').hidden = true; $('fimV').hidden = true; $('palco').classList.remove('esp');
   try { await new Promise((k, n) => { v.onloadeddata = k; v.onerror = n; v.load(); }); } catch { para(); return avisa('Não consegui abrir este vídeo. Tente em MP4.'); }
-  if (!await prepara()) return para(); medida(); modo = 'video'; $('ctl').hidden = false; $('bVira').hidden = $('bGente').hidden = true; w.postMessage({ tipo: 'zera' }); V.esquece(); linhas = []; const eu = ++passo, D = v.duration, fala = voz; calado = true; let vi = 0;
-  const vai = (t) => new Promise((k) => { const z = setTimeout(k, 3000); v.onseeked = () => { clearTimeout(z); k(); }; v.currentTime = t; });
-  for (let t = 0; t < D; t += 1 / 24) { await vai(t); if (eu !== passo) { calado = false; return; } if (quadro(t * 1000).length) vi++; est('Lendo o vídeo: ' + Math.round(100 * t / D) + '%'); while (filaN > 200 && eu === passo) await new Promise((k) => setTimeout(k, 50)); }
-  est('Traduzindo'); await pede({ tipo: 'fecha', t: D * 1000 }); calado = false; if (eu !== passo) return;
-  est(linhas.length ? '' : vi ? 'Vi a pessoa, mas não reconheci nenhum sinal que eu sei' : 'Não encontrei ninguém neste vídeo'); g.clearRect(0, 0, c.width, c.height); v.currentTime = 0; v.controls = true;
-  const l = linhas.slice().sort((a, b) => a.de - b.de); let dito = new Set(); v.onseeked = () => { dito = new Set(l.filter((x) => x.de < v.currentTime * 1000 - 300)); };
-  const laco = () => { if (eu !== passo) return; const t = v.currentTime * 1000; for (const q of [0, 1]) { const x = l.filter((x) => x.quem === q && t >= x.de && t < x.ate + 1800).pop(); legenda(q, x?.txt, true); } if (!v.paused) for (const x of l) if (t >= x.ate && !dito.has(x)) { dito.add(x); diz(x.txt, x.quem); } requestAnimationFrame(laco); }; laco(); v.play().catch(() => {});
+  if (!await prepara()) return para(); medida(); modo = 'video'; $('ctl').hidden = false; $('bVira').hidden = $('bGente').hidden = true; w.postMessage({ tipo: 'zera', asp: v.videoWidth / v.videoHeight }); V.esquece(); linhas = []; leu = 0; const eu = ++passo; let vi = 0, ult = -1, custo = 0, n = 0, lento = false;
+  est('Lendo o vídeo'); v.playbackRate = .5; v.currentTime = 0;
+  await new Promise((fim) => {
+    const z = setInterval(() => { if (eu !== passo || v.ended || lento) { clearInterval(z); fim(); } }, 150);
+    const vai = (t) => { if (eu !== passo) return; if (t !== ult && t >= ult) { ult = t; const a = performance.now(); if (quadro(t * 1000).length) vi++; custo = custo ? custo * .85 + (performance.now() - a) * .15 : performance.now() - a; // aparelho lento: o vídeo anda mais devagar, para não perder sinais
+      if (++n === 5 && custo > 120) { lento = true; v.pause(); return; } if (n % 8 === 0) { const q = Math.max(.25, Math.min(1, 1000 / (custo + 8) / 16)); if (Math.abs(q - v.playbackRate) > .08) v.playbackRate = q; } } if (!v.ended) quadroNovo(vai); };
+    quadroNovo(vai); v.play().catch(() => { avisa('Toque no vídeo para começar.', 9000); v.controls = true; });
+  });
+  // aparelho muito lento: para em cada quadro e espera a leitura
+  if (lento && eu === passo) { w.postMessage({ tipo: 'zera', asp: v.videoWidth / v.videoHeight }); V.esquece(); const D = v.duration; for (let t = 0; t < D; t += 1 / 12) { await new Promise((k) => { const z = setTimeout(k, 3000); v.onseeked = () => { clearTimeout(z); k(); }; v.currentTime = t; }); if (eu !== passo) return; if (quadro(t * 1000).length) vi++; est('Lendo o vídeo: ' + Math.round(100 * t / D) + '%. Aparelho lento, demora um pouco'); } v.onseeked = null; }
+  if (eu !== passo) return; await pede({ tipo: 'fecha', t: (v.duration || ult) * 1000 }); if (eu !== passo) return; g.clearRect(0, 0, c.width, c.height); legenda(0); legenda(1); linhas.sort((a, b) => a.de - b.de);
+  est(''); $('fimT').textContent = linhas.length ? linhas.map((x) => x.txt).join('. ') : !vi ? 'Não encontrei ninguém neste vídeo.' : leu ? 'Não tive certeza dos sinais. Veja os palpites.' : 'Vi a pessoa, mas não reconheci nenhum sinal que eu sei.'; $('bOuve').hidden = !linhas.length; $('bPal').hidden = !leu; $('fimV').hidden = false; v.playbackRate = 1;
 }
-let linhas = [], calado = false;
+function deNovo() {
+  const l = linhas, eu = ++passo, dito = new Set(); $('fimV').hidden = true; est(''); try { speechSynthesis.cancel(); } catch {} v.playbackRate = 1; v.currentTime = 0;
+  const laco = () => { if (eu !== passo) return; const t = v.currentTime * 1000; for (const q of [0, 1]) { const x = l.filter((x) => x.quem === q && t >= x.de && t < x.ate + 1800).pop(); legenda(q, x?.txt, true); } for (const x of l) if (t >= x.ate - 60 && !dito.has(x)) { dito.add(x); diz(x.txt, x.quem); } if (v.ended) { for (const x of l) if (!dito.has(x)) diz(x.txt, x.quem); legenda(0); legenda(1); $('fimV').hidden = false; return; } requestAnimationFrame(laco); };
+  v.play().then(() => laco()).catch(() => { $('fimV').hidden = false; });
+}
+let linhas = [];
 const apaga = [0, 0]; function legenda(q, t, fica) { const e = $('l' + q); if (!t) { e.hidden = true; return; } e.textContent = t; e.hidden = false; e.classList.toggle('so', $('l' + (1 - q)).hidden); clearTimeout(apaga[q]); if (!fica) apaga[q] = setTimeout(() => e.hidden = true, 6000); }
 
 /* ---------- chegou uma frase ---------- */
@@ -72,22 +86,35 @@ function chegou(m) {
   const t = m.sinais.map((x) => mostra(x.palavra)).join(' ');
   if (!m.fim) { if (modo === 'camera' && t) legenda(m.quem, t + '…'); return; }
   if (prova) { corrige(m); return; }
-  if (t && ultimaF[m.quem]?.t === t && m.sinais.length === 1 && m.t - m.T * 1000 / 30 - ultimaF[m.quem].fim < 900) return; ultimaF[m.quem] = { t, fim: m.t };
-  if (!t) { if (modo === 'camera' && m.T > 30) { legenda(m.quem, 'Não entendi'); } return; }
-  const dur = m.T * 1000 / 30; if (modo === 'video') linhas.push({ quem: m.quem, txt: t, de: m.t - dur, ate: m.t }); else legenda(m.quem, t);
-  balao(m.quem, m.sinais); if (!calado) diz(t, m.quem);
+  if (t && ultimaF[m.quem]?.t === t && m.sinais.length === 1 && m.t - m.T * 1000 / 30 - ultimaF[m.quem].fim < 1700) return; ultimaF[m.quem] = { t, fim: m.t };
+  if (!t) { if (m.palpites) palpite(m); else if (modo === 'camera' && m.T > 30) legenda(m.quem, 'Não entendi'); return; }
+  const dur = m.T * 1000 / 30; if (modo === 'video') linhas.push({ quem: m.quem, txt: t, de: m.t - dur, ate: m.t }); legenda(m.quem, t);
+  balao(m.quem, m.sinais); diz(t, m.quem);
+}
+// não teve certeza: mostra os mais parecidos. Quem toca no certo ensina o aparelho
+function palpite(m) {
+  leu++; if (modo === 'camera') { $('conv').querySelector('li.pal')?.remove(); legenda(m.quem, 'Não tenho certeza'); } else if ($('conv').querySelectorAll('li.pal').length > 5) return;
+  const li = E('li', { className: 'pal ' + LADO[m.quem] }), p = E('div', { className: 'w' }), dur = m.T * 1000 / 30, ins = modo === 'video', x = { L: m.tudo };
+  const certo = async (t, b) => { li.className = LADO[m.quem]; li.firstChild.textContent = m.quem ? 'Pessoa da direita' : 'Pessoa da esquerda'; p.replaceChildren(E('span', { textContent: t })); diz(t, m.quem); if (ins) { linhas.push({ quem: m.quem, txt: t, de: m.t - dur, ate: m.t }); linhas.sort((a, b) => a.de - b.de); $('fimT').textContent = linhas.map((x) => x.txt).join('. '); $('bOuve').hidden = false; } };
+  for (const t of m.palpites) { const b = E('button', { type: 'button', textContent: t }); b.onclick = async () => { await certo(t); await aprende(t, m.tudo); }; p.append(b); }
+  const o = E('button', { type: 'button', textContent: 'Outro', className: 'du' }); o.onclick = () => corrigir(o, x, certo); p.append(o); li.append(E('small', { textContent: 'Não tenho certeza. Foi um destes? Toque para ensinar.' }), p); poeLi(li);
 }
 function balao(q, s) {
   const p = E('div', { className: 'w' }); for (const x of s) { const b = E('button', { type: 'button', textContent: mostra(x.palavra), className: x.certeza < .55 ? 'du' : '', title: 'Corrigir' }); b.onclick = () => corrigir(b, x); p.append(b); }
   poeLi(E('li', { className: LADO[q] }, E('small', { textContent: q ? 'Pessoa da direita' : 'Pessoa da esquerda' }), p));
 }
 function poeLi(l) { $('conv').querySelector('.vazio')?.remove(); $('conv').prepend(l); while ($('conv').children.length > 80) $('conv').lastChild.remove(); conv++; }
-function corrigir(b, x) {
+function corrigir(b, x, certo) {
   const li = b.closest('li'); li.querySelector('form')?.remove(); const i = E('input', { placeholder: 'O que era?', maxLength: 40, ariaLabel: 'Palavra certa' }), f = E('form', {}, i, E('button', { textContent: 'Ensinar' })); li.append(f); i.focus();
-  f.onsubmit = async (e) => { e.preventDefault(); const p = i.value.trim().toLowerCase(); if (!p) return; await aprende(p, x.L); b.textContent = p; b.className = ''; f.remove(); avisa('Aprendi: “' + p + '”.'); };
+  f.onsubmit = async (e) => { e.preventDefault(); const p = i.value.trim().toLowerCase(); if (!p) return; await aprende(p, x.L); if (certo) certo(p); else { b.textContent = p; b.className = ''; } f.remove(); avisa('Aprendi: “' + p + '”.'); };
 }
 let vozes = []; const lv = () => { vozes = window.speechSynthesis?.getVoices() || []; }; lv(); window.speechSynthesis?.addEventListener?.('voiceschanged', lv);
-function diz(t, q) { if (!voz || !window.speechSynthesis) return; const u = new SpeechSynthesisUtterance(t), l = vozes.filter((x) => x.lang.replace('_', '-').startsWith(lf.slice(0, 2))); u.lang = lf; const z = l.filter((x) => x.lang.replace('_', '-') === lf); const k = z.length ? z : l; if (k.length) u.voice = k[q % k.length]; u.pitch = q ? 1.25 : .9; speechSynthesis.speak(u); }
+const RUINS = /eddy|reed|rocko|grandma|grandpa|flo\b|sandy|shelley/i; let mudo = false;
+function diz(t, q, tenta = 0) {
+  if (!voz || !window.speechSynthesis) return; const u = new SpeechSynthesisUtterance(t), l = vozes.filter((x) => x.lang.replace('_', '-').startsWith(lf.slice(0, 2)) && !RUINS.test(x.name)), z = l.filter((x) => x.lang.replace('_', '-') === lf), k = z.length ? z : l; u.lang = lf; if (k.length && !tenta) u.voice = k[q % k.length]; u.pitch = q ? 1.25 : .9; let foi = false; u.onstart = () => { foi = true; };
+  try { speechSynthesis.resume(); speechSynthesis.speak(u); } catch { return; }
+  setTimeout(() => { if (foi || speechSynthesis.speaking && tenta === 0 && speechSynthesis.pending) return; if (!tenta) { speechSynthesis.cancel(); diz(t, q, 1); } else if (!mudo) { mudo = true; avisa('A voz não saiu. Aumente o volume e toque em Ouvir.', 7000); } }, 3000);
+}
 
 /* ---------- ensinar ---------- */
 const cod = (L) => { const a = new Int16Array(L.length); for (let i = 0; i < L.length; i++) a[i] = L[i] === L[i] ? Math.max(-32767, Math.min(32767, Math.round(L[i] * 10000))) : -32768; return a; }, dec = (a) => Float32Array.from(a, (x) => x === -32768 ? NaN : x / 10000);
@@ -102,8 +129,9 @@ async function grava(palavra) {
   if (s < 0 || f - s < 5) return avisa('Não vi as suas mãos. Chegue um pouco para trás e tente de novo.');
   await aprende(palavra, regular(q.slice(Math.max(0, s - 1), f + 2))); const k = ens.filter((x) => x.palavra === palavra).length; avisa(k < 3 ? `Gravado ${k} de 3. Grave de novo para ele acertar mais.` : `Pronto: “${palavra}” tem ${k} gravações.`); $('iE').value = palavra;
 }
+const REAIS = ['acontecer', 'aluno', 'amarelo', 'América', 'aproveitar', 'bala', 'banco', 'banheiro', 'barulho', 'cinco', 'conhecer', 'espelho', 'esquina', 'filho', 'maçã', 'medo', 'ruim', 'sapo', 'vacina', 'vontade'];
 function pintaEns() {
-  $('sabe').textContent = (ls === 'asl' ? 'Já vem com 250 sinais da língua americana. ' : 'Esta língua ainda está vazia: ensine os primeiros sinais. ') + (ens.length ? '' : 'Três gravações de cada sinal já bastam para testar.'); const m = new Map(); for (const x of ens) m.set(x.palavra, [...(m.get(x.palavra) || []), x]);
+  $('sabe').textContent = (ls === 'asl' ? 'Já vem com 250 sinais da língua americana. ' : ls === 'libras' ? 'Fala sozinho estes 20 sinais: ' + REAIS.join(', ') + '. Conhece mais 214 do dia a dia, como oi, obrigado e ajudar, mas neles só dá palpites: toque no certo e ele aprende. ' : 'Esta língua ainda está vazia: ensine os primeiros sinais. ') + (ens.length ? '' : 'Três gravações de cada sinal já bastam para testar.'); const m = new Map(); for (const x of ens) m.set(x.palavra, [...(m.get(x.palavra) || []), x]);
   $('ens').replaceChildren(...[...m].sort().map(([p, l]) => { const a = E('button', { textContent: 'Ver' }), b = E('button', { textContent: 'Gravar' }), d = E('button', { textContent: 'Apagar' }); a.onclick = () => sinaliza(p); b.onclick = () => grava(p); d.onclick = async () => { if (d.dataset.ok) { for (const x of l) await tira(x.id); recarrega(); } else { d.dataset.ok = 1; d.textContent = 'Apagar mesmo?'; setTimeout(() => { delete d.dataset.ok; d.textContent = 'Apagar'; }, 3000); } }; return E('li', {}, E('b', { textContent: p }, E('small', { textContent: l.length + (l.length > 1 ? ' gravações' : ' gravação') })), a, b, d); }));
 }
 const b64 = (a) => { const u = new Uint8Array(a.buffer, a.byteOffset, a.byteLength); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); }, un = (s) => Uint8Array.from(atob(s), (x) => x.charCodeAt(0)).buffer;
@@ -138,19 +166,21 @@ $('fT').onsubmit = (e) => { e.preventDefault(); ouvinte($('iT').value); $('iT').
 
 /* ---------- teste de acerto ---------- */
 const COMUNS = ['hello', 'thankyou', 'please', 'yes', 'no', 'drink', 'mom', 'dad', 'home', 'water', 'happy', 'sad', 'dog', 'cat', 'book', 'milk', 'apple', 'sleep', 'airplane', 'bird'];
-function proximo() { const l = [...new Set([...ens.map((x) => x.palavra), ...(ls === 'asl' ? COMUNS : [])])].filter((x) => x !== prova.alvo || prova.n === 0); prova.alvo = l[Math.floor(Math.random() * l.length)]; $('pede').replaceChildren('Faça o sinal: ', E('b', { textContent: mostra(prova.alvo) + (porNome[prova.alvo] && lf === 'pt-BR' ? ` (${porNome[prova.alvo][2]})` : '') })); $('nota').textContent = prova.n ? `Acertos: ${prova.ok} de ${prova.n}` : ''; }
+function proximo() { const l = [...new Set([...ens.map((x) => x.palavra), ...(ls === 'asl' ? COMUNS : ls === 'libras' ? REAIS : [])])].filter((x) => x !== prova.alvo || prova.n === 0); prova.alvo = l[Math.floor(Math.random() * l.length)]; $('pede').replaceChildren('Faça o sinal: ', E('b', { textContent: mostra(prova.alvo) + (porNome[prova.alvo] && lf === 'pt-BR' ? ` (${porNome[prova.alvo][2]})` : '') })); $('nota').textContent = prova.n ? `Acertos: ${prova.ok} de ${prova.n}` : ''; }
 function corrige(m) { if (m.T < 8 || prova.vez) return; prova.vez = 1; const s = m.sinais.map((x) => x.palavra), ok = s.includes(prova.alvo); prova.n++; prova.ok += ok; prova.l.push({ pedido: prova.alvo, entendeu: s.join(' '), ok }); legenda(m.quem, ok ? '✓ ' + mostra(prova.alvo) : s.length ? '✗ entendi ' + s.map(mostra).join(' ') : '✗ não entendi'); const p = prova; setTimeout(() => { if (prova === p) { proximo(); p.vez = 0; } }, 1500); }
-$('bProva').onclick = async () => { if (ls !== 'asl' && new Set(ens.map((x) => x.palavra)).size < 2) return avisa('Ensine pelo menos 2 sinais nesta língua antes do teste.'); if (modo !== 'camera') { await camera(); if (modo !== 'camera') return; } prova = { n: 0, ok: 0, l: [], alvo: '' }; $('prova').hidden = false; $('bProva').hidden = true; $('palco').scrollIntoView({ block: 'start' }); proximo(); $('palco').after($('prova')); };
+$('bProva').onclick = async () => { if (ls !== 'asl' && ls !== 'libras' && new Set(ens.map((x) => x.palavra)).size < 2) return avisa('Ensine pelo menos 2 sinais nesta língua antes do teste.'); if (modo !== 'camera') { await camera(); if (modo !== 'camera') return; } prova = { n: 0, ok: 0, l: [], alvo: '' }; $('prova').hidden = false; $('bProva').hidden = true; $('palco').scrollIntoView({ block: 'start' }); proximo(); $('palco').after($('prova')); };
 $('bPula').onclick = () => proximo(); $('bPara').onclick = () => { const p = prova; prova = null; $('prova').hidden = true; $('bProva').hidden = false; if (!p.n) { $('nota').textContent = ''; return; } const er = p.l.filter((x) => !x.ok).map((x) => `${mostra(x.pedido)}${x.entendeu ? ' → ' + x.entendeu.split(' ').map(mostra).join(' ') : ''}`); $('nota').textContent = `Resultado: ${p.ok} de ${p.n} (${Math.round(100 * p.ok / p.n)}%).` + (er.length ? ' Errou: ' + er.join(', ') + '.' : ''); $('nota').scrollIntoView({ block: 'center' }); const h = le('provas', []); h.push({ quando: Date.now(), lingua: ls, ok: p.ok, n: p.n, l: p.l }); poe('provas', h.slice(-50)); };
 
 /* ---------- botões ---------- */
-$('bCam').onclick = camera; $('arq').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) video(f); }; $('bFecha').onclick = () => { if (prova) $('bPara').click(); para(); };
+$('bCam').onclick = () => { destrava(); camera(); }; $('bDeNovo').onclick = deNovo; $('bPal').onclick = () => $('conv').scrollIntoView({ block: 'center', behavior: 'smooth' }); $('bOuve').onclick = () => { try { speechSynthesis.cancel(); } catch {} mudo = false; for (const x of linhas) diz(x.txt, x.quem); }; $('bOutro').onclick = () => { destrava(); $('arq').click(); };
+// enquanto a pessoa escolhe o vídeo, o leitor já vai sendo aberto
+$('arq').addEventListener('click', () => { destrava(); $('est').dataset.fixo = 1; abreOlhos().catch(() => {}).finally(() => delete $('est').dataset.fixo); }); $('arq').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; delete $('est').dataset.fixo; if (f) video(f); }; $('bFecha').onclick = () => { if (prova) $('bPara').click(); para(); };
 $('bVira').onclick = () => { frente = !frente; passo++; fluxo?.getTracks().forEach((t) => t.stop()); camera(); }; $('bGente').onclick = async () => { duas = !duas; $('bGente').textContent = duas ? 'Uma pessoa' : 'Duas pessoas'; poe('duas', duas); await V.gente(duas ? 2 : 1); V.esquece(); };
 $('bVoz').onclick = () => { voz = !voz; $('bVoz').textContent = voz ? 'Voz ligada' : 'Voz desligada'; $('bVoz').setAttribute('aria-pressed', voz); poe('voz', voz); if (!voz) try { speechSynthesis.cancel(); } catch {} };
 $('fE').onsubmit = (e) => { e.preventDefault(); const p = $('iE').value.trim().toLowerCase(); if (!p) return avisa('Escreva a palavra do sinal primeiro.'); grava(p); };
 $('bExp').onclick = async () => { const t = await todos(); if (!t.length) return avisa('Ainda não há sinais ensinados para guardar.'); const a = E('a', { href: URL.createObjectURL(new Blob([JSON.stringify({ csl: 1, sinais: t.map((x) => ({ lingua: x.lingua, palavra: x.palavra, e: b64(x.e), clipe: b64(x.clipe), quando: x.quando })) })], { type: 'application/json' })), download: 'csl-sinais.json' }); a.click(); };
 $('imp').onchange = async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const j = JSON.parse(await f.text()); if (j.csl !== 1) throw 0; const ja = new Set((await todos()).map((x) => x.lingua + x.palavra + x.quando)); let n = 0; for (const x of j.sinais) { const y = { lingua: String(x.lingua), palavra: String(x.palavra).slice(0, 40), e: new Float32Array(un(x.e)), clipe: new Int16Array(un(x.clipe)), quando: +x.quando }; if (y.e.length !== 384 || y.clipe.length % N || !LINGUAS.some((l) => l[0] === y.lingua)) throw 0; if (!ja.has(y.lingua + y.palavra + y.quando)) { await junta(y); n++; } } await recarrega(); avisa(n ? n + ' gravações novas.' : 'Esses sinais já estavam aqui.'); } catch { avisa('Este arquivo não é de sinais do CSL.'); } };
-$('ls').append(...LINGUAS.map(([i, n]) => E('option', { value: i, textContent: n }))); $('ls').value = ls = le('ls', 'asl'); if (!$('ls').value) $('ls').value = ls = 'asl'; $('lf').value = lf = le('lf', 'pt-BR'); voz = le('voz', true); duas = le('duas', true); $('bVoz').textContent = voz ? 'Voz ligada' : 'Voz desligada'; $('bGente').textContent = duas ? 'Uma pessoa' : 'Duas pessoas';
+$('ls').append(...LINGUAS.map(([i, n]) => E('option', { value: i, textContent: n }))); $('ls').value = ls = le('ls', 'libras'); if (!$('ls').value) $('ls').value = ls = 'libras'; $('lf').value = lf = le('lf', 'pt-BR'); voz = le('voz', true); duas = le('duas', true); $('bVoz').textContent = voz ? 'Voz ligada' : 'Voz desligada'; $('bGente').textContent = duas ? 'Uma pessoa' : 'Duas pessoas';
 $('ls').onchange = () => { ls = $('ls').value; poe('ls', ls); if (prova) $('bPara').click(); tocando++; $('sinal').hidden = true; recarrega(); }; $('lf').onchange = () => { lf = $('lf').value; poe('lf', lf); };
 addEventListener('pagehide', () => fluxo?.getTracks().forEach((t) => t.stop()));
 fetch('nomes.json?v=1').then((r) => r.json()).then((n) => { nomes = n; porNome = Object.fromEntries(n.map((x) => [x[0], x])); }); recarrega();
