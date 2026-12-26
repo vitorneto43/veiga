@@ -243,7 +243,7 @@ function chegouC(m) {
 let vozC = true, avisou = false; const pintaVozC = () => { $('cSom').textContent = vozC ? 'Voz ligada' : 'Voz desligada'; $('cSom').setAttribute('aria-pressed', vozC); };
 const filaV = []; let dizendo = false;
 function fala(t, l, pediu, n) {
-  if (!window.speechSynthesis) { recibo(n, 'muda'); avisa('Este navegador não tem voz. Abra o link no Chrome ou no Safari.', 9000); return; } if (!vozC && !pediu) return recibo(n, 'muda'); if (pediu) filaV.length = 0; filaV.push([t, l, n]); falando = 1; if (esc) { const r = esc; try { r.abort(); } catch {} setTimeout(proximaV, 350); } else proximaV();
+  if (!window.speechSynthesis) { recibo(n, 'muda'); avisa('Este navegador não tem voz. Abra o link no Chrome ou no Safari.', 9000); return; } if (!vozC && !pediu) return recibo(n, 'muda'); if (pediu) filaV.length = 0; filaV.push([t, l, n]); falando = 1; if (esc) { soltaEsc(); setTimeout(proximaV, 350); } else proximaV();
 }
 // no iPhone, depois do microfone o som sai baixinho no ouvido: pede a caixa de som
 const caixa = (t) => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch {} };
@@ -257,19 +257,26 @@ function proximaV() {
     setTimeout(() => { if (foi || fora || feito) return; fora = true; try { speechSynthesis.cancel(); } catch {} if (!k) return setTimeout(() => tenta(1), 500); recibo(n, 'muda'); mudaV('não começou'); segue(); }, 9000); setTimeout(() => { if (foi && !feito) { fora = true; segue(); } }, 14000 + t.length * 150); }; tenta(0);
 }
 function mudaV(e) { avisa(e === 'not-allowed' ? 'O celular só libera a voz depois de um toque. Toque na mensagem para ouvir.' : 'A voz deste celular não saiu (' + e + '). Aumente o volume e toque na mensagem para ouvir.', 12000); }
+// No Android, uma escuta cancelada antes de começar não avisa que acabou: solta na hora, sem esperar aviso
+function soltaEsc() { const r = esc; esc = null; if (!r) return; clearTimeout(r.z); clearTimeout(r.vig); r.solta?.(); r.onresult = r.onend = r.onaudiostart = r.onstart = r.onspeechstart = null; r.onerror = () => {}; try { r.abort(); } catch {} }
+const rotulo = (t) => { $('cFala').lastElementChild.textContent = t; }; let mudas = 0;
 function escuta() {
-  if (!ouvindo || esc || falando || !liga) return; const r = esc = new SR(); r.lang = lf; r.interimResults = true; r.continuous = false; let dito = '', erro = '', t0 = Date.now();
+  if (!ouvindo || esc || falando || !liga) return; rotulo('Ligando o microfone'); const r = esc = new SR(); r.lang = lf; r.interimResults = true; r.continuous = false; let dito = '', erro = '', t0 = Date.now();
   let foram = 0, palavras = [];
   // alguns celulares repetem o texto inteiro em cada resultado: junta sem duplicar
   const junta_ = (rs) => { let t = ''; for (const x of rs) { const y = x[0].transcript.trim(); if (!y) continue; t = !t || limpa(y).startsWith(limpa(t)) ? y : t + ' ' + y; } return t; };
   const solta_ = (ate) => { const p = palavras.slice(foram, ate).join(' '); foram = Math.max(foram, ate); if (p && !eco(p)) { envia(p, 'fala'); souDe('voz'); } };
-  r.onresult = (e) => { const t = junta_(e.results), fim = e.results[e.results.length - 1]?.isFinal; palavras = t.split(/\s+/).filter(Boolean); dito = t; clearTimeout(r.z); if (palavras.length - foram >= 7) solta_(palavras.length - 2); if (fim) solta_(palavras.length); else r.z = setTimeout(() => solta_(palavras.length), 1300); const resto = palavras.slice(foram).join(' '); if (resto && eco(resto)) return; linhaC(true, resto, true); liga?.diz({ t: 'parte', x: resto }); }; r.onerror = (e) => { erro = e.error; };
-  r.onend = () => { if (esc === r) esc = null; clearTimeout(r.z); solta_(palavras.length); linhaC(true, ''); liga?.diz({ t: 'parte', x: '' }); if (erro === 'not-allowed' || erro === 'service-not-allowed' || erro === 'audio-capture') { porque = erro; calaEscuta(); meuMic(false); return; } if (erro === 'network' || erro === 'language-not-supported') { if (++falhasE >= 3) { porque = erro; calaEscuta(); meuMic(false); return; } } else if (palavras.length) falhasE = 0; if (ouvindo) setTimeout(escuta, Date.now() - t0 < 700 ? 1500 : 120); };
-  r.onaudiostart = () => { if (!micOk) { porque = ''; meuMic(true); } };
-  try { r.start(); } catch { esc = null; calaEscuta(); }
+  r.solta = () => { solta_(palavras.length); linhaC(true, ''); liga?.diz({ t: 'parte', x: '' }); };
+  // vigia: se a escuta não começa ou para de dar notícia, troca por uma nova
+  const vigia = (ms) => { clearTimeout(r.vig); r.vig = setTimeout(() => { if (esc !== r) return; soltaEsc(); if (++mudas === 4) avisa('O microfone não está respondendo. Feche outros aplicativos que usam o microfone.', 9000); setTimeout(escuta, 400 * Math.min(mudas, 5)); }, ms); }; vigia(6000);
+  r.onstart = r.onspeechstart = () => vigia(20000);
+  r.onresult = (e) => { vigia(20000); mudas = 0; const t = junta_(e.results), fim = e.results[e.results.length - 1]?.isFinal; palavras = t.split(/\s+/).filter(Boolean); dito = t; clearTimeout(r.z); if (palavras.length - foram >= 7) solta_(palavras.length - 2); if (fim) solta_(palavras.length); else r.z = setTimeout(() => solta_(palavras.length), 1300); const resto = palavras.slice(foram).join(' '); if (resto && eco(resto)) return; linhaC(true, resto, true); liga?.diz({ t: 'parte', x: resto }); }; r.onerror = (e) => { erro = e.error; };
+  r.onend = () => { if (esc === r) esc = null; clearTimeout(r.z); clearTimeout(r.vig); solta_(palavras.length); linhaC(true, ''); liga?.diz({ t: 'parte', x: '' }); if (erro === 'not-allowed' || erro === 'service-not-allowed' || erro === 'audio-capture') { porque = erro; calaEscuta(); meuMic(false); return; } if (erro === 'network' || erro === 'language-not-supported') { if (++falhasE >= 3) { porque = erro; calaEscuta(); meuMic(false); return; } } else if (palavras.length) falhasE = 0; if (ouvindo) setTimeout(escuta, Date.now() - t0 < 700 ? 1500 : 120); };
+  r.onaudiostart = () => { vigia(20000); if (ouvindo) rotulo('Ouvindo. Toque para parar'); if (!micOk) { porque = ''; meuMic(true); } };
+  try { r.start(); } catch { soltaEsc(); setTimeout(escuta, 1500); }
 }
-let sozinha = false; function ligaEscuta() { if (ouvindo || !SR || !liga) return; sozinha = true; ouvindo = true; $('cFala').classList.add('on'); $('cFala').setAttribute('aria-pressed', true); $('cFala').lastElementChild.textContent = 'Ouvindo. Toque para parar'; escuta(); }
-function calaEscuta() { ouvindo = false; const r = esc; if (r) try { r.stop(); } catch {} $('cFala').classList.remove('on'); $('cFala').lastElementChild.textContent = 'Toque para falar'; $('cFala').setAttribute('aria-pressed', false); }
+let sozinha = false; function ligaEscuta() { if (ouvindo || !SR || !liga) return; sozinha = true; ouvindo = true; $('cFala').classList.add('on'); $('cFala').setAttribute('aria-pressed', true); rotulo('Ligando o microfone'); escuta(); }
+function calaEscuta() { ouvindo = false; soltaEsc(); $('cFala').classList.remove('on'); $('cFala').lastElementChild.textContent = 'Toque para falar'; $('cFala').setAttribute('aria-pressed', false); }
 function palpiteL(m) {
   if (!$('cPal').hidden && $('cPal').contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return; // está escrevendo a palavra do sinal anterior
   if (!liga.ligado) return;
