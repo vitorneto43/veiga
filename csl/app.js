@@ -1,0 +1,156 @@
+import * as V from './visao.js?v=1';
+const $ = (i) => document.getElementById(i), E = (t, p = {}, ...f) => { const e = Object.assign(document.createElement(t), p); e.append(...f); return e; };
+const v = $('v'), c = $('c'), g = c.getContext('2d'), N = 238, LADO = ['a', 'b'];
+const LINGUAS = [['asl', 'Americana'], ['libras', 'Libras (Brasil)'], ['lsm', 'Mexicana'], ['lsa', 'Argentina'], ['lse', 'Espanhola'], ['lgp', 'Portuguesa'], ['lsf', 'Francesa'], ['bsl', 'Britânica'], ['lis', 'Italiana'], ['dgs', 'Alemã'], ['isl', 'Indiana'], ['jsl', 'Japonesa'], ['outra', 'Outra']];
+let nomes = [], porNome = {}, ls = 'asl', lf = 'pt-BR', ens = [], olhos = null, modo = null, duas = true, frente = true, fluxo = null, voz = true, gravando = null, prova = null, passo = 0, tempoAv, conv = 0, filaN = 0;
+const le = (k, d) => { try { return JSON.parse(localStorage['csl-' + k]) ?? d; } catch { return d; } }, poe = (k, x) => { try { localStorage['csl-' + k] = JSON.stringify(x); } catch {} };
+const avisa = (t, ms = 4500) => { $('av').textContent = t; $('av').hidden = false; clearTimeout(tempoAv); tempoAv = setTimeout(() => $('av').hidden = true, ms); };
+const est = (t) => { $('est').textContent = t || ''; };
+const mostra = (w) => { const n = porNome[w]; return n ? n[lf === 'pt-BR' ? 1 : 2] : w; };
+
+/* ---------- guardado no aparelho ---------- */
+const banco = new Promise((k, n) => { const r = indexedDB.open('csl', 1); r.onupgradeneeded = () => r.result.createObjectStore('sinais', { keyPath: 'id', autoIncrement: true }); r.onsuccess = () => k(r.result); r.onerror = () => n(r.error); }).catch(() => null);
+let memoria = [], idM = 1; const db = async (f, m = 'readwrite') => { const b = await banco; if (!b) return null; return new Promise((k, n) => { const t = b.transaction('sinais', m), r = f(t.objectStore('sinais')); t.oncomplete = () => k(r.result); t.onerror = () => n(t.error); }); };
+const todos = async () => (await db((s) => s.getAll(), 'readonly')) ?? memoria;
+const junta = async (x) => { const r = await db((s) => s.add(x)); if (r === null) memoria.push({ ...x, id: idM++ }); return r; };
+const tira = async (id) => { await db((s) => s.delete(id)); memoria = memoria.filter((x) => x.id !== id); };
+async function recarrega() { ens = (await todos()).filter((x) => x.lingua === ls); w.postMessage({ tipo: 'ajusta', usaRede: ls === 'asl', ensinados: ens.map((x) => ({ palavra: x.palavra, e: x.e })) }); pintaEns(); }
+
+/* ---------- trabalhador ---------- */
+const w = new Worker('trabalho.js?v=1', { type: 'module' }), esperas = new Map(); let idA = 0; let motorOk; const motor = new Promise((k) => motorOk = k);
+w.onmessage = ({ data: m }) => {
+  if (m.tipo === 'pronto') motorOk(true); else if (m.tipo === 'erro') { motorOk(false); avisa('O tradutor não carregou. Confira a internet e abra a página de novo.', 9000); }
+  else if (m.tipo === 'aprendeu' || m.tipo === 'fechou') { esperas.get(m.id)?.(m); esperas.delete(m.id); } else if (m.tipo === 'fila') filaN = m.n; else if (m.tipo === 'frase') chegou(m);
+}; w.onerror = () => { motorOk(false); avisa('Este navegador não consegue rodar o tradutor. Tente no Chrome ou no Safari atualizado.', 9000); };
+const pede = (m) => new Promise((k) => { const id = ++idA; esperas.set(id, k); w.postMessage({ ...m, id }); });
+
+/* ---------- câmera e vídeo ---------- */
+async function prepara() {
+  est('Abrindo o tradutor'); $('ini').hidden = true; try { speechSynthesis.speak(new SpeechSynthesisUtterance('')); } catch {}
+  if (!olhos) { try { await V.abre((t) => est(t + '. Só demora na primeira vez.')); olhos = true; } catch (e) { console.error(e); est(''); $('ini').hidden = false; avisa('Não consegui baixar o leitor de mãos. Confira a internet e tente de novo.', 8000); return false; } }
+  if (!await motor) return false; await V.gente(duas ? 2 : 1); return true;
+}
+const medida = () => { c.width = v.videoWidth; c.height = v.videoHeight; };
+async function camera() {
+  if (!navigator.mediaDevices?.getUserMedia) return avisa('Este navegador não abre a câmera. Tente no Chrome ou no Safari.');
+  try { fluxo = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: frente ? 'user' : 'environment', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } } }); }
+  catch (e) { $('ini').hidden = false; est(''); return avisa(e.name === 'NotAllowedError' ? 'A câmera está bloqueada. Permita nas configurações do navegador e tente de novo.' : 'Não consegui abrir a câmera.', 7000); }
+  v.src = ''; v.srcObject = fluxo; v.muted = true; await v.play(); $('palco').classList.toggle('esp', frente); if (!await prepara()) return para(); medida(); modo = 'camera'; $('ctl').hidden = false; $('bVira').hidden = $('bGente').hidden = false; w.postMessage({ tipo: 'zera' }); V.esquece(); est(''); const eu = ++passo; let ult = -1;
+  const laco = () => { if (eu !== passo) return; if (v.readyState >= 2 && v.currentTime !== ult) { ult = v.currentTime; quadro(performance.now()); } requestAnimationFrame(laco); }; laco();
+}
+function para() { passo++; modo = null; fluxo?.getTracks().forEach((t) => t.stop()); fluxo = null; v.pause(); v.srcObject = null; v.removeAttribute('src'); v.load(); v.controls = false; g.clearRect(0, 0, c.width, c.height); $('ctl').hidden = true; $('ini').hidden = false; $('palco').classList.remove('esp'); est(''); legenda(0); legenda(1); if (gravando) { gravando.fim?.(null); gravando = null; } w.postMessage({ tipo: 'zera' }); }
+function quadro(t) {
+  let r; try { r = V.olha(v, v.videoWidth, v.videoHeight); } catch (e) { console.error(e); return []; }
+  desenha(g, r, c.width, c.height);
+  if (gravando) { if (gravando.q) { const x = r.filter((z) => z.p.some((a) => a === a)).sort((a, b) => maos(b.p) - maos(a.p))[0]; if (x) gravando.q.push({ t, p: x.p, repouso: x.repouso }); } }
+  else if (modo !== 'camera' || filaN < 40) for (const x of r) w.postMessage({ tipo: 'quadro', quem: x.quem, t, p: x.p, repouso: x.repouso });
+  if (modo === 'camera') { if (!r.length) est('Não estou vendo ninguém'); else if (filaN > 30) est('Aparelho lento: faça uma pausa entre as frases'); else est(''); }
+  return r;
+}
+const maos = (p) => (p[80] === p[80] ? 1 : 0) + (p[122] === p[122] ? 1 : 0);
+const COR = ['#5b8bff', '#ff5fa2'];
+function desenha(g, r, W, H) {
+  g.clearRect(0, 0, W, H); const e = Math.max(2, W / 220); for (const { quem, p } of r) { g.strokeStyle = g.fillStyle = COR[quem]; g.lineWidth = e; g.lineCap = 'round'; for (const b of [40, 61]) { if (p[b * 2] !== p[b * 2]) continue; g.beginPath(); for (const [i, j] of V.OSSOS) { g.moveTo(p[(b + i) * 2] * W, p[(b + i) * 2 + 1] * H); g.lineTo(p[(b + j) * 2] * W, p[(b + j) * 2 + 1] * H); } g.stroke(); } }
+}
+async function video(f) {
+  v.srcObject = null; v.src = URL.createObjectURL(f); v.muted = true; $('ini').hidden = true;
+  try { await new Promise((k, n) => { v.onloadeddata = k; v.onerror = n; v.load(); }); } catch { para(); return avisa('Não consegui abrir este vídeo. Tente em MP4.'); }
+  if (!await prepara()) return para(); medida(); modo = 'video'; $('ctl').hidden = false; $('bVira').hidden = $('bGente').hidden = true; w.postMessage({ tipo: 'zera' }); V.esquece(); linhas = []; const eu = ++passo, D = v.duration, fala = voz; calado = true; let vi = 0;
+  const vai = (t) => new Promise((k) => { const z = setTimeout(k, 3000); v.onseeked = () => { clearTimeout(z); k(); }; v.currentTime = t; });
+  for (let t = 0; t < D; t += 1 / 24) { await vai(t); if (eu !== passo) { calado = false; return; } if (quadro(t * 1000).length) vi++; est('Lendo o vídeo: ' + Math.round(100 * t / D) + '%'); while (filaN > 200 && eu === passo) await new Promise((k) => setTimeout(k, 50)); }
+  est('Traduzindo'); await pede({ tipo: 'fecha', t: D * 1000 }); calado = false; if (eu !== passo) return;
+  est(linhas.length ? '' : vi ? 'Vi a pessoa, mas não reconheci nenhum sinal que eu sei' : 'Não encontrei ninguém neste vídeo'); g.clearRect(0, 0, c.width, c.height); v.currentTime = 0; v.controls = true;
+  const l = linhas.slice().sort((a, b) => a.de - b.de); let dito = new Set(); v.onseeked = () => { dito = new Set(l.filter((x) => x.de < v.currentTime * 1000 - 300)); };
+  const laco = () => { if (eu !== passo) return; const t = v.currentTime * 1000; for (const q of [0, 1]) { const x = l.filter((x) => x.quem === q && t >= x.de && t < x.ate + 1800).pop(); legenda(q, x?.txt, true); } if (!v.paused) for (const x of l) if (t >= x.ate && !dito.has(x)) { dito.add(x); diz(x.txt, x.quem); } requestAnimationFrame(laco); }; laco(); v.play().catch(() => {});
+}
+let linhas = [], calado = false;
+const apaga = [0, 0]; function legenda(q, t, fica) { const e = $('l' + q); if (!t) { e.hidden = true; return; } e.textContent = t; e.hidden = false; e.classList.toggle('so', $('l' + (1 - q)).hidden); clearTimeout(apaga[q]); if (!fica) apaga[q] = setTimeout(() => e.hidden = true, 6000); }
+
+/* ---------- chegou uma frase ---------- */
+const ultimaF = {};
+function chegou(m) {
+  const t = m.sinais.map((x) => mostra(x.palavra)).join(' ');
+  if (!m.fim) { if (modo === 'camera' && t) legenda(m.quem, t + '…'); return; }
+  if (prova) { corrige(m); return; }
+  if (t && ultimaF[m.quem]?.t === t && m.sinais.length === 1 && m.t - m.T * 1000 / 30 - ultimaF[m.quem].fim < 900) return; ultimaF[m.quem] = { t, fim: m.t };
+  if (!t) { if (modo === 'camera' && m.T > 30) { legenda(m.quem, 'Não entendi'); } return; }
+  const dur = m.T * 1000 / 30; if (modo === 'video') linhas.push({ quem: m.quem, txt: t, de: m.t - dur, ate: m.t }); else legenda(m.quem, t);
+  balao(m.quem, m.sinais); if (!calado) diz(t, m.quem);
+}
+function balao(q, s) {
+  const p = E('div', { className: 'w' }); for (const x of s) { const b = E('button', { type: 'button', textContent: mostra(x.palavra), className: x.certeza < .55 ? 'du' : '', title: 'Corrigir' }); b.onclick = () => corrigir(b, x); p.append(b); }
+  poeLi(E('li', { className: LADO[q] }, E('small', { textContent: q ? 'Pessoa da direita' : 'Pessoa da esquerda' }), p));
+}
+function poeLi(l) { $('conv').querySelector('.vazio')?.remove(); $('conv').prepend(l); while ($('conv').children.length > 80) $('conv').lastChild.remove(); conv++; }
+function corrigir(b, x) {
+  const li = b.closest('li'); li.querySelector('form')?.remove(); const i = E('input', { placeholder: 'O que era?', maxLength: 40, ariaLabel: 'Palavra certa' }), f = E('form', {}, i, E('button', { textContent: 'Ensinar' })); li.append(f); i.focus();
+  f.onsubmit = async (e) => { e.preventDefault(); const p = i.value.trim().toLowerCase(); if (!p) return; await aprende(p, x.L); b.textContent = p; b.className = ''; f.remove(); avisa('Aprendi: “' + p + '”.'); };
+}
+let vozes = []; const lv = () => { vozes = window.speechSynthesis?.getVoices() || []; }; lv(); window.speechSynthesis?.addEventListener?.('voiceschanged', lv);
+function diz(t, q) { if (!voz || !window.speechSynthesis) return; const u = new SpeechSynthesisUtterance(t), l = vozes.filter((x) => x.lang.replace('_', '-').startsWith(lf.slice(0, 2))); u.lang = lf; const z = l.filter((x) => x.lang.replace('_', '-') === lf); const k = z.length ? z : l; if (k.length) u.voice = k[q % k.length]; u.pitch = q ? 1.25 : .9; speechSynthesis.speak(u); }
+
+/* ---------- ensinar ---------- */
+const cod = (L) => { const a = new Int16Array(L.length); for (let i = 0; i < L.length; i++) a[i] = L[i] === L[i] ? Math.max(-32767, Math.min(32767, Math.round(L[i] * 10000))) : -32768; return a; }, dec = (a) => Float32Array.from(a, (x) => x === -32768 ? NaN : x / 10000);
+async function aprende(palavra, L) { const { e } = await pede({ tipo: 'aprende', L }); await junta({ lingua: ls, palavra, e, clipe: cod(L), quando: Date.now() }); await recarrega(); }
+function regular(q) { const T = Math.max(2, Math.round((q.at(-1).t - q[0].t) * .03) + 1), r = new Float32Array(T * N); let a = 0; for (let i = 0; i < T; i++) { const t = q[0].t + i / .03; while (a < q.length - 2 && q[a + 1].t <= t) a++; const A = q[a], B = q[a + 1], f = Math.min(1, Math.max(0, (t - A.t) / (B.t - A.t || 1))); for (let j = 0; j < N; j++) { const x = A.p[j], y = B.p[j]; r[i * N + j] = x === x && y === y ? x + (y - x) * f : (f < .5 ? x : y); } } return r; }
+async function grava(palavra) {
+  if (modo !== 'camera') { await camera(); if (modo !== 'camera') return; } $('palco').scrollIntoView({ block: 'center' }); const eu = passo; gravando = {}; $('conta').hidden = false;
+  for (const n of [3, 2, 1]) { $('conta').textContent = n; est('Prepare-se: ' + palavra); await new Promise((k) => setTimeout(k, 800)); if (eu !== passo) { $('conta').hidden = true; return; } }
+  $('conta').hidden = true; est('Faça o sinal agora e abaixe as mãos'); gravando.q = []; const t0 = performance.now(); let viu = 0;
+  await new Promise((k) => { const z = setInterval(() => { const q = gravando?.q, t = performance.now(); if (!q || eu !== passo) { clearInterval(z); return k(); } const m = q.filter((x) => maos(x.p) && !x.repouso); if (m.length) viu = m.at(-1).t; if ((m.length > 5 && t - viu > 600) || t - t0 > 6000) { clearInterval(z); k(); } }, 80); });
+  const q = (gravando?.q || []); gravando = null; est(''); if (eu !== passo) return; const s = q.findIndex((x) => maos(x.p) && !x.repouso); let f = q.length - 1; while (f > 0 && (!maos(q[f].p) || q[f].repouso)) f--;
+  if (s < 0 || f - s < 5) return avisa('Não vi as suas mãos. Chegue um pouco para trás e tente de novo.');
+  await aprende(palavra, regular(q.slice(Math.max(0, s - 1), f + 2))); const k = ens.filter((x) => x.palavra === palavra).length; avisa(k < 3 ? `Gravado ${k} de 3. Grave de novo para ele acertar mais.` : `Pronto: “${palavra}” tem ${k} gravações.`); $('iE').value = palavra;
+}
+function pintaEns() {
+  $('sabe').textContent = (ls === 'asl' ? 'Já vem com 250 sinais da língua americana. ' : 'Esta língua ainda está vazia: ensine os primeiros sinais. ') + (ens.length ? '' : 'Três gravações de cada sinal já bastam para testar.'); const m = new Map(); for (const x of ens) m.set(x.palavra, [...(m.get(x.palavra) || []), x]);
+  $('ens').replaceChildren(...[...m].sort().map(([p, l]) => { const a = E('button', { textContent: 'Ver' }), b = E('button', { textContent: 'Gravar' }), d = E('button', { textContent: 'Apagar' }); a.onclick = () => sinaliza(p); b.onclick = () => grava(p); d.onclick = async () => { if (d.dataset.ok) { for (const x of l) await tira(x.id); recarrega(); } else { d.dataset.ok = 1; d.textContent = 'Apagar mesmo?'; setTimeout(() => { delete d.dataset.ok; d.textContent = 'Apagar'; }, 3000); } }; return E('li', {}, E('b', { textContent: p }, E('small', { textContent: l.length + (l.length > 1 ? ' gravações' : ' gravação') })), a, b, d); }));
+}
+const b64 = (a) => { const u = new Uint8Array(a.buffer, a.byteOffset, a.byteLength); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); }, un = (s) => Uint8Array.from(atob(s), (x) => x.charCodeAt(0)).buffer;
+
+/* ---------- da fala para os sinais ---------- */
+const limpa = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N} ]/gu, ' ').replace(/\s+/g, ' ').trim(); let tocando = 0;
+async function sinaliza(t) {
+  if (ls === 'libras' && vlibras(t)) { $('sinal').hidden = false; $('cs').hidden = true; $('sinT').textContent = t; if (!ens.length) return; }
+  const orig = t.replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(Boolean), pal = orig.map(limpa), dic = new Map(); for (const x of ens) dic.set(limpa(x.palavra), x); const r = []; for (let i = 0; i < pal.length;) { let k = Math.min(4, pal.length - i), a; for (; k > 0; k--) if (a = dic.get(pal.slice(i, i + k).join(' '))) break; k = Math.max(1, k); r.push([orig.slice(i, i + k).join(' '), a]); i += k; }
+  const tem = r.some((x) => x[1]); $('sinal').hidden = false; if (ls === 'libras' && !tem) return; $('cs').hidden = !tem; $('sinT').replaceChildren(...r.flatMap(([p, a]) => [E('span', { textContent: p, className: a ? '' : 'nao', title: a ? '' : 'Sinal ainda não ensinado' }), ' '])); const sp = $('sinT').querySelectorAll('span'), eu = ++tocando, h = $('cs').getContext('2d');
+  for (let i = 0; i < r.length; i++) { sp[i].classList.add('ja'); if (r[i][1]) await toca(h, dec(r[i][1].clipe), () => eu === tocando); else if (tem) await new Promise((k) => setTimeout(k, 500)); if (eu !== tocando) return; if (i < r.length - 1) sp[i].classList.remove('ja'); }
+}
+function toca(h, L, vale) {
+  let x0 = 1, x1 = 0, y0 = 1, y1 = 0; for (let i = 0; i < L.length; i += 2) if (L[i] === L[i]) { x0 = Math.min(x0, L[i]); x1 = Math.max(x1, L[i]); y0 = Math.min(y0, L[i + 1]); y1 = Math.max(y1, L[i + 1]); } { const a = L.findIndex((x, i) => i % N === 172 && x === x); if (a >= 0) y0 -= Math.hypot(L[a] - L[a + 32], L[a + 1] - L[a + 33]) * 1.1; } const e = 420 / Math.max(x1 - x0, y1 - y0, .05), X = (v) => 240 + (v - (x0 + x1) / 2) * e, Y = (v) => 240 + (v - (y0 + y1) / 2) * e, T = L.length / N, t0 = performance.now(), boca = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  return new Promise((k) => { const f = () => { const t = Math.floor((performance.now() - t0) / 1000 * 26); if (t >= T || !vale()) return k(); h.clearRect(0, 0, 480, 480); const o = t * N, P = (i) => [X(L[o + i * 2]), Y(L[o + i * 2 + 1])]; h.lineCap = h.lineJoin = 'round';
+    if (L[o + 172] === L[o + 172]) { const [ax, ay] = P(86), [bx, by] = P(102), [mx, my] = P(118), l = Math.hypot(ax - bx, ay - by), cx = (ax + bx) / 2, cy = (ay + by) / 2 * .55 + my * .45; h.fillStyle = '#cfe5dc'; h.beginPath(); h.ellipse(cx, cy, l * .82, l * 1.08, 0, 0, 7); h.fill(); h.fillStyle = '#10151c'; for (const b of [86, 102]) { let sx = 0, sy = 0; for (let i = 0; i < 16; i++) { const q = P(b + i); sx += q[0] / 16; sy += q[1] / 16; } h.beginPath(); h.arc(sx, sy, l * .07, 0, 7); h.fill(); } h.strokeStyle = '#10151c'; h.lineWidth = 4; h.beginPath(); for (const i of [1, 2, 3, 4, 5, 0, 6, 7, 8, 9, 10, 19, 18, 17, 16, 15, 14, 13, 12, 11]) h.lineTo(...P(i)); h.closePath(); h.stroke(); }
+    for (const [b, cor] of [[40, '#0b46d9'], [61, '#006b4f']]) if (L[o + b * 2] === L[o + b * 2]) { h.strokeStyle = cor; h.lineWidth = 11; h.beginPath(); for (const [i, j] of V.OSSOS) { h.moveTo(...P(b + i)); h.lineTo(...P(b + j)); } h.stroke(); } requestAnimationFrame(f); }; f(); });
+}
+let vl = 0; function vlibras(t) {
+  if (!vl) { vl = 1; const s = E('script', { src: 'https://vlibras.gov.br/app/vlibras-plugin.js' }); s.onerror = () => { vl = -1; avisa('O avatar do VLibras não abriu agora. A frase aparece por escrito.'); }; s.onload = () => { try { new window.VLibras.Widget('https://vlibras.gov.br/app'); window.VLibrasWidget.open?.(false); } catch (e) { console.error(e); vl = -1; } }; document.head.append(s); avisa('Abrindo o avatar do VLibras. Na primeira vez demora um pouco.', 7000); }
+  if (vl < 0) return true; try { window.VLibrasWidget?.open?.(false); } catch {} const eu = ++tocando, t0 = Date.now(), z = setInterval(() => { if (eu !== tocando && !ens.length) return clearInterval(z); if (window.plugin?.translate) { clearInterval(z); window.plugin.translate(t); } else if (Date.now() - t0 > 60000) { clearInterval(z); avisa('O avatar do VLibras não respondeu. A frase aparece por escrito.'); } }, 300); return true;
+}
+function ouvinte(t) { t = t.trim(); if (!t) return; poeLi(E('li', { className: 'o' }, E('small', { textContent: 'Falou' }), E('div', { className: 'w', textContent: t }))); sinaliza(t); }
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let rec = null;
+$('bFala').onclick = () => {
+  if (!SR) { $('iT').focus(); return avisa('Este navegador não escuta a fala. Escreva a frase.'); } if (rec) { rec.stop(); return; }
+  try { speechSynthesis.cancel(); } catch {} rec = new SR(); rec.lang = lf; rec.interimResults = true; const s = $('bFala').lastElementChild, b = $('bFala'); let fim = ''; b.classList.add('on'); s.textContent = 'Ouvindo…';
+  rec.onresult = (e) => { let t = ''; fim = ''; for (const r of e.results) { t += r[0].transcript; if (r.isFinal) fim += r[0].transcript; } s.textContent = t || 'Ouvindo…'; }; rec.onerror = (e) => { if (e.error === 'not-allowed') avisa('O microfone está bloqueado. Permita nas configurações do navegador.'); else if (e.error === 'no-speech') avisa('Não ouvi nada. Toque e fale de novo.'); else if (e.error !== 'aborted') avisa('A escuta falhou. Tente de novo ou escreva.'); };
+  rec.onend = () => { rec = null; b.classList.remove('on'); s.textContent = 'Falar em sinais'; ouvinte(fim); }; try { rec.start(); } catch { rec.onend(); }
+};
+$('fT').onsubmit = (e) => { e.preventDefault(); ouvinte($('iT').value); $('iT').value = ''; };
+
+/* ---------- teste de acerto ---------- */
+const COMUNS = ['hello', 'thankyou', 'please', 'yes', 'no', 'drink', 'mom', 'dad', 'home', 'water', 'happy', 'sad', 'dog', 'cat', 'book', 'milk', 'apple', 'sleep', 'airplane', 'bird'];
+function proximo() { const l = [...new Set([...ens.map((x) => x.palavra), ...(ls === 'asl' ? COMUNS : [])])].filter((x) => x !== prova.alvo || prova.n === 0); prova.alvo = l[Math.floor(Math.random() * l.length)]; $('pede').replaceChildren('Faça o sinal: ', E('b', { textContent: mostra(prova.alvo) + (porNome[prova.alvo] && lf === 'pt-BR' ? ` (${porNome[prova.alvo][2]})` : '') })); $('nota').textContent = prova.n ? `Acertos: ${prova.ok} de ${prova.n}` : ''; }
+function corrige(m) { if (m.T < 8 || prova.vez) return; prova.vez = 1; const s = m.sinais.map((x) => x.palavra), ok = s.includes(prova.alvo); prova.n++; prova.ok += ok; prova.l.push({ pedido: prova.alvo, entendeu: s.join(' '), ok }); legenda(m.quem, ok ? '✓ ' + mostra(prova.alvo) : s.length ? '✗ entendi ' + s.map(mostra).join(' ') : '✗ não entendi'); const p = prova; setTimeout(() => { if (prova === p) { proximo(); p.vez = 0; } }, 1500); }
+$('bProva').onclick = async () => { if (ls !== 'asl' && new Set(ens.map((x) => x.palavra)).size < 2) return avisa('Ensine pelo menos 2 sinais nesta língua antes do teste.'); if (modo !== 'camera') { await camera(); if (modo !== 'camera') return; } prova = { n: 0, ok: 0, l: [], alvo: '' }; $('prova').hidden = false; $('bProva').hidden = true; $('palco').scrollIntoView({ block: 'start' }); proximo(); $('palco').after($('prova')); };
+$('bPula').onclick = () => proximo(); $('bPara').onclick = () => { const p = prova; prova = null; $('prova').hidden = true; $('bProva').hidden = false; if (!p.n) { $('nota').textContent = ''; return; } const er = p.l.filter((x) => !x.ok).map((x) => `${mostra(x.pedido)}${x.entendeu ? ' → ' + x.entendeu.split(' ').map(mostra).join(' ') : ''}`); $('nota').textContent = `Resultado: ${p.ok} de ${p.n} (${Math.round(100 * p.ok / p.n)}%).` + (er.length ? ' Errou: ' + er.join(', ') + '.' : ''); $('nota').scrollIntoView({ block: 'center' }); const h = le('provas', []); h.push({ quando: Date.now(), lingua: ls, ok: p.ok, n: p.n, l: p.l }); poe('provas', h.slice(-50)); };
+
+/* ---------- botões ---------- */
+$('bCam').onclick = camera; $('arq').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) video(f); }; $('bFecha').onclick = () => { if (prova) $('bPara').click(); para(); };
+$('bVira').onclick = () => { frente = !frente; passo++; fluxo?.getTracks().forEach((t) => t.stop()); camera(); }; $('bGente').onclick = async () => { duas = !duas; $('bGente').textContent = duas ? 'Uma pessoa' : 'Duas pessoas'; poe('duas', duas); await V.gente(duas ? 2 : 1); V.esquece(); };
+$('bVoz').onclick = () => { voz = !voz; $('bVoz').textContent = voz ? 'Voz ligada' : 'Voz desligada'; $('bVoz').setAttribute('aria-pressed', voz); poe('voz', voz); if (!voz) try { speechSynthesis.cancel(); } catch {} };
+$('fE').onsubmit = (e) => { e.preventDefault(); const p = $('iE').value.trim().toLowerCase(); if (!p) return avisa('Escreva a palavra do sinal primeiro.'); grava(p); };
+$('bExp').onclick = async () => { const t = await todos(); if (!t.length) return avisa('Ainda não há sinais ensinados para guardar.'); const a = E('a', { href: URL.createObjectURL(new Blob([JSON.stringify({ csl: 1, sinais: t.map((x) => ({ lingua: x.lingua, palavra: x.palavra, e: b64(x.e), clipe: b64(x.clipe), quando: x.quando })) })], { type: 'application/json' })), download: 'csl-sinais.json' }); a.click(); };
+$('imp').onchange = async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const j = JSON.parse(await f.text()); if (j.csl !== 1) throw 0; const ja = new Set((await todos()).map((x) => x.lingua + x.palavra + x.quando)); let n = 0; for (const x of j.sinais) { const y = { lingua: String(x.lingua), palavra: String(x.palavra).slice(0, 40), e: new Float32Array(un(x.e)), clipe: new Int16Array(un(x.clipe)), quando: +x.quando }; if (y.e.length !== 384 || y.clipe.length % N || !LINGUAS.some((l) => l[0] === y.lingua)) throw 0; if (!ja.has(y.lingua + y.palavra + y.quando)) { await junta(y); n++; } } await recarrega(); avisa(n ? n + ' gravações novas.' : 'Esses sinais já estavam aqui.'); } catch { avisa('Este arquivo não é de sinais do CSL.'); } };
+$('ls').append(...LINGUAS.map(([i, n]) => E('option', { value: i, textContent: n }))); $('ls').value = ls = le('ls', 'asl'); if (!$('ls').value) $('ls').value = ls = 'asl'; $('lf').value = lf = le('lf', 'pt-BR'); voz = le('voz', true); duas = le('duas', true); $('bVoz').textContent = voz ? 'Voz ligada' : 'Voz desligada'; $('bGente').textContent = duas ? 'Uma pessoa' : 'Duas pessoas';
+$('ls').onchange = () => { ls = $('ls').value; poe('ls', ls); if (prova) $('bPara').click(); tocando++; $('sinal').hidden = true; recarrega(); }; $('lf').onchange = () => { lf = $('lf').value; poe('lf', lf); };
+addEventListener('pagehide', () => fluxo?.getTracks().forEach((t) => t.stop()));
+fetch('nomes.json?v=1').then((r) => r.json()).then((n) => { nomes = n; porNome = Object.fromEntries(n.map((x) => [x[0], x])); }); recarrega();
