@@ -218,7 +218,9 @@ function linhaC(meu, t, parte) {
 }
 function envia(t, como) { if (!liga) return false; if (!liga.diz({ t: 'texto', x: String(t).slice(0, 600), l: lf, como })) { avisa('Ainda não há ninguém do outro lado.'); return false; } linhaC(true, t); return true; }
 function chegouC(m) {
-  if (m.t === 'sou') { outroTipo = m.tipo === 'sinais' ? 'sinais' : 'voz'; acertaSom(); $('cSom').hidden = !(outroTipo === 'sinais' || (!meusSinais && liga.ponte)); if (outroTipo === 'sinais' && !avisou) { avisou = true; fala(lf === 'pt-BR' ? 'Chamada ligada' : 'Call connected', lf); } if (meusSinais && ls === 'libras') Boneco.prepara(); return; }
+  if (m.t === 'sou') { outroTipo = m.tipo === 'sinais' ? 'sinais' : 'voz'; acertaSom(); $('cSom').hidden = !(outroTipo === 'sinais' || (!meusSinais && liga.ponte)); if (outroTipo === 'sinais' && !avisou) { avisou = true; fala(lf === 'pt-BR' ? 'Chamada ligada' : 'Call connected', lf); }
+    // com quem sinaliza, a escuta já começa: o que esta pessoa falar vira sinais no outro aparelho
+    if (!meusSinais && outroTipo === 'sinais' && SR && !ouvindo) { sozinha = true; ligaEscuta(); } if (meusSinais && ls === 'libras') Boneco.prepara(); return; }
   const x = String(m.x || '').slice(0, 600); if (m.t === 'parte') return linhaC(false, x, true); if (m.t !== 'texto' || !x) return; const e = linhaC(false, x); e.onclick = () => fala(x, m.l, true); e.title = 'Ouvir'; if (outroTipo === 'sinais' || (!meusSinais && liga.ponte)) fala(x, m.l);
   if (meusSinais) { if (outroTipo === 'voz') sinaliza(x).then(() => { if (ls !== 'libras') $('sinal').hidden = $('cs').hidden; }); } 
 }
@@ -237,9 +239,10 @@ function proximaV() {
 function escuta() {
   if (!ouvindo || esc || falando || !liga) return; const r = esc = new SR(); r.lang = lf; r.interimResults = true; r.continuous = false; let dito = '', erro = '', t0 = Date.now();
   r.onresult = (e) => { let t = '', f = ''; for (const x of e.results) { t += x[0].transcript; if (x.isFinal) f += x[0].transcript; } dito = f || t; linhaC(true, t, true); liga?.diz({ t: 'parte', x: t }); }; r.onerror = (e) => { erro = e.error; };
-  r.onend = () => { if (esc === r) esc = null; linhaC(true, ''); const d = dito.trim(); if (d) envia(d); else liga?.diz({ t: 'parte', x: '' }); if (erro === 'not-allowed' || erro === 'service-not-allowed' || erro === 'audio-capture') { calaEscuta(); return avisa('O microfone está bloqueado. Permita nas configurações do navegador, ou escreva.', 7000); } if (ouvindo) setTimeout(escuta, Date.now() - t0 < 700 ? 1500 : 120); };
+  r.onend = () => { if (esc === r) esc = null; linhaC(true, ''); const d = dito.trim(); if (d) envia(d); else liga?.diz({ t: 'parte', x: '' }); if (erro === 'not-allowed' || erro === 'service-not-allowed' || erro === 'audio-capture') { calaEscuta(); return avisa(sozinha ? 'Toque no botão verde para falar.' : 'O microfone está bloqueado. Permita nas configurações do navegador, ou escreva.', 7000); } if (ouvindo) setTimeout(escuta, Date.now() - t0 < 700 ? 1500 : 120); };
   try { r.start(); } catch { esc = null; calaEscuta(); }
 }
+let sozinha = false; function ligaEscuta() { ouvindo = true; $('cFala').classList.add('on'); $('cFala').setAttribute('aria-pressed', true); $('cFala').lastElementChild.textContent = 'Ouvindo. Toque para parar'; escuta(); }
 function calaEscuta() { ouvindo = false; const r = esc; if (r) try { r.stop(); } catch {} $('cFala').classList.remove('on'); $('cFala').lastElementChild.textContent = 'Toque para falar'; $('cFala').setAttribute('aria-pressed', false); }
 function palpiteL(m) {
   if (!liga.ligado) return;
@@ -247,7 +250,7 @@ function palpiteL(m) {
 }
 $('cSom').onclick = () => { vozC = !vozC; pintaVozC(); if (vozC) fala('Voz ligada', 'pt-BR', true); else { filaV.length = 0; try { speechSynthesis.cancel(); } catch {} } }; $('bCha').onclick = () => abreChamada(); $('cSin').onclick = () => entra('sinais'); $('cVoz').onclick = () => entra('voz'); for (const b of document.querySelectorAll('.cSai')) b.onclick = fechaC; $('cDeNovo').onclick = () => { const s = sala, k = criei; abreChamada(s); criei = k; $('cQt').textContent = 'Voltar para a chamada'; };
 $('cManda').onclick = async () => { const u = enderecoSala(), t = 'Vamos conversar por vídeo no CSL? Toque no link e escolha sinais ou voz:'; if (navigator.share) { try { await navigator.share({ text: t, url: u }); } catch {} } else open('https://wa.me/?text=' + encodeURIComponent(t + ' ' + u), '_blank', 'noopener'); }; $('cCopia').onclick = async () => { try { await navigator.clipboard.writeText(enderecoSala()); avisa('Link copiado. Mande para a outra pessoa.'); } catch { avisa(enderecoSala(), 15000); } };
-$('cT').onsubmit = (e) => { e.preventDefault(); const t = $('cI').value.trim(); if (t && envia(t, 'escrito')) $('cI').value = ''; }; $('cFala').onclick = () => { if (!SR) { $('cI').focus(); return avisa('Este navegador não escuta a fala. Escreva a frase, ou use o Chrome.'); } if (ouvindo) return calaEscuta(); ouvindo = true; $('cFala').classList.add('on'); $('cFala').setAttribute('aria-pressed', true); $('cFala').lastElementChild.textContent = 'Ouvindo. Toque para parar'; escuta(); };
+$('cT').onsubmit = (e) => { e.preventDefault(); const t = $('cI').value.trim(); if (t && envia(t, 'escrito')) $('cI').value = ''; }; $('cFala').onclick = () => { if (!SR) { $('cI').focus(); return avisa('Este navegador não escuta a fala. Escreva a frase, ou use o Chrome.'); } if (ouvindo) return calaEscuta(); sozinha = false; ligaEscuta(); };
 $('meu').onclick = async () => { if (!liga?.ligado) return; frente = !frente; const velho = fluxo; passo++; velho?.getTracks().forEach((t) => t.stop()); fluxo = null; const k = liga; camera(); const z = setInterval(() => { if (liga !== k) return clearInterval(z); if (fluxo) { clearInterval(z); k.fluxo = fluxo; k.camera(fluxo.getVideoTracks()[0]); } }, 80); };
 document.addEventListener('visibilitychange', async () => { if (document.hidden || !liga) return; liga.acorda?.(); v.play().catch(() => {}); $('cVideo').play().catch(() => {}); try { tela = await navigator.wakeLock?.request('screen'); } catch {} });
 const doLink = () => { const m = /^#c=([a-z0-9]{30,40})$/.exec(location.hash); if (m && !liga) abreChamada(m[1]); }; addEventListener('hashchange', doLink); addEventListener('pagehide', () => liga?.diz({ t: 'tchau' }));
