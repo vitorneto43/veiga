@@ -1,5 +1,5 @@
 import * as V from './visao.js?v=2';
-import { Chamada, novaSala } from './chamada.js?v=3';
+import { Chamada, novaSala } from './chamada.js?v=4';
 const $ = (i) => document.getElementById(i), E = (t, p = {}, ...f) => { const e = Object.assign(document.createElement(t), p); e.append(...f); return e; };
 const v = $('v'), c = $('c'), g = c.getContext('2d'), N = 238, LADO = ['a', 'b'];
 const LINGUAS = [['libras', 'Libras (Brasil)'], ['asl', 'Americana'], ['lsm', 'Mexicana'], ['lsa', 'Argentina'], ['lse', 'Espanhola'], ['lgp', 'Portuguesa'], ['lsf', 'Francesa'], ['bsl', 'Britânica'], ['lis', 'Italiana'], ['dgs', 'Alemã'], ['isl', 'Indiana'], ['jsl', 'Japonesa'], ['outra', 'Outra']];
@@ -197,7 +197,7 @@ function mudouC(e) {
   else if (e === 'ligando') { passoC(''); dizC('Ligando os dois aparelhos'); }
   else if (e === 'ligado') { passoC(''); dizC(''); $('cVideo').hidden = $('cBarra').hidden = false; $('meu').className = 'canto'; $('meu').classList.toggle('esp', frente); $('cVideo').play().catch(() => {}); }
   else if (e === 'oscilou') dizC('A internet oscilou. Voltando'); else if (e === 'caiu') { outroTipo = null; soltaMic(); dizC('A ligação caiu. Esperando a outra pessoa voltar'); }
-  else if (e === 'semrede') avisa('Sem internet agora. Continuo tentando.'); else if (e === 'naoligou') { encerra(true); fimC('As duas internets não conseguiram se ligar. Tentem com os dois no Wi-Fi.'); }
+  else if (e === 'semrede') avisa('Sem internet agora. Continuo tentando.'); else if (e === 'ponte') { passoC(''); $('cVideo').hidden = true; $('cBarra').hidden = false; $('meu').className = 'canto'; $('meu').classList.toggle('esp', frente); dizC('O vídeo não passou nesta internet, mas a conversa continua aqui embaixo. Para ter vídeo, tentem no Wi-Fi.'); }
   else if (e === 'cheia') { encerra(false); fimC('Já há duas pessoas nesta chamada.'); } else if (e === 'cansou') { encerra(false); fimC('Ninguém entrou por 25 minutos. Chame de novo quando quiser.'); } else if (e === 'acabou') { encerra(false); fimC('A outra pessoa saiu da chamada.'); }
 }
 const devolve = () => { $('palco').prepend(v, c); $('palco').append($('l0')); $('fT').after($('sinal')); $('sinal').hidden = true; $('meu').hidden = true; };
@@ -206,7 +206,7 @@ function fimC(t) { $('cFimT').textContent = t; passoC('cFim'); }
 function fechaC() { if (liga) encerra(true); $('cha').hidden = true; document.body.classList.remove('emcha'); history.replaceState(null, '', location.pathname); }
 // voz com voz: o som passa direto. Se um dos dois sinaliza, a fala vira texto e sinais
 async function acertaSom() {
-  const k = liga; if (tipo !== 'voz' || outroTipo !== 'voz') { soltaMic(); $('cFala').hidden = meusSinais; return; } calaEscuta(); $('cFala').hidden = true;
+  const k = liga; if (tipo !== 'voz' || outroTipo !== 'voz' || liga?.ponte) { soltaMic(); $('cFala').hidden = meusSinais; return; } calaEscuta(); $('cFala').hidden = true;
   try { const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); if (liga !== k || outroTipo !== 'voz') return s.getTracks().forEach((t) => t.stop()); micro = s; await k.microfone(s.getAudioTracks()[0]); } catch { avisa('O microfone está bloqueado. Escreva para conversar, ou permita nas configurações.', 8000); }
 }
 function soltaMic() { micro?.getTracks().forEach((t) => t.stop()); micro = null; liga?.microfone(null); }
@@ -217,7 +217,7 @@ function envia(t, como) { if (!liga) return; if (!liga.diz({ t: 'texto', x: Stri
 function chegouC(m) {
   if (m.t === 'sou') { outroTipo = m.tipo === 'sinais' ? 'sinais' : 'voz'; acertaSom(); if (meusSinais && ls === 'libras' && outroTipo === 'voz') vlibras(''); return; }
   const x = String(m.x || '').slice(0, 600); if (m.t === 'parte') return linhaC(false, x, true); if (m.t !== 'texto' || !x) return; linhaC(false, x);
-  if (meusSinais) { if (outroTipo === 'voz') { sinaliza(x); $('sinal').hidden = $('cs').hidden; } } else if (outroTipo === 'sinais') fala(x, m.l);
+  if (meusSinais) { if (outroTipo === 'voz') { sinaliza(x); $('sinal').hidden = $('cs').hidden; } } else if (outroTipo === 'sinais' || liga.ponte) fala(x, m.l);
 }
 // enquanto o aparelho fala, a escuta para, senão ele escuta a si mesmo
 function fala(t, l) {
@@ -239,7 +239,7 @@ $('cManda').onclick = async () => { const u = enderecoSala(), t = 'Vamos convers
 $('cT').onsubmit = (e) => { e.preventDefault(); const t = $('cI').value.trim(); if (!t) return; envia(t, 'escrito'); $('cI').value = ''; }; $('cFala').onclick = () => { if (!SR) { $('cI').focus(); return avisa('Este navegador não escuta a fala. Escreva a frase, ou use o Chrome.'); } if (ouvindo) return calaEscuta(); ouvindo = true; $('cFala').classList.add('on'); $('cFala').setAttribute('aria-pressed', true); $('cFala').lastElementChild.textContent = 'Ouvindo. Toque para parar'; escuta(); };
 $('meu').onclick = async () => { if (!liga?.ligado) return; frente = !frente; const velho = fluxo; passo++; velho?.getTracks().forEach((t) => t.stop()); fluxo = null; const k = liga; camera(); const z = setInterval(() => { if (liga !== k) return clearInterval(z); if (fluxo) { clearInterval(z); k.fluxo = fluxo; k.camera(fluxo.getVideoTracks()[0]); } }, 80); };
 document.addEventListener('visibilitychange', async () => { if (document.hidden || !liga) return; liga.acorda?.(); v.play().catch(() => {}); $('cVideo').play().catch(() => {}); try { tela = await navigator.wakeLock?.request('screen'); } catch {} });
-const doLink = () => { const m = /^#c=([a-z0-9]{12,20})$/.exec(location.hash); if (m && !liga) abreChamada(m[1]); }; addEventListener('hashchange', doLink); addEventListener('pagehide', () => liga?.diz({ t: 'tchau' }));
+const doLink = () => { const m = /^#c=([a-z0-9]{30,40})$/.exec(location.hash); if (m && !liga) abreChamada(m[1]); }; addEventListener('hashchange', doLink); addEventListener('pagehide', () => liga?.diz({ t: 'tchau' }));
 
 /* ---------- botões ---------- */
 $('bCam').onclick = () => { destrava(); camera(); }; $('bDeNovo').onclick = deNovo; $('bPal').onclick = () => $('conv').scrollIntoView({ block: 'center', behavior: 'smooth' }); $('bOuve').onclick = () => { try { speechSynthesis.cancel(); } catch {} mudo = false; for (const x of linhas) diz(x.txt, x.quem); }; $('bOutro').onclick = () => { destrava(); $('arq').click(); };
