@@ -1,0 +1,400 @@
+12-26 16:55:44.278  2845  3158 W SodaLPDirGenerator: Returning no LP, as MDD does not support this locale.
+12-26 16:55:44.282  2845  3039 E SodaSpeechRecognizer: Failed to get language pack of required locale: error 12
+12-26 16:55:44.304  3191  3191 D AudioManager: dispatching onAudioFocusChange(-2) to android.media.AudioManager@54e3252org.chromium.content.browser.AudioFocusDelegate@30c9923
+12-26 16:55:48.408  3191  3191 E SpeechRecognizer: not connected to the recognition service
+12-26 16:55:48.422   538   538 I RemoteSpeechRecognitionService: Connection to speech recognition service lost, but no #startListening has been invoked yet.
+12-26 16:55:48.429  2845  2845 I RecognitionServiceImpl: RecognitionService#onCancel
+12-26 16:55:48.431  2845  2845 I NetworkSpeechRecognizer: #cancel
+12-26 16:55:48.431  2845  2845 I NetworkSpeechRecognizer: #failWithException
+12-26 16:55:48.431  2845  2845 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@2dfae83
+12-26 16:55:48.431  2845  2845 I SodaSpeechRecognizer: Offline recognizer - stop detection
+12-26 16:55:48.432  2845  3158 W NetworkSpeechRecognizer: Recognizer network error
+12-26 16:55:48.432  2845  3158 W NetworkSpeechRecognizer: hyu: CANCELLED
+12-26 16:55:48.432  2845  3158 W NetworkSpeechRecognizer: 	at hyt.h(PG:1)
+12-26 16:55:48.432  2845  3158 W NetworkSpeechRecognizer: 	at bql.e(PG:1)
+12-26 16:55:48.432  2845  3158 W NetworkSpeechRecognizer: 	at bql.d(PG:3)
+12-26 16:55:48.432  2845  3158 W NetworkSpeechRecognizer: 	at bql.a(PG:2)
+12-26 16:55:48.432  2845  3158 W NetworkSpeechRecognizer: 	at bqc.a(PG:1)
+12-26 16:55:48.432  2845  3158 W NetworkSpeechRecognizer: 	at bqq.a(PG:3)
+12-26 16:55:48.432  2845  3158 W NetworkSpeechRecognizer: 	at com.google.android.apps.speech.tts.googletts.service.GoogleTTSRecognitionService.onCancel(PG:6)
+12-26 16:55:48.432  2845  3158 W NetworkSpeechRecognizer: 	at android.speech.RecognitionService.dispatchCancel(RecognitionService.java:198)
+12-26 16:55:48.432  2845  3158 W NetworkSpeechRecognizer: 	at android.speech.RecognitionService.-$$Nest$mdispatchCancel(Unknown Source:0)
+12-26 16:55:48.432  2845  3158 W NetworkSpeechRecognizer: 	at android.speech.RecognitionService$1.handleMessage(RecognitionService.java:106)
+12-26 16:55:48.432  2845  3158 W NetworkSpeechRecognizer: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-26 16:55:48.432  2845  3158 W NetworkSpeechRecognizer: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-26 16:55:48.432  2845  3158 W NetworkSpeechRecognizer: 	at android.os.Looper.loop(Looper.java:294)
+12-26 16:55:48.432  2845  3158 W NetworkSpeechRecognizer: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-26 16:55:48.432  2845  3158 W NetworkSpeechRecognizer: 	at java.lang.reflect.Method.invoke(Native Method)
+12-26 16:55:48.432  2845  3158 W NetworkSpeechRecognizer: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-26 16:55:48.432  2845  3158 W NetworkSpeechRecognizer: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-26 16:55:48.474  3191  3191 D AudioManager: dispatching onAudioFocusChange(1) to android.media.AudioManager@54e3252org.chromium.content.browser.AudioFocusDelegate@30c9923
+12-26 16:55:50.212  3687  3768 E chromium: [ERROR:image_reader_gl_owner.cc(290)] number of concurrently acquired images has reached the limit
+12-26 16:55:50.429  2845  2845 I RecognitionServiceImpl: RecognitionService#onStartListening
+12-26 16:55:50.431  2845  2845 I RecognitionServiceImpl: Create an attribution context to skip platform permission check
+12-26 16:55:50.444  3191  3191 D AudioManager: dispatching onAudioFocusChange(-2) to android.media.AudioManager@54e3252org.chromium.content.browser.AudioFocusDelegate@30c9923
+12-26 16:55:50.445  2845  2845 I NetworkSpeechRecognizer: Online recognizer - start listening
+12-26 16:55:50.445  2845  2845 I SodaSpeechRecognizer: Offline recognizer - start listening
+12-26 16:55:50.445  2845  2845 I SodaSpeechRecognizer: Initialize Soda [locale: pt-BR]
+12-26 16:55:50.468  2845  3052 I SodaLPDirGenerator: Found matching installed packs: 
+12-26 16:55:50.470  2845  3158 W SodaLPDirGenerator: Returning no LP, as MDD does not support this locale.
+12-26 16:55:50.471  2845  3037 E SodaSpeechRecognizer: Failed to get language pack of required locale: error 12
+12-26 16:55:50.681     0     0 I init    : processing action (persist.device_config.lmkd_native.thrashing_limit_critical=*) from (/system/etc/init/lmkd.rc:44)
+12-26 16:55:50.712     0     0 I init    : processing action (lmkd.reinit=1) from (/system/etc/init/lmkd.rc:10)
+12-26 16:55:50.717     0     0 I init    : starting service 'exec 23 (/system/bin/lmkd --reinit)'...
+12-26 16:55:50.755     0     0 I init    : ... started service 'exec 23 (/system/bin/lmkd --reinit)' has pid 5566
+12-26 16:55:50.584   142   142 I lowmemorykiller: lmkd data connection established
+12-26 16:55:50.643   142   142 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-26 16:55:50.643   142   142 I lowmemorykiller: Properties reinitilized
+12-26 16:55:50.643  5566  5566 I lowmemorykiller: lmkd updated properties successfully
+12-26 16:55:50.643   142   142 I lowmemorykiller: lmkd data connection dropped
+12-26 16:55:50.643   142   142 I lowmemorykiller: closing lmkd data connection
+12-26 16:55:50.832     0     0 I init    : Service 'exec 23 (/system/bin/lmkd --reinit)' (pid 5566) exited with status 0 oneshot service took 0.111000 seconds in background
+12-26 16:55:50.845     0     0 I init    : Sending signal 9 to service 'exec 23 (/system/bin/lmkd --reinit)' (pid 5566) process group...
+12-26 16:55:52.035  3191  3191 E SpeechRecognizer: not connected to the recognition service
+12-26 16:55:52.047  2845  2845 I RecognitionServiceImpl: RecognitionService#onCancel
+12-26 16:55:52.049  2845  2845 I NetworkSpeechRecognizer: #cancel
+12-26 16:55:52.049  2845  2845 I NetworkSpeechRecognizer: #failWithException
+12-26 16:55:52.049  2845  2845 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@a058719
+12-26 16:55:52.068  3191  3191 D AudioManager: dispatching onAudioFocusChange(1) to android.media.AudioManager@54e3252org.chromium.content.browser.AudioFocusDelegate@30c9923
+12-26 16:55:52.077   538   538 I RemoteSpeechRecognitionService: Connection to speech recognition service lost, but no #startListening has been invoked yet.
+12-26 16:55:52.080  2845  2845 I SodaSpeechRecognizer: Offline recognizer - stop detection
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: Recognizer network error
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: hyv: CANCELLED: Cancelled by client with StreamObserver.onError()
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at hyt.j(PG:1)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at imw.a(PG:3)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at hxy.a(PG:1)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at frn.a(PG:1)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at gxe.t(PG:9)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at gxe.r(PG:3)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at gxe.a(PG:1)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at frl.run(PG:9)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at gxl.r(PG:3)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at gxl.a(PG:1)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at frl.run(PG:10)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at evb.run(PG:2)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at gtv.run(PG:4)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at gsk.execute(PG:1)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at gxa.execute(PG:1)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at gtw.execute(PG:6)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at gph.execute(PG:7)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at gxc.c(PG:2)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at gxg.c(PG:9)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at hxx.c(PG:1)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at hxx.c(PG:1)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at hxx.c(PG:1)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at imt.b(PG:1)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at bpr.b(PG:1)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at bql.e(PG:3)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at bql.d(PG:3)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at bql.a(PG:2)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at bqc.a(PG:1)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at bqq.a(PG:3)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at com.google.android.apps.speech.tts.googletts.service.GoogleTTSRecognitionService.onCancel(PG:6)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at android.speech.RecognitionService.dispatchCancel(RecognitionService.java:198)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at android.speech.RecognitionService.-$$Nest$mdispatchCancel(Unknown Source:0)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at android.speech.RecognitionService$1.handleMessage(RecognitionService.java:106)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at android.os.Looper.loop(Looper.java:294)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at java.lang.reflect.Method.invoke(Native Method)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: Caused by: hyu: CANCELLED
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at hyt.h(PG:1)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	at bql.e(PG:1)
+12-26 16:55:52.083  2845  3158 W NetworkSpeechRecognizer: 	... 15 more
+12-26 16:55:52.194  3687  3768 E chromium: [ERROR:image_reader_gl_owner.cc(290)] number of concurrently acquired images has reached the limit
+12-26 16:55:54.044  2845  2845 I RecognitionServiceImpl: RecognitionService#onStartListening
+12-26 16:55:54.046  2845  2845 I RecognitionServiceImpl: Create an attribution context to skip platform permission check
+12-26 16:55:54.060  2845  2845 I NetworkSpeechRecognizer: Online recognizer - start listening
+12-26 16:55:54.060  2845  2845 I SodaSpeechRecognizer: Offline recognizer - start listening
+12-26 16:55:54.060  2845  2845 I SodaSpeechRecognizer: Initialize Soda [locale: pt-BR]
+12-26 16:55:54.101  3191  3191 D AudioManager: dispatching onAudioFocusChange(-2) to android.media.AudioManager@54e3252org.chromium.content.browser.AudioFocusDelegate@30c9923
+12-26 16:55:54.133  2845  3158 I SodaLPDirGenerator: Found matching installed packs: 
+12-26 16:55:54.142  2845  3158 W SodaLPDirGenerator: Returning no LP, as MDD does not support this locale.
+12-26 16:55:54.204  2845  3037 E SodaSpeechRecognizer: Failed to get language pack of required locale: error 12
+12-26 16:55:56.034  3191  3191 W chromium: [WARNING:controller_impl.cc(1188)] Background download complete, client: 6, completion type: 6, file size:0
+12-26 16:55:56.068  3191  3191 W chromium: [WARNING:controller_impl.cc(1188)] Background download complete, client: 6, completion type: 6, file size:0
+12-26 16:55:57.118  3191  3191 E SpeechRecognizer: not connected to the recognition service
+12-26 16:55:57.132  2845  2845 I RecognitionServiceImpl: RecognitionService#onCancel
+12-26 16:55:57.132   538   538 I RemoteSpeechRecognitionService: Connection to speech recognition service lost, but no #startListening has been invoked yet.
+12-26 16:55:57.133  2845  2845 I NetworkSpeechRecognizer: #cancel
+12-26 16:55:57.133  2845  2845 I NetworkSpeechRecognizer: #failWithException
+12-26 16:55:57.133  2845  2845 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@e250abb
+12-26 16:55:57.133  2845  2845 I SodaSpeechRecognizer: Offline recognizer - stop detection
+12-26 16:55:57.136  3191  3191 D AudioManager: dispatching onAudioFocusChange(1) to android.media.AudioManager@54e3252org.chromium.content.browser.AudioFocusDelegate@30c9923
+12-26 16:55:57.136  2845  3052 W NetworkSpeechRecognizer: Recognizer network error
+12-26 16:55:57.136  2845  3052 W NetworkSpeechRecognizer: hyu: CANCELLED
+12-26 16:55:57.136  2845  3052 W NetworkSpeechRecognizer: 	at hyt.h(PG:1)
+12-26 16:55:57.136  2845  3052 W NetworkSpeechRecognizer: 	at bql.e(PG:1)
+12-26 16:55:57.136  2845  3052 W NetworkSpeechRecognizer: 	at bql.d(PG:3)
+12-26 16:55:57.136  2845  3052 W NetworkSpeechRecognizer: 	at bql.a(PG:2)
+12-26 16:55:57.136  2845  3052 W NetworkSpeechRecognizer: 	at bqc.a(PG:1)
+12-26 16:55:57.136  2845  3052 W NetworkSpeechRecognizer: 	at bqq.a(PG:3)
+12-26 16:55:57.136  2845  3052 W NetworkSpeechRecognizer: 	at com.google.android.apps.speech.tts.googletts.service.GoogleTTSRecognitionService.onCancel(PG:6)
+12-26 16:55:57.136  2845  3052 W NetworkSpeechRecognizer: 	at android.speech.RecognitionService.dispatchCancel(RecognitionService.java:198)
+12-26 16:55:57.136  2845  3052 W NetworkSpeechRecognizer: 	at android.speech.RecognitionService.-$$Nest$mdispatchCancel(Unknown Source:0)
+12-26 16:55:57.136  2845  3052 W NetworkSpeechRecognizer: 	at android.speech.RecognitionService$1.handleMessage(RecognitionService.java:106)
+12-26 16:55:57.136  2845  3052 W NetworkSpeechRecognizer: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-26 16:55:57.136  2845  3052 W NetworkSpeechRecognizer: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-26 16:55:57.136  2845  3052 W NetworkSpeechRecognizer: 	at android.os.Looper.loop(Looper.java:294)
+12-26 16:55:57.136  2845  3052 W NetworkSpeechRecognizer: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-26 16:55:57.136  2845  3052 W NetworkSpeechRecognizer: 	at java.lang.reflect.Method.invoke(Native Method)
+12-26 16:55:57.136  2845  3052 W NetworkSpeechRecognizer: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-26 16:55:57.136  2845  3052 W NetworkSpeechRecognizer: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-26 16:55:59.028  2845  2845 I RecognitionServiceImpl: RecognitionService#onStartListening
+12-26 16:55:59.028  2845  2845 I RecognitionServiceImpl: Create an attribution context to skip platform permission check
+12-26 16:55:59.038  3191  3191 D AudioManager: dispatching onAudioFocusChange(-2) to android.media.AudioManager@54e3252org.chromium.content.browser.AudioFocusDelegate@30c9923
+12-26 16:55:59.047  2845  2845 I NetworkSpeechRecognizer: Online recognizer - start listening
+12-26 16:55:59.048  2845  2845 I SodaSpeechRecognizer: Offline recognizer - start listening
+12-26 16:55:59.048  2845  2845 I SodaSpeechRecognizer: Initialize Soda [locale: pt-BR]
+12-26 16:55:59.162  2845  3158 I SodaLPDirGenerator: Found matching installed packs: 
+12-26 16:55:59.170  2845  3158 W SodaLPDirGenerator: Returning no LP, as MDD does not support this locale.
+12-26 16:55:59.170  2845  3040 E SodaSpeechRecognizer: Failed to get language pack of required locale: error 12
+12-26 16:56:00.740  3191  3191 E SpeechRecognizer: not connected to the recognition service
+12-26 16:56:00.742   538   538 I RemoteSpeechRecognitionService: Connection to speech recognition service lost, but no #startListening has been invoked yet.
+12-26 16:56:00.746  2845  2845 I RecognitionServiceImpl: RecognitionService#onCancel
+12-26 16:56:00.747  2845  2845 I NetworkSpeechRecognizer: #cancel
+12-26 16:56:00.747  2845  2845 I NetworkSpeechRecognizer: #failWithException
+12-26 16:56:00.747  2845  2845 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@87f4649
+12-26 16:56:00.747  2845  2845 I SodaSpeechRecognizer: Offline recognizer - stop detection
+12-26 16:56:00.748  2845  3158 W NetworkSpeechRecognizer: Recognizer network error
+12-26 16:56:00.748  2845  3158 W NetworkSpeechRecognizer: hyu: CANCELLED
+12-26 16:56:00.748  2845  3158 W NetworkSpeechRecognizer: 	at hyt.h(PG:1)
+12-26 16:56:00.748  2845  3158 W NetworkSpeechRecognizer: 	at bql.e(PG:1)
+12-26 16:56:00.748  2845  3158 W NetworkSpeechRecognizer: 	at bql.d(PG:3)
+12-26 16:56:00.748  2845  3158 W NetworkSpeechRecognizer: 	at bql.a(PG:2)
+12-26 16:56:00.748  2845  3158 W NetworkSpeechRecognizer: 	at bqc.a(PG:1)
+12-26 16:56:00.748  2845  3158 W NetworkSpeechRecognizer: 	at bqq.a(PG:3)
+12-26 16:56:00.748  2845  3158 W NetworkSpeechRecognizer: 	at com.google.android.apps.speech.tts.googletts.service.GoogleTTSRecognitionService.onCancel(PG:6)
+12-26 16:56:00.748  2845  3158 W NetworkSpeechRecognizer: 	at android.speech.RecognitionService.dispatchCancel(RecognitionService.java:198)
+12-26 16:56:00.748  2845  3158 W NetworkSpeechRecognizer: 	at android.speech.RecognitionService.-$$Nest$mdispatchCancel(Unknown Source:0)
+12-26 16:56:00.748  2845  3158 W NetworkSpeechRecognizer: 	at android.speech.RecognitionService$1.handleMessage(RecognitionService.java:106)
+12-26 16:56:00.748  2845  3158 W NetworkSpeechRecognizer: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-26 16:56:00.748  2845  3158 W NetworkSpeechRecognizer: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-26 16:56:00.748  2845  3158 W NetworkSpeechRecognizer: 	at android.os.Looper.loop(Looper.java:294)
+12-26 16:56:00.748  2845  3158 W NetworkSpeechRecognizer: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-26 16:56:00.748  2845  3158 W NetworkSpeechRecognizer: 	at java.lang.reflect.Method.invoke(Native Method)
+12-26 16:56:00.748  2845  3158 W NetworkSpeechRecognizer: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-26 16:56:00.748  2845  3158 W NetworkSpeechRecognizer: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-26 16:56:00.809  3191  3191 D AudioManager: dispatching onAudioFocusChange(1) to android.media.AudioManager@54e3252org.chromium.content.browser.AudioFocusDelegate@30c9923
+12-26 16:56:02.000  1136  1136 I ContentCaptureHelper: Setting logging level to DEBUG
+12-26 16:56:02.695  2845  2845 I RecognitionServiceImpl: RecognitionService#onStartListening
+12-26 16:56:02.707  2845  2845 I RecognitionServiceImpl: Create an attribution context to skip platform permission check
+12-26 16:56:02.757  2845  2845 I NetworkSpeechRecognizer: Online recognizer - start listening
+12-26 16:56:02.775  2845  2845 I SodaSpeechRecognizer: Offline recognizer - start listening
+12-26 16:56:02.775  2845  2845 I SodaSpeechRecognizer: Initialize Soda [locale: pt-BR]
+12-26 16:56:02.796  2845  3158 I SodaLPDirGenerator: Found matching installed packs: 
+12-26 16:56:02.803  3191  3191 D AudioManager: dispatching onAudioFocusChange(-2) to android.media.AudioManager@54e3252org.chromium.content.browser.AudioFocusDelegate@30c9923
+12-26 16:56:02.803  2845  3052 W SodaLPDirGenerator: Returning no LP, as MDD does not support this locale.
+12-26 16:56:02.804  2845  3037 E SodaSpeechRecognizer: Failed to get language pack of required locale: error 12
+12-26 16:56:03.557   538   634 I RescueParty: Starting to observe: [android], updated namespace: lmkd_native
+12-26 16:56:03.759     0     0 I init    : processing action (persist.device_config.lmkd_native.thrashing_limit_critical=*) from (/system/etc/init/lmkd.rc:44)
+12-26 16:56:03.764     0     0 I init    : processing action (lmkd.reinit=1) from (/system/etc/init/lmkd.rc:10)
+12-26 16:56:03.772     0     0 I init    : starting service 'exec 24 (/system/bin/lmkd --reinit)'...
+12-26 16:56:03.796     0     0 I init    : ... started service 'exec 24 (/system/bin/lmkd --reinit)' has pid 5712
+12-26 16:56:03.619   142   142 I lowmemorykiller: lmkd data connection established
+12-26 16:56:03.652   142   142 I lowmemorykiller: Using psi monitors for memory pressure detection
+12-26 16:56:03.652   142   142 I lowmemorykiller: Properties reinitilized
+12-26 16:56:03.653  5712  5712 I lowmemorykiller: lmkd updated properties successfully
+12-26 16:56:03.653   142   142 I lowmemorykiller: lmkd data connection dropped
+12-26 16:56:03.653   142   142 I lowmemorykiller: closing lmkd data connection
+12-26 16:56:03.843     0     0 I init    : Service 'exec 24 (/system/bin/lmkd --reinit)' (pid 5712) exited with status 0 oneshot service took 0.066000 seconds in background
+12-26 16:56:03.850     0     0 I init    : Sending signal 9 to service 'exec 24 (/system/bin/lmkd --reinit)' (pid 5712) process group...
+12-26 16:56:03.809  3191  3191 E SpeechRecognizer: not connected to the recognition service
+12-26 16:56:03.814   538   538 I RemoteSpeechRecognitionService: Connection to speech recognition service lost, but no #startListening has been invoked yet.
+12-26 16:56:03.819  2845  2845 I RecognitionServiceImpl: RecognitionService#onCancel
+12-26 16:56:03.820  2845  2845 I NetworkSpeechRecognizer: #cancel
+12-26 16:56:03.820  2845  2845 I NetworkSpeechRecognizer: #failWithException
+12-26 16:56:03.820  2845  2845 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@51098ae
+12-26 16:56:03.824  2845  2845 I SodaSpeechRecognizer: Offline recognizer - stop detection
+12-26 16:56:03.824  2845  3158 W NetworkSpeechRecognizer: Recognizer network error
+12-26 16:56:03.824  2845  3158 W NetworkSpeechRecognizer: hyu: CANCELLED
+12-26 16:56:03.824  2845  3158 W NetworkSpeechRecognizer: 	at hyt.h(PG:1)
+12-26 16:56:03.824  2845  3158 W NetworkSpeechRecognizer: 	at bql.e(PG:1)
+12-26 16:56:03.824  2845  3158 W NetworkSpeechRecognizer: 	at bql.d(PG:3)
+12-26 16:56:03.824  2845  3158 W NetworkSpeechRecognizer: 	at bql.a(PG:2)
+12-26 16:56:03.824  2845  3158 W NetworkSpeechRecognizer: 	at bqc.a(PG:1)
+12-26 16:56:03.824  2845  3158 W NetworkSpeechRecognizer: 	at bqq.a(PG:3)
+12-26 16:56:03.824  2845  3158 W NetworkSpeechRecognizer: 	at com.google.android.apps.speech.tts.googletts.service.GoogleTTSRecognitionService.onCancel(PG:6)
+12-26 16:56:03.824  2845  3158 W NetworkSpeechRecognizer: 	at android.speech.RecognitionService.dispatchCancel(RecognitionService.java:198)
+12-26 16:56:03.824  2845  3158 W NetworkSpeechRecognizer: 	at android.speech.RecognitionService.-$$Nest$mdispatchCancel(Unknown Source:0)
+12-26 16:56:03.824  2845  3158 W NetworkSpeechRecognizer: 	at android.speech.RecognitionService$1.handleMessage(RecognitionService.java:106)
+12-26 16:56:03.824  2845  3158 W NetworkSpeechRecognizer: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-26 16:56:03.824  2845  3158 W NetworkSpeechRecognizer: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-26 16:56:03.824  2845  3158 W NetworkSpeechRecognizer: 	at android.os.Looper.loop(Looper.java:294)
+12-26 16:56:03.824  2845  3158 W NetworkSpeechRecognizer: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-26 16:56:03.824  2845  3158 W NetworkSpeechRecognizer: 	at java.lang.reflect.Method.invoke(Native Method)
+12-26 16:56:03.824  2845  3158 W NetworkSpeechRecognizer: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-26 16:56:03.824  2845  3158 W NetworkSpeechRecognizer: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-26 16:56:03.868  3191  3191 D AudioManager: dispatching onAudioFocusChange(1) to android.media.AudioManager@54e3252org.chromium.content.browser.AudioFocusDelegate@30c9923
+12-26 16:56:04.193  3687  3768 E chromium: [ERROR:image_reader_gl_owner.cc(290)] number of concurrently acquired images has reached the limit
+12-26 16:56:06.401   538   567 I ActivityManager: Start proc 5764:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0ai1 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:1}
+12-26 16:56:06.583  3587  5084 E chromium: [ERROR:stun_port.cc(119)] Binding request timed out from [0:0:0:x:x:x:x:x]:36386 (any)
+12-26 16:56:06.583  3587  5084 E chromium: [ERROR:stun_port.cc(119)] Binding request timed out from [0:0:0:x:x:x:x:x]:36386 (any)
+12-26 16:56:06.651  5764  5764 I cr_SplitCompatApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1 isIsolated=true
+12-26 16:56:06.896  5764  5777 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-26 16:56:06.899   538   955 I ActivityManager: Killing 5764:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:1/u0a149i-8999 (adj 0): isolated not needed
+12-26 16:56:06.949  3191  3191 W chromium: [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=5764)
+12-26 16:56:07.121   538  2011 I ActivityManager: Process com.google.android.gms.persistent (pid 1481) has died: fg  BTOP
+12-26 16:56:07.186   538  2008 I ActivityManager: Process com.google.android.gms (pid 1527) has died: fg  BTOP
+12-26 16:56:07.541  3687  3768 E chromium: [ERROR:image_reader_gl_owner.cc(290)] number of concurrently acquired images has reached the limit
+12-26 16:56:07.646  3687  3768 E chromium: [ERROR:image_reader_gl_owner.cc(290)] number of concurrently acquired images has reached the limit
+12-26 16:56:07.994   538   567 I ActivityManager: Start proc 5840:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2/u0ai2 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:2}
+12-26 16:56:08.248  5840  5840 I cr_SplitCompatApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2 isIsolated=true
+12-26 16:56:08.289  3687  3768 E chromium: [ERROR:image_reader_gl_owner.cc(290)] number of concurrently acquired images has reached the limit
+12-26 16:56:08.655  5840  5861 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-26 16:56:08.659   538  2012 I ActivityManager: Killing 5840:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:2/u0a149i-8998 (adj 0): isolated not needed
+12-26 16:56:08.708  3191  3191 W chromium: [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=5840)
+12-26 16:56:08.754   538  2012 I ActivityManager: Process com.google.android.gms.ui (pid 4572) has died: fg  SVC 
+12-26 16:56:09.159  2845  2845 I RecognitionServiceImpl: RecognitionService#onStartListening
+12-26 16:56:09.160  2845  2845 I RecognitionServiceImpl: Create an attribution context to skip platform permission check
+12-26 16:56:09.170  2845  2845 I NetworkSpeechRecognizer: Online recognizer - start listening
+12-26 16:56:09.171  2845  2845 I SodaSpeechRecognizer: Offline recognizer - start listening
+12-26 16:56:09.172  2845  2845 I SodaSpeechRecognizer: Initialize Soda [locale: pt-BR]
+12-26 16:56:09.201  3191  3191 D AudioManager: dispatching onAudioFocusChange(-2) to android.media.AudioManager@54e3252org.chromium.content.browser.AudioFocusDelegate@30c9923
+12-26 16:56:09.202  2845  3052 I SodaLPDirGenerator: Found matching installed packs: 
+12-26 16:56:09.220  2845  3052 W SodaLPDirGenerator: Returning no LP, as MDD does not support this locale.
+12-26 16:56:09.225  2845  3037 E SodaSpeechRecognizer: Failed to get language pack of required locale: error 12
+12-26 16:56:09.842  3687  3768 E chromium: [ERROR:image_reader_gl_owner.cc(290)] number of concurrently acquired images has reached the limit
+12-26 16:56:10.669   538   567 I ActivityManager: Start proc 6011:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3/u0ai3 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:3}
+12-26 16:56:10.806  6011  6011 I cr_SplitCompatApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3 isIsolated=true
+12-26 16:56:11.217  6011  6026 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-26 16:56:11.244  3191  3191 W chromium: [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=6011)
+12-26 16:56:11.253   538   790 I ActivityManager: Process com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:3 (pid 6011) has died: vis BTOP
+12-26 16:56:11.253   538   790 W ActivityManager: Scheduling restart of crashed service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:3 in 1000ms for connection
+12-26 16:56:11.506   538   567 I ActivityManager: Start proc 6058:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4/u0ai4 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:4}
+12-26 16:56:11.886  6058  6058 I cr_SplitCompatApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4 isIsolated=true
+12-26 16:56:12.523  6058  6092 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-26 16:56:12.649   538   551 W ActivityManager: Exception when unbinding service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:4
+12-26 16:56:12.649   538   551 I ActivityManager: Killing 6058:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:4/u0a149i-8996 (adj 905): isolated not needed
+12-26 16:56:12.772  3191  3191 W .android.chrome: Long monitor contention with owner GoogleApiHandler (3332) at boolean KR0.a(HR0, android.content.ServiceConnection, java.lang.String)(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:78) waiters=0 in void IR0.onServiceConnected(android.content.ComponentName, android.os.IBinder) for 182ms
+12-26 16:56:12.773  3191  3191 W chromium: [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=6058)
+12-26 16:56:14.217   538   567 I ActivityManager: Start proc 6150:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5/u0ai5 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:5}
+12-26 16:56:14.287  3191  3191 D AudioManager: dispatching onAudioFocusChange(1) to android.media.AudioManager@54e3252org.chromium.content.browser.AudioFocusDelegate@30c9923
+12-26 16:56:14.465  2845  5393 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@9348d72
+12-26 16:56:14.664  6150  6150 I cr_SplitCompatApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5 isIsolated=true
+12-26 16:56:14.679  2845  2845 I RecognitionServiceImpl: RecognitionService#onStartListening
+12-26 16:56:14.685  2845  2845 I RecognitionServiceImpl: Create an attribution context to skip platform permission check
+12-26 16:56:14.700  3191  3191 D AudioManager: dispatching onAudioFocusChange(-2) to android.media.AudioManager@54e3252org.chromium.content.browser.AudioFocusDelegate@30c9923
+12-26 16:56:14.711  2845  2845 I NetworkSpeechRecognizer: Online recognizer - start listening
+12-26 16:56:14.713  2845  2845 I SodaSpeechRecognizer: Offline recognizer - start listening
+12-26 16:56:14.713  2845  2845 I SodaSpeechRecognizer: Initialize Soda [locale: pt-BR]
+12-26 16:56:14.731  2845  3158 I SodaLPDirGenerator: Found matching installed packs: 
+12-26 16:56:14.742  2845  3052 W SodaLPDirGenerator: Returning no LP, as MDD does not support this locale.
+12-26 16:56:14.744  2845  3028 E SodaSpeechRecognizer: Failed to get language pack of required locale: error 12
+12-26 16:56:14.913  6150  6172 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-26 16:56:14.990  3191  3191 W chromium: [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=6150)
+12-26 16:56:15.084   538  1991 W ActivityManager: Exception when unbinding service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:5
+12-26 16:56:15.084   142   142 W lowmemorykiller: Failed to open /proc/6150/oom_score_adj; errno=2: process 6150 might have been killed
+12-26 16:56:15.086   538  1991 I ActivityManager: Killing 6150:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:5/u0a149i-8995 (adj 905): isolated not needed
+12-26 16:56:17.299   538   567 I ActivityManager: Start proc 6234:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6/u0ai6 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:6}
+12-26 16:56:17.374  6234  6234 I cr_SplitCompatApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6 isIsolated=true
+12-26 16:56:17.495  6234  6247 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-26 16:56:17.499   538  2028 I ActivityManager: Killing 6234:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:6/u0a149i-8994 (adj 0): isolated not needed
+12-26 16:56:17.531  3191  3191 W chromium: [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=6234)
+12-26 16:56:19.948  3191  3191 D AudioManager: dispatching onAudioFocusChange(1) to android.media.AudioManager@54e3252org.chromium.content.browser.AudioFocusDelegate@30c9923
+12-26 16:56:20.046  2845  5393 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@6ec3e21
+12-26 16:56:20.206  2845  2845 I RecognitionServiceImpl: RecognitionService#onStartListening
+12-26 16:56:20.215  2845  2845 I RecognitionServiceImpl: Create an attribution context to skip platform permission check
+12-26 16:56:20.228   538   567 I ActivityManager: Start proc 6287:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7/u0ai7 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:7}
+12-26 16:56:20.234  2845  2845 I NetworkSpeechRecognizer: Online recognizer - start listening
+12-26 16:56:20.234  2845  2845 I SodaSpeechRecognizer: Offline recognizer - start listening
+12-26 16:56:20.234  2845  2845 I SodaSpeechRecognizer: Initialize Soda [locale: pt-BR]
+12-26 16:56:20.253  3191  3191 D AudioManager: dispatching onAudioFocusChange(-2) to android.media.AudioManager@54e3252org.chromium.content.browser.AudioFocusDelegate@30c9923
+12-26 16:56:20.335  2845  3158 I SodaLPDirGenerator: Found matching installed packs: 
+12-26 16:56:20.355  2845  3158 W SodaLPDirGenerator: Returning no LP, as MDD does not support this locale.
+12-26 16:56:20.359  2845  3040 E SodaSpeechRecognizer: Failed to get language pack of required locale: error 12
+12-26 16:56:20.373  6287  6287 I cr_SplitCompatApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7 isIsolated=true
+12-26 16:56:21.128  6287  6302 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-26 16:56:21.130   538   955 I ActivityManager: Killing 6287:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:7/u0a149i-8993 (adj 0): isolated not needed
+12-26 16:56:21.150  3191  3191 W chromium: [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=6287)
+12-26 16:56:25.228   538   567 I ActivityManager: Start proc 6330:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8/u0ai8 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:8}
+12-26 16:56:25.460  6330  6330 I cr_SplitCompatApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8 isIsolated=true
+12-26 16:56:25.570  3191  3191 D AudioManager: dispatching onAudioFocusChange(1) to android.media.AudioManager@54e3252org.chromium.content.browser.AudioFocusDelegate@30c9923
+12-26 16:56:25.651  2845  5393 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@8d55993
+12-26 16:56:25.830  6330  6354 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-26 16:56:25.834  2845  2845 I RecognitionServiceImpl: RecognitionService#onStartListening
+12-26 16:56:25.835  2845  2845 I RecognitionServiceImpl: Create an attribution context to skip platform permission check
+12-26 16:56:25.843  3191  3191 W chromium: [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=6330)
+12-26 16:56:25.860  3191  3191 D AudioManager: dispatching onAudioFocusChange(-2) to android.media.AudioManager@54e3252org.chromium.content.browser.AudioFocusDelegate@30c9923
+12-26 16:56:25.870   538  1991 W ActivityManager: Exception when unbinding service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:8
+12-26 16:56:25.870   142   142 W lowmemorykiller: Failed to open /proc/6330/oom_score_adj; errno=2: process 6330 might have been killed
+12-26 16:56:25.870   538  1991 I ActivityManager: Killing 6330:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:8/u0a149i-8992 (adj 905): isolated not needed
+12-26 16:56:25.875  2845  2845 I NetworkSpeechRecognizer: Online recognizer - start listening
+12-26 16:56:25.876  2845  2845 I SodaSpeechRecognizer: Offline recognizer - start listening
+12-26 16:56:25.876  2845  2845 I SodaSpeechRecognizer: Initialize Soda [locale: pt-BR]
+12-26 16:56:25.896  2845  3158 I SodaLPDirGenerator: Found matching installed packs: 
+12-26 16:56:25.898  2845  3158 W SodaLPDirGenerator: Returning no LP, as MDD does not support this locale.
+12-26 16:56:25.903  2845  3028 E SodaSpeechRecognizer: Failed to get language pack of required locale: error 12
+12-26 16:56:27.436  3687  3768 E chromium: [ERROR:image_reader_gl_owner.cc(290)] number of concurrently acquired images has reached the limit
+12-26 16:56:30.676   538   567 I ActivityManager: Start proc 6457:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:9/u0ai9 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:9}
+12-26 16:56:30.957  6457  6457 I cr_SplitCompatApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:9 isIsolated=true
+12-26 16:56:31.159  3191  3191 D AudioManager: dispatching onAudioFocusChange(1) to android.media.AudioManager@54e3252org.chromium.content.browser.AudioFocusDelegate@30c9923
+12-26 16:56:31.268  6457  6484 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-26 16:56:31.338  3191  3191 W chromium: [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=6457)
+12-26 16:56:31.341  2845  5393 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@717ead
+12-26 16:56:31.347   538  2010 I ActivityManager: Process com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:9 (pid 6457) has died: vis BTOP
+12-26 16:56:31.347   538  2010 W ActivityManager: Scheduling restart of crashed service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:9 in 1000ms for connection
+12-26 16:56:31.538  2845  2845 I RecognitionServiceImpl: RecognitionService#onStartListening
+12-26 16:56:31.539  2845  2845 I RecognitionServiceImpl: Create an attribution context to skip platform permission check
+12-26 16:56:31.542  2845  2845 I NetworkSpeechRecognizer: Online recognizer - start listening
+12-26 16:56:31.543  2845  2845 I SodaSpeechRecognizer: Offline recognizer - start listening
+12-26 16:56:31.543  2845  2845 I SodaSpeechRecognizer: Initialize Soda [locale: pt-BR]
+12-26 16:56:31.560  2845  3158 I SodaLPDirGenerator: Found matching installed packs: 
+12-26 16:56:31.570  2845  3052 W SodaLPDirGenerator: Returning no LP, as MDD does not support this locale.
+12-26 16:56:31.570  2845  3037 E SodaSpeechRecognizer: Failed to get language pack of required locale: error 12
+12-26 16:56:31.573  3191  3191 D AudioManager: dispatching onAudioFocusChange(-2) to android.media.AudioManager@54e3252org.chromium.content.browser.AudioFocusDelegate@30c9923
+12-26 16:56:36.819   538   567 I ActivityManager: Start proc 6522:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:10/u0ai10 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:10}
+12-26 16:56:36.861  3687  3768 E chromium: [ERROR:image_reader_gl_owner.cc(290)] number of concurrently acquired images has reached the limit
+12-26 16:56:36.876  3191  3191 D AudioManager: dispatching onAudioFocusChange(1) to android.media.AudioManager@54e3252org.chromium.content.browser.AudioFocusDelegate@30c9923
+12-26 16:56:36.894  6522  6522 I cr_SplitCompatApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:10 isIsolated=true
+12-26 16:56:36.988  2845  5393 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@5c85153
+12-26 16:56:37.049  6522  6536 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-26 16:56:37.051   538  2028 I ActivityManager: Killing 6522:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:10/u0a149i-8990 (adj 0): isolated not needed
+12-26 16:56:37.080  3191  3191 W chromium: [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=6522)
+12-26 16:56:37.212  2845  2845 I RecognitionServiceImpl: RecognitionService#onStartListening
+12-26 16:56:37.215  2845  2845 I RecognitionServiceImpl: Create an attribution context to skip platform permission check
+12-26 16:56:37.236  2845  2845 I NetworkSpeechRecognizer: Online recognizer - start listening
+12-26 16:56:37.236  2845  2845 I SodaSpeechRecognizer: Offline recognizer - start listening
+12-26 16:56:37.236  2845  2845 I SodaSpeechRecognizer: Initialize Soda [locale: pt-BR]
+12-26 16:56:37.257  2845  3052 I SodaLPDirGenerator: Found matching installed packs: 
+12-26 16:56:37.258  2845  3052 W SodaLPDirGenerator: Returning no LP, as MDD does not support this locale.
+12-26 16:56:37.258  2845  3028 E SodaSpeechRecognizer: Failed to get language pack of required locale: error 12
+12-26 16:56:37.272  3191  3191 D AudioManager: dispatching onAudioFocusChange(-2) to android.media.AudioManager@54e3252org.chromium.content.browser.AudioFocusDelegate@30c9923
+12-26 16:56:42.449  3191  3191 D AudioManager: dispatching onAudioFocusChange(1) to android.media.AudioManager@54e3252org.chromium.content.browser.AudioFocusDelegate@30c9923
+12-26 16:56:42.559  2845  5393 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@1cc5d16
+12-26 16:56:42.688  2845  2845 I RecognitionServiceImpl: RecognitionService#onStartListening
+12-26 16:56:42.688  2845  2845 I RecognitionServiceImpl: Create an attribution context to skip platform permission check
+12-26 16:56:42.693  2845  2845 I NetworkSpeechRecognizer: Online recognizer - start listening
+12-26 16:56:42.694  2845  2845 I SodaSpeechRecognizer: Offline recognizer - start listening
+12-26 16:56:42.694  2845  2845 I SodaSpeechRecognizer: Initialize Soda [locale: pt-BR]
+12-26 16:56:42.713  2845  3052 I SodaLPDirGenerator: Found matching installed packs: 
+12-26 16:56:42.731  2845  3158 W SodaLPDirGenerator: Returning no LP, as MDD does not support this locale.
+12-26 16:56:42.735  2845  3037 E SodaSpeechRecognizer: Failed to get language pack of required locale: error 12
+12-26 16:56:42.790  3191  3191 D AudioManager: dispatching onAudioFocusChange(-2) to android.media.AudioManager@54e3252org.chromium.content.browser.AudioFocusDelegate@30c9923
+12-26 16:56:43.006   538  2069 I ActivityManager: Start proc 6566:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:11/u0ai11 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:11}
+12-26 16:56:43.025  6566  6566 I cr_SplitCompatApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:11 isIsolated=true
+12-26 16:56:43.185  6566  6579 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-26 16:56:43.190   538   933 I ActivityManager: Killing 6566:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:11/u0a149i-8989 (adj 0): isolated not needed
+12-26 16:56:43.196  3191  3191 W chromium: [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=6566)
+12-26 16:56:47.306  3687  3768 E chromium: [ERROR:image_reader_gl_owner.cc(290)] number of concurrently acquired images has reached the limit
+12-26 16:56:47.793  3191  3191 D AudioManager: dispatching onAudioFocusChange(1) to android.media.AudioManager@54e3252org.chromium.content.browser.AudioFocusDelegate@30c9923
+12-26 16:56:47.970  2845  5393 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@7a21c7f
+12-26 16:56:48.133  2845  2845 I RecognitionServiceImpl: RecognitionService#onStartListening
+12-26 16:56:48.134  2845  2845 I RecognitionServiceImpl: Create an attribution context to skip platform permission check
+12-26 16:56:48.157  3191  3191 D AudioManager: dispatching onAudioFocusChange(-2) to android.media.AudioManager@54e3252org.chromium.content.browser.AudioFocusDelegate@30c9923
+12-26 16:56:48.178  2845  2845 I NetworkSpeechRecognizer: Online recognizer - start listening
+12-26 16:56:48.178  2845  2845 I SodaSpeechRecognizer: Offline recognizer - start listening
+12-26 16:56:48.178  2845  2845 I SodaSpeechRecognizer: Initialize Soda [locale: pt-BR]
+12-26 16:56:48.215  2845  3052 I SodaLPDirGenerator: Found matching installed packs: 
+12-26 16:56:48.233  2845  3158 W SodaLPDirGenerator: Returning no LP, as MDD does not support this locale.
+12-26 16:56:48.237  2845  3040 E SodaSpeechRecognizer: Failed to get language pack of required locale: error 12
+12-26 16:56:49.669   538   567 I ActivityManager: Start proc 6631:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:12/u0ai12 for  {com.android.chrome/org.chromium.content.app.SandboxedProcessService0:12}
+12-26 16:56:49.707  6631  6631 I cr_SplitCompatApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=true processName=com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:12 isIsolated=true
+12-26 16:56:50.076  6631  6646 I chromium: [INFO:child_process_service.cc(69)] ChildProcessService: Exiting child process.
+12-26 16:56:50.117  3191  3191 W chromium: [WARNING:compositor_view.cc(341)] Child process died (type=6) pid=6631)
+12-26 16:56:50.144   538   860 W ActivityManager: Exception when unbinding service com.android.chrome/org.chromium.content.app.SandboxedProcessService0:12
+12-26 16:56:50.146   538   860 I ActivityManager: Killing 6631:com.android.chrome:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:12/u0a149i-8988 (adj 905): isolated not needed
+12-26 16:56:50.147   142   142 W lowmemorykiller: Failed to open /proc/6631/oom_score_adj; errno=2: process 6631 might have been killed

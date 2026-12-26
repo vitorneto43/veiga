@@ -1,0 +1,54 @@
+58:27 toque [ 0.5002311595435281, 436.6428527832031, 786, 412 ] 1080x2400
+58:43 LIGOU true  Voz ligada
+58:51 EV ["4.9 PEDIU VOZ .","5.6 VOZ COMEÇOU .","19.1 PEDIU VOZ Chamada ligada","21.3 VOZ COMEÇOU Chamada ligada","23.3 escuta start pt-BR","24.2 escuta audiostart"]
+58:51 aviso 
+59:15 --- sinais feitos no outro ["29.4 escuta nomatch","29.4 escuta end","29.7 escuta start pt-BR","30.5 escuta audiostart","32.5 escuta ERRO aborted","32.5 escuta end","32.8 PEDIU VOZ aluno","33 VOZ COMEÇOU aluno","34.7 escuta start pt-BR","35.2 escuta audiostart","38.5 escuta ERRO aborted","38.5 escuta end","38.9 PEDIU VOZ amarelo","39 VOZ COMEÇOU amarelo","40.5 escuta start pt-BR","41.2 escuta audiostart","42.2 escuta ERRO aborted","42.2 escuta end","42.6 PEDIU VOZ América","43.4 VOZ COMEÇOU América","45.1 escuta start pt-BR","45.5 escuta audiostart","47.4 escuta ERRO aborted","47.4 escuta end","47.8 PEDIU VOZ aproveitar","48.1 VOZ COMEÇOU aproveitar","49.7 escuta start pt-BR","50 escuta audiostart","51 escuta ERRO aborted","51 escuta end","51.3 PEDIU VOZ bala","51.6 VOZ COMEÇOU bala","52.9 escuta start pt-BR"]
+59:15 recibos [
+  'Você · A voz saiu lá\naluno',
+  'Você · A voz saiu lá\namarelo',
+  'Você · A voz saiu lá\nAmérica',
+  'Você · A voz saiu lá\naproveitar',
+  'Você · A voz saiu lá\nbala'
+]
+59:19 boneco [ 480, 62889, false, 'inline', 231.0654754638672 ]
+59:20 boneco [ 480, 63749, false, 'inline', 231.0654754638672 ]
+59:21 boneco [ 480, 64783, false, 'inline', 231.0654754638672 ]
+59:23 boneco [ 480, 62028, false, 'inline', 231.0654754638672 ]
+59:23 boneco [ 480, 60773, false, 'inline', 231.0654754638672 ]
+59:24 boneco [ 480, 60773, false, 'inline', 231.0654754638672 ]
+59:30 --- boneco no android bom dia vamos comer em casa  ["53.1 escuta audiostart","54.6 escuta ERRO aborted","54.6 escuta end","54.8 PEDIU VOZ bom dia, vamos comer em casa","56.8 VOZ COMEÇOU bom dia, vamos comer em casa","58.6 escuta start pt-BR","59 escuta audiostart","64.3 escuta nomatch","64.3 escuta end","64.5 escuta start pt-BR","64.7 escuta audiostart"]
+59:30 --- fala no microfone 0
+59:41 botao Ouvindo. Toque para parar | aviso 
+59:41 ["69.8 escuta nomatch","69.8 escuta end","70 escuta start pt-BR","70.2 escuta audiostart","75.4 escuta nomatch","75.4 escuta end","75.6 escuta start pt-BR","75.8 escuta audiostart"]
+59:41 --- fala no microfone 1
+59:52 botao Ouvindo. Toque para parar | aviso 
+59:52 ["81.3 escuta nomatch","81.3 escuta end","81.5 escuta start pt-BR","81.7 escuta audiostart","87 escuta nomatch","87 escuta end","87.1 escuta start pt-BR","87.2 escuta audiostart"]
+59:52 --- fala no microfone 2
+00:03 botao Ouvindo. Toque para parar | aviso 
+00:03 ["92.4 escuta nomatch","92.4 escuta end","92.6 escuta start pt-BR","92.8 escuta audiostart","98.2 escuta nomatch","98.2 escuta end","98.5 escuta start pt-BR","98.7 escuta audiostart"]
+00:03 chegou no pc Você · A voz saiu lá
+aluno
+Você · A voz saiu lá
+amarelo
+Você · A voz saiu lá
+América
+Você · A voz saiu lá
+aproveitar
+Você · A voz saiu lá
+bala
+Você · A voz saiu lá
+bom dia, vamos comer em casa | boneco 
+00:04 EMU 4285 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-he
+4828 sh -c pgrep -af qemu | cut -c1-80; uptime; free -m | head -2; sudo dmesg | 
+ 17:00:04 up 7 min,  0 users,  load average: 8.25, 3.60, 1.43
+               total        used        free      shared  buff/cache   available
+Mem:           15983        6421         330          72        9648        9561
+[  217.994203] audit: type=1400 audit(1798304182.202:196): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=3677 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  217.994213] audit: type=1400 audit(1798304182.202:197): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=3677 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  218.107854] audit: type=1400 audit(1798304182.315:198): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=3682 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  218.107869] audit: type=1400 audit(1798304182.315:199): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=3682 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  282.815788] kvm: kvm [4285]: vcpu0, guest rIP: 0xffffffffab609cbd Unhandled WRMSR(0xc0010007) = 0xffff
+
+00:05 MEM TOTAL PSS:   134660            TOTAL RSS:   344832      TOTAL SWAP (KB):      912
+		total        used        free      shared     buffers
+Mem:             3919        3708         211          63          16

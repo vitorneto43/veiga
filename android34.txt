@@ -1,0 +1,54 @@
+55:19 toque [ 0.5002311595435281, 436.6428527832031, 786, 412 ] 1080x2400
+55:31 LIGOU true  Voz ligada
+55:38 EV ["4.1 PEDIU VOZ .","5 VOZ COMEÇOU .","16 PEDIU VOZ Chamada ligada","16.8 VOZ COMEÇOU Chamada ligada","18.9 escuta start pt-BR","19 escuta audiostart"]
+55:38 aviso 
+56:03 --- sinais feitos no outro ["24.2 escuta nomatch","24.2 escuta end","24.5 escuta start pt-BR","24.7 escuta audiostart","26.9 escuta ERRO aborted","26.9 escuta end","27.3 PEDIU VOZ aluno","27.3 VOZ COMEÇOU aluno","28.7 escuta start pt-BR","29.1 escuta audiostart","33 escuta ERRO aborted","33 escuta end","33.3 PEDIU VOZ amarelo","33.4 VOZ COMEÇOU amarelo","35 escuta start pt-BR","35.2 escuta audiostart","36.6 escuta ERRO aborted","36.6 escuta end","37 PEDIU VOZ América","37.1 VOZ COMEÇOU América","38.6 escuta start pt-BR","38.9 escuta audiostart","41.7 escuta ERRO aborted","41.7 escuta end","42.1 PEDIU VOZ aproveitar","42.2 VOZ COMEÇOU aproveitar","43.6 escuta start pt-BR","43.8 escuta audiostart","45.3 escuta ERRO aborted","45.3 escuta end","45.7 PEDIU VOZ bala","45.8 VOZ COMEÇOU bala","47.3 escuta start pt-BR"]
+56:03 recibos [
+  'Você · A voz saiu lá\naluno',
+  'Você · A voz saiu lá\namarelo',
+  'Você · A voz saiu lá\nAmérica',
+  'Você · A voz saiu lá\naproveitar',
+  'Você · A voz saiu lá\nbala'
+]
+56:05 boneco [ 480, 0, false, 'inline', 231.0654754638672 ]
+56:06 boneco [ 480, 69037, false, 'inline', 231.0654754638672 ]
+56:07 boneco [ 480, 64006, false, 'inline', 231.0654754638672 ]
+56:08 boneco [ 480, 64691, false, 'inline', 231.0654754638672 ]
+56:09 boneco [ 480, 61355, false, 'inline', 231.0654754638672 ]
+56:10 boneco [ 480, 61942, false, 'inline', 231.0654754638672 ]
+56:16 --- boneco no android bom dia vamos comer em casa  ["47.6 escuta audiostart","48.4 escuta ERRO aborted","48.4 escuta end","50.2 PEDIU VOZ bom dia, vamos comer em casa","50.3 VOZ COMEÇOU bom dia, vamos comer em casa","53.7 escuta start pt-BR","53.9 escuta audiostart","59 escuta nomatch","59 escuta end","59.2 escuta start pt-BR","59.6 escuta audiostart"]
+56:16 --- fala no microfone 0
+56:27 botao Ouvindo. Toque para parar | aviso 
+56:27 ["64.6 escuta nomatch","64.6 escuta end","64.8 escuta start pt-BR","65.2 escuta audiostart","70.3 escuta nomatch","70.3 escuta end","70.4 escuta start pt-BR","70.7 escuta audiostart"]
+56:27 --- fala no microfone 1
+56:38 botao Ouvindo. Toque para parar | aviso 
+56:38 ["75.9 escuta nomatch","76 escuta end","76.1 escuta start pt-BR","76.5 escuta audiostart","81.6 escuta nomatch","81.6 escuta end","81.8 escuta start pt-BR","82 escuta audiostart"]
+56:38 --- fala no microfone 2
+56:49 botao Ouvindo. Toque para parar | aviso 
+56:49 ["87.1 escuta nomatch","87.1 escuta end","87.3 escuta start pt-BR","87.4 escuta audiostart","92.5 escuta nomatch","92.5 escuta end","92.7 escuta start pt-BR","92.9 escuta audiostart"]
+56:49 chegou no pc Você · A voz saiu lá
+aluno
+Você · A voz saiu lá
+amarelo
+Você · A voz saiu lá
+América
+Você · A voz saiu lá
+aproveitar
+Você · A voz saiu lá
+bala
+Você · A voz saiu lá
+bom dia, vamos comer em casa | boneco 
+56:50 EMU 4240 /usr/local/lib/android/sdk/emulator/qemu/linux-x86_64/qemu-system-x86_64-he
+4942 sh -c pgrep -af qemu | cut -c1-80; uptime; free -m | head -2; sudo dmesg | 
+ 16:56:50 up 4 min,  0 users,  load average: 8.88, 3.63, 1.38
+               total        used        free      shared  buff/cache   available
+Mem:           15983        6747         236          76        9420        9235
+[   37.417715] audit: type=1400 audit(1798304003.080:197): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=3615 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[   37.504951] audit: type=1400 audit(1798304003.167:198): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=3620 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[   37.504961] audit: type=1400 audit(1798304003.167:199): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=3620 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[   49.218012] hv_balloon: Max. dynamic memory size: 16384 MB
+[  102.946035] kvm: kvm [4240]: vcpu0, guest rIP: 0xffffffff98003a51 Unhandled WRMSR(0xc0010007) = 0xffff
+
+56:50 MEM TOTAL PSS:    96935            TOTAL RSS:   277596      TOTAL SWAP (KB):        0
+		total        used        free      shared     buffers
+Mem:             3922        3551         371          30          39
