@@ -1,0 +1,29 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="robots" content="noindex"><title>CSL • Teste de chamada</title>
+<style>body{margin:0;padding:16px;background:#fff;color:#10151c;font:18px/1.4 system-ui}canvas{width:240px;border-radius:12px}li{margin:4px 0}</style>
+<h1 id="e">Parado</h1><canvas id="c" width="360" height="480"></canvas><ol id="l"></ol>
+<script type="module">
+// O outro lado de uma chamada de teste: manda voz e sinais, espera a fala e o sinal da pessoa e anota o que chegou
+import { Chamada } from './chamada.js?v=6'; import * as Boneco from './boneco.js?v=2';
+const $ = (i) => document.getElementById(i), sala = location.hash.slice(3), t0 = Date.now(), T = globalThis.PRESSA || 1, dorme = (ms) => new Promise((k) => setTimeout(k, ms / T));
+const nota = (t) => { const e = document.createElement('li'); e.textContent = Math.round((Date.now() - t0) / 1000) + ' s: ' + t; $('l').append(e); }, g = $('c').getContext('2d'), b = document.createElement('canvas'); b.width = b.height = 360;
+let passo = 'Esperando você', n = 0, chegaram = [], recibos = {}, comecou = false;
+setInterval(() => { g.fillStyle = '#0b46d9'; g.fillRect(0, 0, 360, 480); g.fillStyle = '#eaf4f0'; g.fillRect(0, 110, 360, 370); g.drawImage(b, 0, 115); g.fillStyle = '#fff'; g.font = '700 30px system-ui'; g.textAlign = 'center'; g.fillText('Teste do CSL', 180, 45); g.font = '24px system-ui'; g.fillText(passo, 180, 85); }, 100);
+const mexe = async (t) => { try { await Boneco.toca(b, await Boneco.separa(t), () => {}, () => true); } catch {} }; mexe('oi');
+const espera = async (f, ms) => { const a = Date.now(); while (Date.now() - a < ms / T) { if (f()) return true; await dorme(200); } return false; };
+const manda = (x, como) => { const i = ++n; k.diz({ t: 'texto', n: i, x, l: 'pt-BR', como }); nota('mandei como ' + como + ': ' + x); return i; };
+async function roteiro() {
+  if (comecou) return; comecou = true; await dorme(7000);
+  passo = '1. Voz'; let i = manda('Oi! Esta voz é o teste do CSL.', 'sinais'); mexe('oi'); nota('PASSO 1, voz no celular: ' + (await espera(() => ['voz', 'muda'].includes(recibos[i]), 30000) ? recibos[i] : 'sem resposta')); await dorme(5000);
+  passo = '2. Fala vira sinais'; i = manda('bom dia, vamos comer em casa', 'fala'); nota('PASSO 2, boneco no celular: ' + (await espera(() => recibos[i] === 'sinais', 30000) ? 'apareceu' : 'sem resposta')); await dorme(11000);
+  for (const [nome, como, pede, denovo] of [['PASSO 3, fala da pessoa', 'fala', 'Agora fale em voz alta: bom dia, tudo bem?', 'Não ouvi. Fale de novo: bom dia, tudo bem?'], ['PASSO 4, sinal da pessoa', 'sinais', 'Agora faça o sinal que você ensinou.', 'Não vi o sinal. Faça de novo, com as mãos na câmera.']]) {
+    passo = como === 'fala' ? '3. Agora fale' : '4. Faça o seu sinal'; let ok = false; for (const p of [pede, denovo]) { const de = chegaram.length; i = manda(p, 'sinais'); ok = await espera(() => chegaram.slice(de).some((m) => m.como === como), 60000); if (ok) break; } await dorme(3000); nota(nome + ': ' + (ok ? 'chegou' : 'NÃO chegou')); }
+  passo = 'Pronto, obrigado!'; manda('Pronto. Teste terminado. Obrigado!', 'sinais'); await dorme(2000); nota('FIM DO TESTE');
+}
+const k = new Chamada({ sala, tipo: 'voz', fluxo: $('c').captureStream(10), video() {}, mudou(e) { $('e').textContent = e; nota('ligação: ' + e); }, chegou(m) {
+  if (m.t === 'sou') { nota('do outro lado: ' + (m.tipo || 'ainda não falou nem sinalizou')); k.diz({ t: 'mic', on: true }); roteiro(); }
+  else if (m.t === 'recibo') { if (recibos[m.n] !== m.r) nota('recibo ' + m.n + ': ' + m.r); if (m.r !== 'chegou' || !recibos[m.n]) recibos[m.n] = m.r; }
+  else if (m.t === 'mic') nota('microfone do outro lado: ' + (m.on ? 'ligado' : 'DESLIGADO'));
+  else if (m.t === 'texto') { chegaram.push(m); nota('CHEGOU por ' + m.como + ': ' + m.x); k.diz({ t: 'recibo', n: m.n, r: m.como === 'sinais' ? 'chegou' : 'sinais' }); if (m.como !== 'sinais') mexe(m.x); }
+} });
+if (sala.length === 34) k.abre().catch((e) => nota('erro: ' + e.message)); else nota('Falta o código da chamada.');
+</script></html>
