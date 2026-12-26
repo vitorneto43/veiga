@@ -12,7 +12,7 @@ jobs:
       - run: sudo apt-get update -qq; sudo apt-get install -y -qq pulseaudio espeak-ng sox libsox-fmt-pulse >/dev/null 2>&1; pulseaudio --start --exit-idle-time=-1; pactl load-module module-null-sink sink_name=fala; pactl set-default-source fala.monitor; pactl set-default-sink fala; espeak-ng -v pt-br -s 135 -w fala.wav 'bom dia, eu quero comer em casa com a minha família'; ls -la fala.wav
       - run: mkdir -p t && cd t && npm init -y >/dev/null && npm i playwright@1.49 >/dev/null && npx playwright install --with-deps chromium >/dev/null && cp ../prova-android.mjs .
       - uses: reactivecircus/android-emulator-runner@v2
-        with: {api-level: "${{ matrix.api }}", target: google_apis, arch: x86_64, profile: pixel_6, ram-size: 4096M, emulator-options: "-no-window -allow-host-audio -gpu swiftshader_indirect -no-boot-anim -camera-front emulated -camera-back emulated", script: "cd t && (API=${{ matrix.api }} timeout 540 node prova-android.mjs 2>&1 | tee android${{ matrix.api }}.txt)"}
+        with: {api-level: "${{ matrix.api }}", target: google_apis, arch: x86_64, profile: pixel_6, cores: 3, ram-size: 4096M, emulator-options: "-no-window ${{ matrix.api == 34 && '-allow-host-audio' || '' }} -gpu swiftshader_indirect -no-boot-anim -camera-front emulated -camera-back emulated", script: "cd t && (API=${{ matrix.api }} timeout 540 node prova-android.mjs 2>&1 | tee android${{ matrix.api }}.txt)"}
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: "a${{ matrix.api }}", path: "t/android*"}
