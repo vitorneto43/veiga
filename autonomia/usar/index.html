@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Autonomia</title><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#2b1140"><link rel="icon" href="icone.png"><link rel="apple-touch-icon" href="icone.png"><link rel="manifest" href="app.webmanifest"><link rel="stylesheet" href="autonomia.css?v=1"><link rel="canonical" href="https://www.veigasoftwares.com.br/autonomia/"></head><body>
+<nav id="menu" data-g aria-label="Partes do programa"><button data-tela="falar" aria-current="page">Falar</button><button data-tela="mail">E-mail<b id="nMail" hidden></b></button><button data-tela="agenda">Agenda</button><button data-tela="frases">Frases</button><button data-tela="ajustes">Ajustes</button><button id="bPausa" data-pausa="1" hidden>Pausar clique</button><button id="bAjuda" class="sos">Pedir ajuda</button></nav>
+<main>
+<section id="falar" class="tela"><h1 class="so">Falar</h1>
+ <div class="caixa"><label class="so" for="txt">O que você quer dizer</label><textarea id="txt" rows="3" placeholder="Escreva ou escolha as primeiras palavras" spellcheck="true" lang="pt-BR" data-fora="1"></textarea><div class="acoes" data-g><button id="bDiz" class="pri">Falar</button><button id="bPal" data-repete="">Apagar palavra</button><button id="bLimpa">Limpar</button></div></div>
+ <div id="pals" class="pals" data-g data-fica aria-label="Próximas palavras"></div>
+ <div id="frs" class="frs" data-g aria-label="Frases sugeridas"></div>
+ <div class="rap" data-g id="rap" aria-label="Respostas rápidas"></div>
+ <div class="pe" data-g><button id="bRep">Repetir</button><button id="bGrande">Mostrar grande</button><button id="bEdita">Corrigir a última</button><button id="bTec">Teclado na tela</button><p id="dito" role="status"></p></div>
+</section>
+<section id="mail" class="tela" hidden><div class="cab"><h1>E-mail</h1><div class="abas" data-g id="abasM"><button data-a="caixa" aria-pressed="true">Recebidos</button><button data-a="escreve">Escrever</button><button data-a="auto">Automático</button></div></div><div id="corpoM"></div></section>
+<section id="agenda" class="tela" hidden><div class="cab"><h1>Agenda</h1><div class="abas" data-g><button id="bProx" class="pri">Falar os próximos</button><button id="bHoje">Falar os de hoje</button></div></div>
+ <form id="fA" data-g><label class="cresce">Novo compromisso<input id="iA" placeholder="Reunião com Ana amanhã às 15h" autocomplete="off"></label><button class="pri">Continuar</button></form><div id="edA"></div><div id="lisA"></div><div class="lin" data-g><label class="bt">Trazer de outra agenda<input type="file" id="ics" accept=".ics,text/calendar"></label></div><p class="mut">Aceita o arquivo .ics do Google Agenda, do Outlook e do iPhone.</p></section>
+<section id="frases" class="tela" hidden><div class="cab"><h1>Minhas frases</h1></div><p>As frases que você mais usa sobem sozinhas nas sugestões. Aqui você fixa as preferidas, que aparecem sempre primeiro.</p><form id="fF" data-g><label class="cresce">Nova frase<input id="iF" autocomplete="off" maxlength="300"></label><button class="pri">Fixar</button></form><div id="lisF"></div>
+ <h2>Pessoas</h2><p>Os nomes entram nas sugestões, como em "Diga para a Ana que eu estou bem".</p><form id="fP" data-g><label class="cresce">Nome<input id="iP" placeholder="a Ana, o Beto" autocomplete="off" maxlength="40"></label><button class="pri">Juntar</button></form><div id="lisP"></div></section>
+<section id="ajustes" class="tela" hidden><div class="cab"><h1>Ajustes</h1></div><div id="corpoA"></div></section>
+</main>
+<div id="tec" hidden aria-label="Teclado na tela"></div>
+<div id="lem" role="alert" data-camada hidden></div><div id="cheia" data-camada role="dialog" aria-modal="true" hidden></div><div id="av" role="status" hidden></div><div id="anel" hidden></div>
+<script type="module" src="app.js?v=1"></script></body></html>

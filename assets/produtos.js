@@ -1,6 +1,10 @@
 // Softwares da Veiga Softwares: usado pelo chat do site e pelo painel de vendas.
 // status: "ar" = já dá para usar; "breve" = ainda não lançado (só avisa o interessado)
 window.VEIGA_PRODUTOS = [
+  { nome: 'Autonomia', status: 'ar', link: 'https://www.veigasoftwares.com.br/autonomia/', botao: 'Conhecer o Autonomia',
+    resumo: 'Programa para quem perdeu a fala ou o movimento: a pessoa escolhe as primeiras palavras, toca na frase e o computador fala. Tem e-mail automático (Gmail e e-mail de empresa), agenda falada e funciona com os olhos ou com um botão só. Para Windows, Mac, Linux e navegador.',
+    preco: 'É grátis, sem conta.',
+    chaves: ['autonomia', 'nao fala', 'perdeu a fala', 'nao se movimenta', 'esclerose', 'avc', 'acessibilidade', 'comunicacao alternativa', 'deficiencia'] },
   { nome: 'Macaco', status: 'ar', link: 'https://www.veigasoftwares.com.br/ide/', botao: 'Conhecer o Macaco',
     resumo: 'A IDE da linguagem Aiba: abas, terminal, passo a passo, GitHub, pacotes, plugins e um assistente que escreve a sua inteligência artificial. Tem instalador para Windows, Mac e Linux e funciona no navegador do celular.',
     preco: 'É grátis, sem conta.',
