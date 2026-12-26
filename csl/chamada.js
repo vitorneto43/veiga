@@ -1,0 +1,52 @@
+// Liga dois celulares: vídeo e texto direto de um para o outro (WebRTC). O servidor só entrega os primeiros recados.
+const API = globalThis.CSL_API || 'https://www.clientprospect.online/api/veiga';
+const sorte = (n) => { const a = 'abcdefghijkmnpqrstuvwxyz23456789'; return Array.from(crypto.getRandomValues(new Uint8Array(n)), (x) => a[x % 32]).join(''); };
+export const novaSala = () => sorte(14);
+const espera = (ms) => new Promise((k) => setTimeout(k, ms));
+export class Chamada {
+  // op: sala, fluxo, tipo ('sinais' | 'voz'), mudou(estado), chegou(mensagem), video(MediaStream)
+  constructor(op) { Object.assign(this, op); this.eu = sorte(10); this.vivo = true; this.pc = null; this.outro = null; this.ligado = false; this.ultimo = '0'; this.inicio = Date.now(); this.fila = Promise.resolve(); }
+  async _api(op, x = {}) { const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'csl', op, sala: this.sala, eu: this.eu, ...x }), keepalive: op === 'manda' && JSON.stringify(x).length < 2000 }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'servidor'); return j; }
+  _manda(corpo, para) { return this._api('manda', { corpo, para }); }
+  async abre() { const r = await this._api('entra'); this.ultimo = r.id; this.ice = r.ice; await this._manda({ t: 'oi' }); this.mudou('esperando'); this._ouve(); }
+  async _ouve() {
+    let falhas = 0;
+    while (this.vivo) {
+      try { const { l } = await this._api('ouve', { de: this.ultimo }); falhas = 0; for (const m of l) { this.ultimo = m.id; await this._recado(m).catch((e) => console.error(e)); } } catch (e) { if (++falhas === 5) this.mudou('semrede'); }
+      const p = Date.now() - this.inicio; if (!this.ligado && !this.pc && p > 25 * 60e3) { this.vivo = false; this.mudou('cansou'); return; }
+      // esperando: a cada 2 s. Conversando: só confere de vez em quando se a outra pessoa abriu de novo
+      this.acorda = null; await Promise.race([espera(this.ligado ? 15000 : p < 180e3 || this.pc ? 1700 : 4000), new Promise((k) => this.acorda = k)]);
+    }
+  }
+  async _recado({ eu, corpo: m }) {
+    if (!this.vivo) return;
+    if (m.t === 'oi') { if (this.ligado && eu !== this.outro) { await espera(2500); if (this.ligado && this.pc?.connectionState === 'connected') return this._manda({ t: 'cheia' }, eu); } return this._oferece(eu); }
+    if (m.t === 'cheia') { if (!this.ligado) { this.fim(false); this.mudou('cheia'); } return; }
+    if (m.t === 'oferta') {
+      if (this.ligado && eu !== this.outro && this.pc?.connectionState === 'connected') return; if (this.oferta && this.outro === eu && this.eu < eu) return; // os dois ofereceram juntos: vale a do código menor
+      const pc = this._novo(eu, false); await pc.setRemoteDescription({ type: 'offer', sdp: m.sdp }); this._sons(); await pc.setLocalDescription(); await this._junta(pc); if (pc === this.pc) await this._manda({ t: 'resposta', n: m.n, sdp: pc.localDescription.sdp }, eu); return;
+    }
+    if (m.t === 'resposta' && this.oferta === m.n && this.outro === eu) { this.oferta = null; await this.pc.setRemoteDescription({ type: 'answer', sdp: m.sdp }); }
+  }
+  async _oferece(eu) { const pc = this._novo(eu, true), n = this.oferta = sorte(6); await pc.setLocalDescription(); await this._junta(pc); if (pc === this.pc) await this._manda({ t: 'oferta', n, sdp: pc.localDescription.sdp }, eu); }
+  _junta(pc) { return pc.iceGatheringState === 'complete' ? null : Promise.race([new Promise((k) => pc.addEventListener('icegatheringstatechange', () => pc.iceGatheringState === 'complete' && k())), espera(2500)]); }
+  _novo(eu, dono) {
+    this._larga(); this.outro = eu; this.oferta = null; const pc = this.pc = new RTCPeerConnection({ iceServers: this.ice }), vem = new MediaStream(); this.mudou('ligando');
+    if (dono) { const cam = this.fluxo.getVideoTracks()[0]; pc.addTransceiver(cam, { direction: 'sendrecv', streams: [this.fluxo] }); this.som = pc.addTransceiver('audio', { direction: 'sendrecv', streams: [this.fluxo] }); this._canal(pc.createDataChannel('conversa')); }
+    else pc.ondatachannel = (e) => this._canal(e.channel);
+    pc.ontrack = (e) => { vem.addTrack(e.track); this.video(vem); };
+    this.prazo = setTimeout(() => { if (pc === this.pc && pc.connectionState !== 'connected') this.mudou('naoligou'); }, 22000);
+    pc.onconnectionstatechange = () => { if (pc !== this.pc || !this.vivo) return; const s = pc.connectionState; clearTimeout(this.caiu);
+      if (s === 'connected') { clearTimeout(this.prazo); const a = this.ligado; this.ligado = true; if (!a) setTimeout(() => this._api('limpa').catch(() => {}), 4500); this.mudou('ligado'); for (const t of pc.getSenders()) if (t.track?.kind === 'video') { const p = t.getParameters(); if (p.encodings?.[0]) { p.encodings[0].maxBitrate = 700000; t.setParameters(p).catch(() => {}); } } }
+      else if (s === 'failed' || s === 'disconnected') { this.mudou('oscilou'); this.caiu = setTimeout(() => { if (pc !== this.pc || !this.vivo) return; this.ligado = false; this._larga(); this.inicio = Date.now(); this.mudou('caiu'); this._manda({ t: 'oi' }).catch(() => {}); this.acorda?.(); }, s === 'failed' ? 300 : 5000); } };
+    return pc;
+  }
+  // quem recebe a oferta põe a própria câmera nas trilhas que chegaram
+  _sons() { for (const t of this.pc.getTransceivers()) { t.direction = 'sendrecv'; t.sender.setStreams?.(this.fluxo); if (t.receiver.track.kind === 'video') t.sender.replaceTrack(this.fluxo.getVideoTracks()[0]); else this.som = t; } }
+  _canal(c) { this.canal = c; c.onopen = () => { if (c !== this.canal) return; this.diz({ t: 'sou', tipo: this.tipo }); }; c.onmessage = (e) => { if (c !== this.canal) return; let m; try { m = JSON.parse(e.data); } catch { return; } if (m && typeof m === 'object') { if (m.t === 'tchau') { this.fim(false); this.mudou('acabou'); } else this.chegou(m); } }; }
+  diz(m) { if (this.canal?.readyState !== 'open') return false; try { this.canal.send(JSON.stringify(m)); return true; } catch { return false; } }
+  microfone(t) { return this.som?.sender.replaceTrack(t).catch(() => {}); }
+  camera(t) { for (const x of this.pc?.getSenders() || []) if (x.track?.kind === 'video') x.replaceTrack(t).catch(() => {}); }
+  _larga() { clearTimeout(this.prazo); clearTimeout(this.caiu); const p = this.pc; this.pc = this.canal = this.som = null; if (p) { p.onconnectionstatechange = p.ontrack = p.ondatachannel = null; p.close(); } }
+  fim(avisar = true) { if (avisar) this.diz({ t: 'tchau' }); this.vivo = this.ligado = false; this.acorda?.(); const l = () => this._larga(); avisar ? setTimeout(l, 250) : l(); }
+}

@@ -1,4 +1,5 @@
 import * as V from './visao.js?v=2';
+import { Chamada, novaSala } from './chamada.js?v=3';
 const $ = (i) => document.getElementById(i), E = (t, p = {}, ...f) => { const e = Object.assign(document.createElement(t), p); e.append(...f); return e; };
 const v = $('v'), c = $('c'), g = c.getContext('2d'), N = 238, LADO = ['a', 'b'];
 const LINGUAS = [['libras', 'Libras (Brasil)'], ['asl', 'Americana'], ['lsm', 'Mexicana'], ['lsa', 'Argentina'], ['lse', 'Espanhola'], ['lgp', 'Portuguesa'], ['lsf', 'Francesa'], ['bsl', 'Britânica'], ['lis', 'Italiana'], ['dgs', 'Alemã'], ['isl', 'Indiana'], ['jsl', 'Japonesa'], ['outra', 'Outra']];
@@ -30,14 +31,14 @@ let abrindo; const abreOlhos = () => abrindo ??= V.abre((t) => { if (!olhos && !
 async function prepara() {
   est('Abrindo o tradutor'); $('ini').hidden = true; 
   if (!olhos) { try { await abreOlhos(); } catch (e) { console.error(e); est(''); $('ini').hidden = false; avisa('Não consegui baixar o leitor de mãos. Confira a internet e tente de novo.', 8000); return false; } }
-  if (!await motor) return false; await V.gente(duas ? 2 : 1); return true;
+  if (!await motor) return false; await V.gente(duas && !liga ? 2 : 1); return true;
 }
 const medida = () => { c.width = v.videoWidth; c.height = v.videoHeight; };
 async function camera() {
   if (!navigator.mediaDevices?.getUserMedia) return avisa('Este navegador não abre a câmera. Tente no Chrome ou no Safari.');
   try { fluxo = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: frente ? 'user' : 'environment', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } } }); }
   catch (e) { $('ini').hidden = false; est(''); return avisa(e.name === 'NotAllowedError' ? 'A câmera está bloqueada. Permita nas configurações do navegador e tente de novo.' : 'Não consegui abrir a câmera.', 7000); }
-  v.src = ''; v.srcObject = fluxo; v.muted = true; await v.play(); $('palco').classList.toggle('esp', frente); if (!await prepara()) return para(); medida(); modo = 'camera'; $('ctl').hidden = false; $('bVira').hidden = $('bGente').hidden = false; w.postMessage({ tipo: 'zera', asp: v.videoWidth / v.videoHeight }); V.esquece(); est(''); const eu = ++passo; let ult = -1;
+  v.src = ''; v.srcObject = fluxo; v.muted = true; await v.play(); $('palco').classList.toggle('esp', frente); $('meu').classList.toggle('esp', frente); if (liga && !meusSinais) { modo = 'camera'; est(''); return; } if (!await prepara()) return para(); medida(); modo = 'camera'; $('ctl').hidden = false; $('bVira').hidden = $('bGente').hidden = false; w.postMessage({ tipo: 'zera', asp: v.videoWidth / v.videoHeight }); V.esquece(); est(''); const eu = ++passo; let ult = -1;
   const laco = () => { if (eu !== passo) return; if (v.readyState >= 2 && v.currentTime !== ult) { ult = v.currentTime; quadro(performance.now()); } requestAnimationFrame(laco); }; laco();
 }
 function para() { passo++; modo = null; fluxo?.getTracks().forEach((t) => t.stop()); fluxo = null; v.pause(); v.srcObject = null; v.removeAttribute('src'); v.load(); v.controls = false; $('fimV').hidden = true; g.clearRect(0, 0, c.width, c.height); $('ctl').hidden = true; $('ini').hidden = false; $('palco').classList.remove('esp'); est(''); legenda(0); legenda(1); if (gravando) { gravando.fim?.(null); gravando = null; } w.postMessage({ tipo: 'zera' }); }
@@ -46,7 +47,7 @@ function quadro(t) {
   desenha(g, r, c.width, c.height);
   if (gravando) { if (gravando.q) { const x = r.filter((z) => z.p.some((a) => a === a)).sort((a, b) => maos(b.p) - maos(a.p))[0]; if (x) gravando.q.push({ t, p: x.p, repouso: x.repouso }); } }
   else if (modo !== 'camera' || filaN < 40) for (const x of r) w.postMessage({ tipo: 'quadro', quem: x.quem, t, p: x.p, repouso: x.repouso });
-  if (modo === 'camera') { if (!r.length) est('Não estou vendo ninguém'); else if (filaN > 30) est('Aparelho lento: faça uma pausa entre as frases'); else est(''); }
+  if (modo === 'camera' && !(liga && !meusSinais)) { if (!r.length) est('Não estou vendo ninguém'); else if (filaN > 30) est('Aparelho lento: faça uma pausa entre as frases'); else est(''); }
   return r;
 }
 const maos = (p) => (p[80] === p[80] ? 1 : 0) + (p[122] === p[122] ? 1 : 0);
@@ -84,15 +85,18 @@ const apaga = [0, 0]; function legenda(q, t, fica) { const e = $('l' + q); if (!
 const ultimaF = {};
 function chegou(m) {
   const t = m.sinais.map((x) => mostra(x.palavra)).join(' ');
-  if (!m.fim) { if (modo === 'camera' && t) legenda(m.quem, t + '…'); return; }
+  if (!m.fim) { if (modo === 'camera' && t) { legenda(m.quem, t + '…'); if (liga) liga.diz({ t: 'parte', x: t }); } return; }
   if (prova) { corrige(m); return; }
+  if (liga && !meusSinais) return;
   if (t && ultimaF[m.quem]?.t === t && m.sinais.length === 1 && m.t - m.T * 1000 / 30 - ultimaF[m.quem].fim < 1700) return; ultimaF[m.quem] = { t, fim: m.t };
   if (!t) { if (m.palpites) palpite(m); else if (modo === 'camera' && m.T > 30) legenda(m.quem, 'Não entendi'); return; }
+  if (liga) { ultimaS = m.sinais; legenda(0, t); return envia(t); }
   const dur = m.T * 1000 / 30; if (modo === 'video') linhas.push({ quem: m.quem, txt: t, de: m.t - dur, ate: m.t }); legenda(m.quem, t);
   balao(m.quem, m.sinais); diz(t, m.quem);
 }
 // não teve certeza: mostra os mais parecidos. Quem toca no certo ensina o aparelho
 function palpite(m) {
+  if (liga) return palpiteL(m);
   leu++; if (modo === 'camera') { $('conv').querySelector('li.pal')?.remove(); legenda(m.quem, 'Não tenho certeza'); } else if ($('conv').querySelectorAll('li.pal').length > 5) return;
   const li = E('li', { className: 'pal ' + LADO[m.quem] }), p = E('div', { className: 'w' }), dur = m.T * 1000 / 30, ins = modo === 'video', x = { L: m.tudo };
   const certo = async (t, b) => { li.className = LADO[m.quem]; li.firstChild.textContent = m.quem ? 'Pessoa da direita' : 'Pessoa da esquerda'; p.replaceChildren(E('span', { textContent: t })); diz(t, m.quem); if (ins) { linhas.push({ quem: m.quem, txt: t, de: m.t - dur, ate: m.t }); linhas.sort((a, b) => a.de - b.de); $('fimT').textContent = linhas.map((x) => x.txt).join('. '); $('bOuve').hidden = false; } };
@@ -152,7 +156,7 @@ function toca(h, L, vale) {
 }
 let vl = 0; function vlibras(t) {
   if (!vl) { vl = 1; const s = E('script', { src: 'https://vlibras.gov.br/app/vlibras-plugin.js' }); s.onerror = () => { vl = -1; avisa('O avatar do VLibras não abriu agora. A frase aparece por escrito.'); }; s.onload = () => { try { new window.VLibras.Widget('https://vlibras.gov.br/app'); window.VLibrasWidget.open?.(false); } catch (e) { console.error(e); vl = -1; } }; document.head.append(s); avisa('Abrindo o avatar do VLibras. Na primeira vez demora um pouco.', 7000); }
-  if (vl < 0) return true; try { window.VLibrasWidget?.open?.(false); } catch {} const eu = ++tocando, t0 = Date.now(), z = setInterval(() => { if (eu !== tocando && !ens.length) return clearInterval(z); if (window.plugin?.translate) { clearInterval(z); window.plugin.translate(t); } else if (Date.now() - t0 > 60000) { clearInterval(z); avisa('O avatar do VLibras não respondeu. A frase aparece por escrito.'); } }, 300); return true;
+  if (vl < 0) return true; try { window.VLibrasWidget?.open?.(false); } catch {} const eu = ++tocando, t0 = Date.now(), z = setInterval(() => { if (eu !== tocando && !ens.length) return clearInterval(z); if (window.plugin?.translate) { clearInterval(z); if (t) window.plugin.translate(t); } else if (Date.now() - t0 > 60000) { clearInterval(z); avisa('O avatar do VLibras não respondeu. A frase aparece por escrito.'); } }, 300); return true;
 }
 function ouvinte(t) { t = t.trim(); if (!t) return; poeLi(E('li', { className: 'o' }, E('small', { textContent: 'Falou' }), E('div', { className: 'w', textContent: t }))); sinaliza(t); }
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition; let rec = null;
@@ -171,6 +175,72 @@ function corrige(m) { if (m.T < 8 || prova.vez) return; prova.vez = 1; const s =
 $('bProva').onclick = async () => { if (ls !== 'asl' && ls !== 'libras' && new Set(ens.map((x) => x.palavra)).size < 2) return avisa('Ensine pelo menos 2 sinais nesta língua antes do teste.'); if (modo !== 'camera') { await camera(); if (modo !== 'camera') return; } prova = { n: 0, ok: 0, l: [], alvo: '' }; $('prova').hidden = false; $('bProva').hidden = true; $('palco').scrollIntoView({ block: 'start' }); proximo(); $('palco').after($('prova')); };
 $('bPula').onclick = () => proximo(); $('bPara').onclick = () => { const p = prova; prova = null; $('prova').hidden = true; $('bProva').hidden = false; if (!p.n) { $('nota').textContent = ''; return; } const er = p.l.filter((x) => !x.ok).map((x) => `${mostra(x.pedido)}${x.entendeu ? ' → ' + x.entendeu.split(' ').map(mostra).join(' ') : ''}`); $('nota').textContent = `Resultado: ${p.ok} de ${p.n} (${Math.round(100 * p.ok / p.n)}%).` + (er.length ? ' Errou: ' + er.join(', ') + '.' : ''); $('nota').scrollIntoView({ block: 'center' }); const h = le('provas', []); h.push({ quando: Date.now(), lingua: ls, ok: p.ok, n: p.n, l: p.l }); poe('provas', h.slice(-50)); };
 
+/* ---------- chamada entre dois aparelhos ---------- */
+let liga = null, meusSinais = false, tipo = null, outroTipo = null, sala = null, ultimaS = null, criei = false, micro = null, ouvindo = false, esc = null, falando = 0, tela = null;
+const passoC = (n) => { for (const i of ['cQuem', 'cEsp', 'cFim']) $(i).hidden = i !== n; }, dizC = (t) => { $('cEst').textContent = t || ''; $('cEst').hidden = !t; };
+const enderecoSala = () => location.origin + location.pathname + '#c=' + sala;
+function abreChamada(cod) {
+  if (modo) { if (prova) $('bPara').click(); para(); } sala = cod || novaSala(); criei = !cod; $('cha').hidden = false; document.body.classList.add('emcha'); $('cQt').textContent = cod ? 'Alguém chamou você para conversar' : 'Chamar outra pessoa'; $('cMsgs').replaceChildren(); $('cVideo').hidden = true; $('meu').hidden = true; $('cBarra').hidden = true; dizC(''); passoC('cQuem'); $('cQuem').querySelector('button').focus();
+}
+async function entra(t) {
+  destrava(); tipo = t; meusSinais = t === 'sinais'; outroTipo = null; passoC(''); dizC('Abrindo a câmera'); $('meu').prepend(v, c, $('l0')); $('meu').hidden = false; $('meu').className = 'grande'; if (meusSinais) $('cha').append($('sinal')); $('sinal').hidden = true;
+  frente = true; const k = liga = new Chamada({ sala, tipo, mudou: (e) => liga === k && mudouC(e), chegou: (m) => liga === k && chegouC(m), video: (s) => { if (liga !== k) return; const o = $('cVideo'); if (o.srcObject !== s) o.srcObject = s; o.play().catch(() => {}); } });
+  // a pessoa que sinaliza já entra na chamada enquanto o leitor de mãos termina de abrir
+  const cam = camera(); await new Promise((f) => { const z = setInterval(() => { if (fluxo || liga !== k) { clearInterval(z); f(); } }, 60); cam.then(() => { clearInterval(z); f(); }); }); if (liga !== k) return; if (!fluxo) { liga = null; devolve(); dizC(''); passoC('cQuem'); return; }
+  k.fluxo = fluxo; $('cFala').hidden = meusSinais; history.replaceState(null, '', '#c=' + sala);
+  try { tela = await navigator.wakeLock?.request('screen'); } catch {}
+  try { await k.abre(); } catch (e) { if (liga !== k) return; console.error(e); encerra(false); fimC('Não consegui abrir a chamada. Confira a internet e tente de novo.'); }
+  cam.then(() => { if (liga === k && !fluxo) { encerra(true); fimC('A câmera ou o leitor de mãos não abriu. Tente de novo.'); } });
+}
+function mudouC(e) {
+  if (e === 'esperando') { if (liga.pc) return; if (criei) { passoC('cEsp'); dizC(''); } else dizC('Esperando a outra pessoa'); }
+  else if (e === 'ligando') { passoC(''); dizC('Ligando os dois aparelhos'); }
+  else if (e === 'ligado') { passoC(''); dizC(''); $('cVideo').hidden = $('cBarra').hidden = false; $('meu').className = 'canto'; $('meu').classList.toggle('esp', frente); $('cVideo').play().catch(() => {}); }
+  else if (e === 'oscilou') dizC('A internet oscilou. Voltando'); else if (e === 'caiu') { outroTipo = null; soltaMic(); dizC('A ligação caiu. Esperando a outra pessoa voltar'); }
+  else if (e === 'semrede') avisa('Sem internet agora. Continuo tentando.'); else if (e === 'naoligou') { encerra(true); fimC('As duas internets não conseguiram se ligar. Tentem com os dois no Wi-Fi.'); }
+  else if (e === 'cheia') { encerra(false); fimC('Já há duas pessoas nesta chamada.'); } else if (e === 'cansou') { encerra(false); fimC('Ninguém entrou por 25 minutos. Chame de novo quando quiser.'); } else if (e === 'acabou') { encerra(false); fimC('A outra pessoa saiu da chamada.'); }
+}
+const devolve = () => { $('palco').prepend(v, c); $('palco').append($('l0')); $('fT').after($('sinal')); $('sinal').hidden = true; $('meu').hidden = true; };
+function encerra(avisar) { soltaMic(); calaEscuta(); const k = liga; liga = null; k?.fim(avisar); tela?.release?.().catch(() => {}); tela = null; try { speechSynthesis.cancel(); } catch {} falando = 0; tocando++; para(); devolve(); $('cVideo').srcObject = null; $('cVideo').hidden = true; $('cBarra').hidden = true; dizC(''); }
+function fimC(t) { $('cFimT').textContent = t; passoC('cFim'); }
+function fechaC() { if (liga) encerra(true); $('cha').hidden = true; document.body.classList.remove('emcha'); history.replaceState(null, '', location.pathname); }
+// voz com voz: o som passa direto. Se um dos dois sinaliza, a fala vira texto e sinais
+async function acertaSom() {
+  const k = liga; if (tipo !== 'voz' || outroTipo !== 'voz') { soltaMic(); $('cFala').hidden = meusSinais; return; } calaEscuta(); $('cFala').hidden = true;
+  try { const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); if (liga !== k || outroTipo !== 'voz') return s.getTracks().forEach((t) => t.stop()); micro = s; await k.microfone(s.getAudioTracks()[0]); } catch { avisa('O microfone está bloqueado. Escreva para conversar, ou permita nas configurações.', 8000); }
+}
+function soltaMic() { micro?.getTracks().forEach((t) => t.stop()); micro = null; liga?.microfone(null); }
+function linhaC(meu, t, parte) {
+  const l = $('cMsgs'), cl = meu ? 'eu' : 'ele'; let e = l.querySelector('.parte.' + cl); if (!t) { e?.remove(); return; } if (!e) { e = E('li', {}, E('small', { textContent: meu ? 'Você' : 'Outra pessoa' }), E('span')); l.append(e); } e.className = cl + (parte ? ' parte' : ''); e.lastChild.textContent = t; while (l.children.length > 60) l.firstChild.remove(); l.scrollTop = l.scrollHeight; return e;
+}
+function envia(t, como) { if (!liga) return; if (!liga.diz({ t: 'texto', x: String(t).slice(0, 600), l: lf, como })) return avisa('Ainda não há ninguém do outro lado.'); linhaC(true, t); }
+function chegouC(m) {
+  if (m.t === 'sou') { outroTipo = m.tipo === 'sinais' ? 'sinais' : 'voz'; acertaSom(); if (meusSinais && ls === 'libras' && outroTipo === 'voz') vlibras(''); return; }
+  const x = String(m.x || '').slice(0, 600); if (m.t === 'parte') return linhaC(false, x, true); if (m.t !== 'texto' || !x) return; linhaC(false, x);
+  if (meusSinais) { if (outroTipo === 'voz') { sinaliza(x); $('sinal').hidden = $('cs').hidden; } } else if (outroTipo === 'sinais') fala(x, m.l);
+}
+// enquanto o aparelho fala, a escuta para, senão ele escuta a si mesmo
+function fala(t, l) {
+  if (!voz || !window.speechSynthesis) return; const u = new SpeechSynthesisUtterance(t), g = l === 'en-US' ? 'en-US' : 'pt-BR', a = vozes.filter((x) => x.lang.replace('_', '-') === g && !RUINS.test(x.name)); u.lang = g; if (a[0]) u.voice = a[0]; falando++; if (esc) esc.abort();
+  let foi = false; const f = () => { if (foi) return; foi = true; falando = Math.max(0, falando - 1); if (!falando && ouvindo) setTimeout(escuta, 250); }; u.onend = u.onerror = f; setTimeout(f, 3500 + t.length * 110); try { speechSynthesis.resume(); speechSynthesis.speak(u); } catch { f(); }
+}
+function escuta() {
+  if (!ouvindo || esc || falando || !liga) return; const r = esc = new SR(); r.lang = lf; r.interimResults = true; r.continuous = false; let dito = '', erro = '', t0 = Date.now();
+  r.onresult = (e) => { let t = '', f = ''; for (const x of e.results) { t += x[0].transcript; if (x.isFinal) f += x[0].transcript; } dito = f || t; linhaC(true, t, true); liga?.diz({ t: 'parte', x: t }); }; r.onerror = (e) => { erro = e.error; };
+  r.onend = () => { if (esc === r) esc = null; linhaC(true, ''); const d = dito.trim(); if (d) envia(d); else liga?.diz({ t: 'parte', x: '' }); if (erro === 'not-allowed' || erro === 'service-not-allowed' || erro === 'audio-capture') { calaEscuta(); return avisa('O microfone está bloqueado. Permita nas configurações do navegador, ou escreva.', 7000); } if (ouvindo) setTimeout(escuta, Date.now() - t0 < 700 ? 1500 : 120); };
+  try { r.start(); } catch { esc = null; calaEscuta(); }
+}
+function calaEscuta() { ouvindo = false; const r = esc; if (r) try { r.stop(); } catch {} $('cFala').classList.remove('on'); $('cFala').lastElementChild.textContent = 'Toque para falar'; $('cFala').setAttribute('aria-pressed', false); }
+function palpiteL(m) {
+  const d = $('cPal'), x = { L: m.tudo }, some = () => { d.hidden = true; clearTimeout(d.z); }; clearTimeout(d.z); d.replaceChildren(E('p', { textContent: 'Não tenho certeza. Foi um destes?' })); for (const t of m.palpites) { const b = E('button', { type: 'button', textContent: t }); b.onclick = async () => { some(); envia(t); legenda(0, t); await aprende(t, m.tudo); }; d.append(b); } const n = E('button', { type: 'button', textContent: 'Nenhum', className: 'du' }); n.onclick = some; d.append(n); d.hidden = false; d.z = setTimeout(some, 14000);
+}
+$('bCha').onclick = () => abreChamada(); $('cSin').onclick = () => entra('sinais'); $('cVoz').onclick = () => entra('voz'); for (const b of document.querySelectorAll('.cSai')) b.onclick = fechaC; $('cDeNovo').onclick = () => { const s = sala, k = criei; abreChamada(s); criei = k; $('cQt').textContent = 'Voltar para a chamada'; };
+$('cManda').onclick = async () => { const u = enderecoSala(), t = 'Vamos conversar por vídeo no CSL? Toque no link e escolha sinais ou voz:'; if (navigator.share) { try { await navigator.share({ text: t, url: u }); } catch {} } else open('https://wa.me/?text=' + encodeURIComponent(t + ' ' + u), '_blank', 'noopener'); }; $('cCopia').onclick = async () => { try { await navigator.clipboard.writeText(enderecoSala()); avisa('Link copiado. Mande para a outra pessoa.'); } catch { avisa(enderecoSala(), 15000); } };
+$('cT').onsubmit = (e) => { e.preventDefault(); const t = $('cI').value.trim(); if (!t) return; envia(t, 'escrito'); $('cI').value = ''; }; $('cFala').onclick = () => { if (!SR) { $('cI').focus(); return avisa('Este navegador não escuta a fala. Escreva a frase, ou use o Chrome.'); } if (ouvindo) return calaEscuta(); ouvindo = true; $('cFala').classList.add('on'); $('cFala').setAttribute('aria-pressed', true); $('cFala').lastElementChild.textContent = 'Ouvindo. Toque para parar'; escuta(); };
+$('meu').onclick = async () => { if (!liga?.ligado) return; frente = !frente; const velho = fluxo; passo++; velho?.getTracks().forEach((t) => t.stop()); fluxo = null; const k = liga; camera(); const z = setInterval(() => { if (liga !== k) return clearInterval(z); if (fluxo) { clearInterval(z); k.fluxo = fluxo; k.camera(fluxo.getVideoTracks()[0]); } }, 80); };
+document.addEventListener('visibilitychange', async () => { if (document.hidden || !liga) return; liga.acorda?.(); v.play().catch(() => {}); $('cVideo').play().catch(() => {}); try { tela = await navigator.wakeLock?.request('screen'); } catch {} });
+const doLink = () => { const m = /^#c=([a-z0-9]{12,20})$/.exec(location.hash); if (m && !liga) abreChamada(m[1]); }; addEventListener('hashchange', doLink); addEventListener('pagehide', () => liga?.diz({ t: 'tchau' }));
+
 /* ---------- botões ---------- */
 $('bCam').onclick = () => { destrava(); camera(); }; $('bDeNovo').onclick = deNovo; $('bPal').onclick = () => $('conv').scrollIntoView({ block: 'center', behavior: 'smooth' }); $('bOuve').onclick = () => { try { speechSynthesis.cancel(); } catch {} mudo = false; for (const x of linhas) diz(x.txt, x.quem); }; $('bOutro').onclick = () => { destrava(); $('arq').click(); };
 // enquanto a pessoa escolhe o vídeo, o leitor já vai sendo aberto
@@ -184,3 +254,4 @@ $('ls').append(...LINGUAS.map(([i, n]) => E('option', { value: i, textContent: n
 $('ls').onchange = () => { ls = $('ls').value; poe('ls', ls); if (prova) $('bPara').click(); tocando++; $('sinal').hidden = true; recarrega(); }; $('lf').onchange = () => { lf = $('lf').value; poe('lf', lf); };
 addEventListener('pagehide', () => fluxo?.getTracks().forEach((t) => t.stop()));
 fetch('nomes.json?v=1').then((r) => r.json()).then((n) => { nomes = n; porNome = Object.fromEntries(n.map((x) => [x[0], x])); }); recarrega();
+doLink();
