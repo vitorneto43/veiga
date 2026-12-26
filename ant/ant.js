@@ -269,7 +269,7 @@
 
   /* ---------- porta de entrada: ninguém conversa sem conta ---------- */
   const TELAS = {
-    criar: { t: 'Crie a sua conta no ANT', s: 'A formiga chegou pra trabalhar. Comece grátis, sem cartão.', b: 'Criar conta', campos: 'NESA', a: ['Já tenho conta', 'entrar'] },
+    criar: { t: 'Qual tarefa toma o seu tempo toda semana?', s: 'Crie a sua conta e conte para o ANT. O começo é grátis, sem cartão.', b: 'Criar conta', campos: 'NESA', a: ['Já tenho conta', 'entrar'] },
     entrar: { t: 'Entre no ANT', s: 'A sua conversa continua de onde parou neste aparelho.', b: 'Entrar', campos: 'ES', a: ['Criar conta', 'criar'], c: ['Esqueci a senha', 'esqueci'] },
     esqueci: { t: 'Criar nova senha', s: 'Mandamos um link para o seu e-mail.', b: 'Mandar o link', campos: 'E', a: ['Voltar', 'entrar'] },
     nova: { t: 'Escolha a nova senha', s: 'Depois disso você já entra.', b: 'Salvar e entrar', campos: 'S', a: ['Voltar', 'entrar'] },
