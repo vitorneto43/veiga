@@ -1,10 +1,11 @@
 // Revista de softwares. Monta as páginas a partir da lista "projects" do index.html e vira a folha como papel mole.
 // A folha é cortada em tiras finas; cada tira gira um pouco mais que a anterior, e o papel se curva.
+// Com op.materias (artigos do HTML), a edição é de matérias longas: o texto é dividido em páginas pelo tamanho da tela.
 window.VeigaRevista = function (raiz, itens, op) {
   'use strict';
   const NT = 16, calmo = matchMedia('(prefers-reduced-motion: reduce)').matches, esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const nome = (p) => p.title.split(' • '), vivos = itens.filter((p) => p.live), breve = itens.filter((p) => !p.live);
-  raiz.className = 'rv'; raiz.innerHTML = `<div class="rv-mesa"><div class="rv-livro" role="group" aria-roledescription="revista" aria-label="Revista de softwares da Veiga Softwares" tabindex="0"></div></div><div class="rv-cmd"><button type="button" data-a="-1" aria-label="Página anterior">Voltar</button><p aria-live="polite"></p><button type="button" class="go" data-a="1">Abrir a revista</button></div>`;
+  raiz.className = 'rv'; raiz.innerHTML = `<div class="rv-mesa"><div class="rv-livro" role="group" aria-roledescription="revista" aria-label="Revista de softwares da Veiga Softwares, edição ${op.edicao || 1}" tabindex="0"></div></div><div class="rv-cmd"><button type="button" data-a="-1" aria-label="Página anterior">Voltar</button><p aria-live="polite"></p><button type="button" class="go" data-a="1">Abrir a revista</button></div>`;
   const livro = raiz.querySelector('.rv-livro'), mesa = raiz.querySelector('.rv-mesa'), [bV, bP] = raiz.querySelectorAll('.rv-cmd button'), diz = raiz.querySelector('.rv-cmd p');
   let dupla, W, H, pags = [], vista = 0, anda = null, onde = 0;
 
@@ -12,11 +13,41 @@ window.VeigaRevista = function (raiz, itens, op) {
   const acao = (p, meia) => { const n = nome(p)[0]; return `<div class="acao">${p.pago ? `<button type="button" class="rv-conv" data-conv="${esc(n)}">Responder</button><a class="b2" href="${esc(p.link)}" target="_blank" rel="noopener">${meia ? 'Site' : 'Abrir o site'}</a>` : p.live ? `<a href="${esc(p.link)}" target="_blank" rel="noopener">Testar agora</a>` : (p.showSite ? `<a href="${esc(p.link)}" target="_blank" rel="noopener">${meia ? 'Site' : 'Conhecer o site'}</a>` : '') + `<a class="${p.showSite ? 'b2' : ''}" href="${esc(op.zap(n + ' (quero ser avisado do lançamento)'))}" target="_blank" rel="noopener">Quero ser avisado</a>`}</div>`; };
   const soft = (p, i, meia) => { const [n, s] = nome(p), im = p.video ? p.video + '.jpg' : p.img || op.reserva;
     return `<article class="${meia ? 'rv-m' : 'rv-sw'}" data-i="${i}"><div class="rv-arte" style="--foco:${+p.foco || 40}%"><img src="${esc(im)}" alt="" draggable="false">${p.video ? `<button type="button" class="rv-play">${meia ? 'Ver vídeo' : 'Ver o vídeo'}</button>` : ''}</div><div class="txt"><div>${meia ? '' : `<span class="rv-num">${p.pg}</span>`}<span class="rv-st ${p.live ? '' : 's'}">${esc(p.live ? 'Disponível agora' : (p.soonLabel || 'Em breve').replace(/^[^\p{L}]+/u, ''))}</span></div><h3 class="title anton">${esc(n)}${s ? ` <span><i hidden> • </i>${esc(s)}</span>` : ''}</h3><p class="desc">${esc(p.desc)}</p>${acao(p, meia)}</div></article>`; };
-  const capa = () => `<div class="rv-capa"><img src="${op.capa}" alt="Veiguinha de capa verde, em pé na cidade à noite" draggable="false"><div class="rv-nome"><span><i style="font-style:normal">Revista de softwares</i><i style="font-style:normal">Edição 1</i></span><b class="anton">Veiga</b></div><div class="rv-ch"><p><b class="anton">Tem um herói para cada problema</b>Boletos, papelada, condomínio, obra, vendas: veja quem resolve.</p><div class="rv-selo"><b class="anton">${itens.length}</b>softwares</div></div></div>`;
+  const capa = () => `<div class="rv-capa"><img src="${op.capa}" alt="${esc(op.capaAlt || 'Veiguinha de capa verde, em pé na cidade à noite')}"${op.focoCapa ? ` style="object-position:50% ${op.focoCapa}"` : ''} draggable="false"><div class="rv-nome"><span><i style="font-style:normal">Revista de softwares</i><i style="font-style:normal">Edição ${op.edicao || 1}</i></span><b class="anton">Veiga</b></div><div class="rv-ch"><p><b class="anton">${esc(op.chamada || 'Tem um herói para cada problema')}</b>${esc(op.linha || 'Boletos, papelada, condomínio, obra, vendas: veja quem resolve.')}</p><div class="rv-selo"><b class="anton">${op.selo ? op.selo[0] : itens.length}</b>${op.selo ? op.selo[1] : 'softwares'}</div></div></div>`;
   const lista = (l) => `<ul>${l.map((p) => { const [n, s] = nome(p); return `<li><button type="button" data-ir="${p.pg}"><span>${esc(n)}${s ? `<small>${esc(s)}</small>` : ''}</span><em>${p.pg}</em></button></li>`; }).join('')}</ul>`;
   const seu = () => '<div class="rv-seu"><h3 class="anton">Falta o seu software aqui</h3><p>Monte na tela, veja o preço na hora e a Veiga Softwares constrói.</p><div class="acao"><a href="/monte-seu-software/">Montar o meu software</a></div></div>';
   const fim = () => '<div class="rv-fim"><h3 class="anton">Veiga Softwares</h3><p>Todos os softwares desta revista foram criados por nós, em Jaboatão dos Guararapes.</p><div class="acao"><a href="#contato">Falar com a gente</a></div></div>';
+  /* ---------- edição de matérias: divide o texto em páginas ---------- */
+  const folhaTx = (m, corpo, pg) => `<div class="rv-tx"><div class="rv-topo"><span>${esc(m.dataset.nome)}</span><b>${pg}</b></div><div class="rv-corpo">${corpo}</div></div>`;
+  function paginar(m) { // devolve { paginas: [html], partes: [[título, página]] }
+    const cx = document.createElement('div'); cx.className = 'rv-pg'; cx.style.cssText = `width:${W}px;height:${H}px;visibility:hidden;left:0`; cx.innerHTML = folhaTx(m, '', 0); raiz.append(cx);
+    const c = cx.querySelector('.rv-corpo'), paginas = [], partes = [], espera = [], cheio = () => c.scrollHeight > c.clientHeight + 1;
+    const vira = () => { const volta = []; while (c.lastElementChild && c.lastElementChild.tagName === 'H4') { volta.unshift(c.lastElementChild); c.lastElementChild.remove(); } // título nunca fica sozinho no pé da página
+      paginas.push(c.innerHTML); c.replaceChildren(...volta); while (espera.length) { c.prepend(espera[0]); if (cheio() && c.children.length > 1) { espera[0].remove(); break; } espera.shift(); } };
+    const fecha = () => { [...c.querySelectorAll('h4')].forEach((h) => { h.dataset.n ??= partes.push([h.textContent, 0]) - 1; }); };
+    for (const b of [...m.children].slice(2)) { // o título e a abertura ficam na página de entrada
+      const e = b.cloneNode(true); if (e.tagName === 'P') e.textContent = e.textContent.replace(/e-mail/g, 'e-\u2060mail'); e.querySelectorAll('img').forEach((i) => { i.removeAttribute('loading'); i.draggable = false; }); if (e.tagName === 'DL') { const d = document.createElement('div'); d.className = 'rv-ficha'; d.append(e); d.insertAdjacentHTML('beforeend', `<div class="acao"><a href="${esc(m.dataset.link)}">${esc(m.dataset.botao)}</a></div>`); c.append(d); if (cheio()) { d.remove(); vira(); c.append(d); } continue; }
+      c.append(e); fecha(); if (!cheio()) continue; e.remove(); if (e.tagName === 'FIGURE' || e.tagName === 'BLOCKQUOTE') { if (c.children.length) espera.push(e); else c.append(e); continue; }
+      if (e.tagName !== 'P') { vira(); c.append(e); continue; }
+      let pal = e.textContent.trim().split(/\s+/);
+      for (let volta = 0; pal.length && volta < 9; volta++) { const p = e.cloneNode(false); if (volta && pal.segue) p.classList.add('segue'); p.textContent = pal.join(' '); c.append(p); if (!cheio()) break;
+        let a = 0, z = pal.length; while (a < z) { const k = (a + z + 1) >> 1; p.textContent = pal.slice(0, k).join(' '); if (cheio()) z = k - 1; else a = k; }
+        a = Math.min(a, pal.length - 7); if (a >= 9) { p.textContent = pal.slice(0, a).join(' '); p.classList.add('parte'); pal = pal.slice(a); pal.segue = true; } else p.remove(); vira(); }
+    }
+    for (let k = 0; espera.length && k < 9; k++) vira(); paginas.push(c.innerHTML); cx.remove();
+    paginas.forEach((h, i) => { for (const x of h.matchAll(/data-n="(\d+)"/g)) partes[x[1]][1] = i; }); return { paginas, partes };
+  }
+  const entrada = (m, pg) => `<div class="rv-sw rv-ent"><div class="rv-arte" style="background:${esc(m.dataset.cor)}"><img src="${esc(m.dataset.arte)}" alt="" draggable="false"></div><div class="txt"><div><span class="rv-num">${pg}</span><span class="rv-st ${/teste/i.test(m.dataset.selo) ? 's' : ''}">${esc(m.dataset.selo)}</span></div><p class="rv-chapeu">${esc(m.dataset.nome)}: ${esc(m.dataset.sub)}</p><h3 class="title anton">${esc(m.children[0].textContent)}</h3><p class="desc">${esc(m.children[1].textContent)}</p></div></div>`;
+  function montarMaterias() {
+    const n0 = dupla ? 0 : 1, prox = '<div class="rv-seu rv-prox"><h3 class="anton">Na próxima edição</h3><p>Mais dois projetos da Veiga Softwares, contados por inteiro. Qual você quer ver aqui?</p><div class="acao"><a href="' + esc(op.zap('a próxima edição da revista')) + '" target="_blank" rel="noopener">Dar um palpite</a></div></div>';
+    pags = [capa(), '', `<div class="rv-carta"><h3 class="anton">${esc(op.carta[0])}</h3>${op.carta.slice(1).map((t) => `<p>${esc(t)}</p>`).join('')}</div>`]; const ind = [[`<li><button type="button" data-ir="${2 + n0}"><span>${esc(op.carta[0])}</span><em>${2 + n0}</em></button></li>`]];
+    for (const m of op.materias) { const p0 = pags.length + n0, { paginas, partes } = paginar(m); pags.push(entrada(m, p0)); paginas.forEach((h, i) => pags.push(folhaTx(m, h, p0 + 1 + i)));
+      ind.push([`<li class="rv-gr"><button type="button" data-ir="${p0}"><span>${esc(m.dataset.nome)}<small>${esc(m.dataset.sub)}</small></span><em>${p0}</em></button></li>`, ...partes.map(([t, i]) => `<li><button type="button" data-ir="${p0 + 1 + i}"><span>${esc(t)}</span><em>${p0 + 1 + i}</em></button></li>`)]); }
+    ind.push([`<li><button type="button" data-ir="${pags.length + n0}"><span>Na próxima edição</span><em>${pags.length + n0}</em></button></li>`]);
+    pags[1] = `<div class="rv-ind rv-ind2"><h3 class="anton">Nesta edição</h3><ul>${ind.flat().join('')}</ul></div>`; pags.push(prox); if (dupla && pags.length % 2 === 0) pags.push(seu()); pags.push(fim());
+  }
   function montar() {
+    if (op.materias) return montarMaterias();
     const cel = !dupla;
     itens.forEach((p, i) => { p.pg = cel ? 2 + (i >> 1) + 1 : i + 3; });
     pags = [capa()];
@@ -41,7 +72,7 @@ window.VeigaRevista = function (raiz, itens, op) {
     const larg = raiz.clientWidth, alt = Math.max(520, innerHeight), era = dupla, pgAtual = dupla ? D(vista) : vista; dupla = larg >= 760;
     W = dupla ? Math.min(504, larg / 2, (alt - 190) / 1.38) : Math.min(430, larg); W = Math.floor(W / NT) * NT; H = Math.round(dupla ? W * 1.38 : Math.max(692, Math.min(760, alt - 150))); if (!dupla && W < 340) H = Math.max(H, 730);
     livro.style.width = (dupla ? 2 * W : W) + 'px'; livro.style.height = H + 'px'; raiz.style.setProperty('--w', W + 'px');
-    if (era !== dupla) { montar(); if (era !== undefined) vista = pgAtual <= 0 ? 0 : Math.min(ult(), 1); }
+    if (era !== dupla || op.materias) { montar(); if (era === dupla) vista = Math.min(vista, ult()); else if (era !== undefined) vista = pgAtual <= 0 ? 0 : Math.min(ult(), 1); }
     parado();
   }
 
@@ -91,6 +122,7 @@ window.VeigaRevista = function (raiz, itens, op) {
   raiz.querySelector('.rv-cmd').onclick = (e) => { const b = e.target.closest('[data-a]'); if (b) ir(vista + +b.dataset.a); };
   livro.onkeydown = (e) => { if (e.target.closest('video')) return; const k = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (k) { e.preventDefault(); ir(vista + k); } };
   let lw = 0; const ro = new ResizeObserver(() => { if (raiz.clientWidth === lw || anda || !raiz.clientWidth) return; lw = raiz.clientWidth; medir(); }); ro.observe(raiz); lw = raiz.clientWidth; if (lw) medir();
+  if (op.materias && document.fonts) document.fonts.load('40px Anton').then((l) => { if (l.length && !anda && !pux && raiz.clientWidth) medir(); }).catch(() => {}); // a letra do título muda a altura do texto
   // Ao chegar na tela, a capa levanta a ponta: mostra que dá para folhear
   if (!calmo && 'IntersectionObserver' in window) { const io = new IntersectionObserver((l) => { if (!l[0].isIntersecting) return; io.disconnect(); setTimeout(() => { if (anda || pux || vista || !W) return; anda = true; const p = folha(0, 1); correr(p, 0, .27, 650, () => correr(p, .27, 0, 650, () => { anda = null; soltar(); })); }, 500); }, { threshold: .55 }); io.observe(mesa); }
   return { ir };
