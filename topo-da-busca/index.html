@@ -58,4 +58,7 @@ function show(j){
   +`<a class="b" style="margin-top:30px" href="${zap}" target="_blank" rel="noopener">Quero que a Veiga Softwares corrija</a>`;
 }
 $('out').addEventListener('click',async e=>{const b=e.target.closest('.cp');if(!b)return;const o=b.textContent;try{await navigator.clipboard.writeText(b.dataset.c);b.textContent='Copiado'}catch{b.textContent='Não consegui copiar'}setTimeout(()=>b.textContent=o,1800)});
+
+// vindo do simulador: os campos chegam preenchidos e a análise começa sozinha
+{const q=new URLSearchParams(location.search),f=$('f');if(q.get('negocio')){for(const k of['negocio','servicos','cidade','site'])f.elements[k].value=(q.get(k)||'').slice(0,200);history.replaceState(null,'',location.pathname);f.requestSubmit();}}
 </script><script src="/assets/contador.js" defer></script></body></html>

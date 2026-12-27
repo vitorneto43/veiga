@@ -15,6 +15,7 @@
     if (post) return ({ 'ainulon': 'Ainulon', 'client-prospect': 'Client Prospect', 'empreenda': 'Empreenda!', 'real-condominimo': 'Real Condominimo', 'search-to-sold': 'Search to Sold', 'sob-medida': 'Software sob medida', 'we-love-pdf': 'We Love PDF' })[post];
     const t = e.closest('#cards article')?.querySelector('.title'); if (t) return t.textContent.split('•')[0].trim();
     if (e.closest('#teste')) return e.textContent.trim();
+    if (e.closest('.fim') && document.body.dataset.prod) return document.body.dataset.prod; // página de simulador
     if (e.closest('#sob-medida')) return 'Software sob medida';
   };
   document.addEventListener('click', ev => {

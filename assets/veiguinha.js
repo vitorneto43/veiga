@@ -147,7 +147,10 @@
   const ir = p => ({ t: p.botao, go: true, href: p.link, f: () => evento('link', p.nome) });
   // quem ainda não respondeu pode começar as perguntas, ou continuar de onde parou
   const segue = p => !p.q || contou[p.nome] ? [] : [pausa && pausa.p === p ? { t: 'Continuar as perguntas', f: () => { diag = pausa; pausa = null; perguntar(); } } : { t: 'Ver se serve para mim', f: () => produto(p) }];
-  const acoes = (p, semPreco) => p.status === 'ar' ? [ir(p), ...segue(p), ...(semPreco ? [] : [op.preco]), op.contato, op.menu]
+  // simulador de cada software (veja assets/simuladores.js)
+  const SIM = { FX: 'fx', 'Real Condominimo': 'condominio', 'Client Prospect': 'clientes', Ainulon: 'anuncio', 'Search to Sold': 'imoveis', ANT: 'relatorio', 'Topo da Busca': 'google', Autonomia: 'voz', 'Traço Vivo': 'desenho', 'We Love PDF': 'pdf', Aiba: 'ia', Macaco: 'ia' };
+  const simular = p => SIM[p.nome] && document.body.dataset.sim !== SIM[p.nome] ? [{ t: 'Testar o simulador', href: `/simulador/${SIM[p.nome]}/` }] : [];
+  const acoes = (p, semPreco) => p.status === 'ar' ? [ir(p), ...simular(p), ...segue(p), ...(semPreco ? [] : [op.preco]), op.contato, op.menu]
     : p.status === 'breve' ? [op.aviso, op.menu] : [{ ...op.contato, t: 'Pedir uma proposta', go: true }, ...segue(p), op.humano, op.menu];
 
   function inicio(t) {

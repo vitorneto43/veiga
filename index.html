@@ -157,6 +157,10 @@
     @media (min-width:641px) and (max-width:1120px){.menu{gap:14px;font-size:.88rem}.menu a[href="#sobre"],.menu a[href="#servicos"]{display:none}}
     @media (max-width:760px){.pr{grid-template-columns:1fr}.pr-n{padding:24px 20px 20px}.pr-t{padding:24px 20px}.pr-b{width:100%}.hero{padding-top:36px}}
     #monte{scroll-margin-top:44px}
+    #simulador{background:#18e0b5;color:#04261f;padding:44px 0;border:0}.sm{display:grid;grid-template-columns:1fr 1.1fr;gap:28px 48px;align-items:center}.sm h2{margin:0 0 8px;font-size:clamp(1.6rem,4.4vw,2.4rem);line-height:1.1;text-wrap:balance}.sm p{margin:0;line-height:1.5}
+    .sm form{display:flex;gap:8px}.sm input{flex:1;min-width:0;padding:16px;border:2px solid #04261f;background:#fff;color:#04261f;font-size:1.08rem}.sm input::placeholder{color:#47605a}.sm button{border:0;border-radius:12px;padding:0 22px;background:#04261f;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+    .sm-l{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px!important}.sm-l a{padding:9px 0;font-weight:700;text-decoration:underline;text-underline-offset:4px}.sm :focus-visible{outline:3px solid #04261f;outline-offset:3px}
+    @media (max-width:900px){.sm{grid-template-columns:1fr}}
     .mt{display:grid;grid-template-columns:1.5fr 1fr;gap:40px;align-items:center}
     .mt-esc label{display:block;font-weight:700;margin-bottom:8px}.mt-esc textarea{display:block;width:100%;padding:14px;border-radius:14px;border:1px solid var(--stroke);background:var(--card);color:var(--text);font:inherit;resize:vertical}.mt-esc textarea::placeholder{color:#8494b5}.mt-esc .btn{width:100%;justify-content:center;margin-top:10px;cursor:pointer;font:inherit;font-weight:800}
     .mt-op{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
@@ -194,6 +198,7 @@
       </a>
       <nav class="menu" id="menu">
         <a href="/parceiros/" class="mp">Seja parceiro</a>
+        <a href="/simulador/">Simuladores</a>
         <a href="#monte">Monte seu software</a>
         <a href="#sobre">Sobre</a>
         <a href="#softwares">Softwares</a>
@@ -241,6 +246,15 @@
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- Simuladores: a busca leva para /simulador/ -->
+  <section id="simulador">
+    <div class="container sm">
+      <div><h2>Encontre seu simulador e teste</h2><p>Diga o que a sua empresa faz. Você coloca os seus dados e vê o sistema funcionando, sem cadastro.</p></div>
+      <div><form action="/simulador/" method="get" role="search"><input type="search" name="q" required maxlength="80" placeholder="Ex.: vidraçaria" aria-label="O que a sua empresa faz?" autocomplete="off"><button>Testar</button></form>
+        <p class="sm-l"><a href="/simulador/fx/">Vidraçaria</a><a href="/simulador/condominio/">Condomínio</a><a href="/simulador/clientes/">Conseguir clientes</a><a href="/simulador/imoveis/">Imobiliária</a><a href="/simulador/">Ver todos</a></p></div>
     </div>
   </section>
 
@@ -595,7 +609,7 @@
   })();
   </script>
   <script src="assets/produtos.js?v=12" defer></script>
-  <script src="assets/veiguinha.js?v=4" defer></script>
-  <script src="assets/contador.js?v=2" defer></script>
+  <script src="assets/veiguinha.js?v=5" defer></script>
+  <script src="assets/contador.js?v=3" defer></script>
 </body>
 </html>
