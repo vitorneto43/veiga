@@ -11,7 +11,7 @@ window.VeigaRevista = function (raiz, itens, op) {
 
   /* ---------- páginas ---------- */
   const acao = (p, meia) => { const n = nome(p)[0]; return `<div class="acao">${p.pago ? `<button type="button" class="rv-conv" data-conv="${esc(n)}">Responder</button><a class="b2" href="${esc(p.link)}" target="_blank" rel="noopener">${meia ? 'Site' : 'Abrir o site'}</a>` : p.live ? `<a href="${esc(p.link)}" target="_blank" rel="noopener">Testar agora</a>` : (p.showSite ? `<a href="${esc(p.link)}" target="_blank" rel="noopener">${meia ? 'Site' : 'Conhecer o site'}</a>` : '') + `<a class="${p.showSite ? 'b2' : ''}" href="${esc(op.zap(n + ' (quero ser avisado do lançamento)'))}" target="_blank" rel="noopener">Quero ser avisado</a>`}</div>`; };
-  const soft = (p, i, meia) => { const [n, s] = nome(p), im = p.video ? p.video + '.jpg' : p.img || op.reserva;
+  const soft = (p, i, meia) => { const [n, s] = nome(p), im = p.foto || (p.video ? p.video + '.jpg' : p.img || op.reserva);
     return `<article class="${meia ? 'rv-m' : 'rv-sw'}" data-i="${i}"><div class="rv-arte" style="--foco:${+p.foco || 40}%"><img src="${esc(im)}" alt="" draggable="false">${p.video ? `<button type="button" class="rv-play">${meia ? 'Ver vídeo' : 'Ver o vídeo'}</button>` : ''}</div><div class="txt"><div>${meia ? '' : `<span class="rv-num">${p.pg}</span>`}<span class="rv-st ${p.live ? '' : 's'}">${esc(p.live ? 'Disponível agora' : (p.soonLabel || 'Em breve').replace(/^[^\p{L}]+/u, ''))}</span></div><h3 class="title anton">${esc(n)}${s ? ` <span><i hidden> • </i>${esc(s)}</span>` : ''}</h3><p class="desc">${esc(p.desc)}</p>${acao(p, meia)}</div></article>`; };
   const capa = () => `<div class="rv-capa"><img src="${op.capa}" alt="${esc(op.capaAlt || 'Veiguinha de capa verde, em pé na cidade à noite')}"${op.focoCapa ? ` style="object-position:50% ${op.focoCapa}"` : ''} draggable="false"><div class="rv-nome"><span><i style="font-style:normal">Revista de softwares</i><i style="font-style:normal">Edição ${op.edicao || 1}</i></span><b class="anton">Veiga</b></div><div class="rv-ch"><p><b class="anton">${esc(op.chamada || 'Tem um herói para cada problema')}</b>${esc(op.linha || 'Boletos, papelada, condomínio, obra, vendas: veja quem resolve.')}</p><div class="rv-selo"><b class="anton">${op.selo ? op.selo[0] : itens.length}</b>${op.selo ? op.selo[1] : 'softwares'}</div></div></div>`;
   const lista = (l) => `<ul>${l.map((p) => { const [n, s] = nome(p); return `<li><button type="button" data-ir="${p.pg}"><span>${esc(n)}${s ? `<small>${esc(s)}</small>` : ''}</span><em>${p.pg}</em></button></li>`; }).join('')}</ul>`;
@@ -69,8 +69,9 @@ window.VeigaRevista = function (raiz, itens, op) {
     for (const v of [vista + 1, vista + 2, vista - 1]) for (const n of [E(v), D(v)]) if (pags[n]) (pags[n].match(/src="([^"]+)"/g) || []).forEach((s) => { new Image().src = s.slice(5, -1); });
   }
   function medir() {
-    const larg = raiz.clientWidth, alt = Math.max(520, innerHeight), era = dupla, pgAtual = dupla ? D(vista) : vista; dupla = larg >= 760;
+    const larg = raiz.clientWidth, alt = Math.max(520, innerHeight), era = dupla, pgAtual = dupla ? D(vista) : vista; dupla = !!op.fixo || larg >= 760;
     W = dupla ? Math.min(504, larg / 2, (alt - 190) / 1.38) : Math.min(430, larg); W = Math.floor(W / NT) * NT; H = Math.round(dupla ? W * 1.38 : Math.max(692, Math.min(760, alt - 150))); if (!dupla && W < 340) H = Math.max(H, 730);
+    if (op.fixo) [W, H] = op.fixo; // tamanho certo, para gerar o PDF
     livro.style.width = (dupla ? 2 * W : W) + 'px'; livro.style.height = H + 'px'; raiz.style.setProperty('--w', W + 'px');
     if (era !== dupla || op.materias) { montar(); if (era === dupla) vista = Math.min(vista, ult()); else if (era !== undefined) vista = pgAtual <= 0 ? 0 : Math.min(ult(), 1); }
     parado();
@@ -125,5 +126,5 @@ window.VeigaRevista = function (raiz, itens, op) {
   if (op.materias && document.fonts) document.fonts.load('40px Anton').then((l) => { if (l.length && !anda && !pux && raiz.clientWidth) medir(); }).catch(() => {}); // a letra do título muda a altura do texto
   // Ao chegar na tela, a capa levanta a ponta: mostra que dá para folhear
   if (!calmo && 'IntersectionObserver' in window) { const io = new IntersectionObserver((l) => { if (!l[0].isIntersecting) return; io.disconnect(); setTimeout(() => { if (anda || pux || vista || !W) return; anda = true; const p = folha(0, 1); correr(p, 0, .27, 650, () => correr(p, .27, 0, 650, () => { anda = null; soltar(); })); }, 500); }, { threshold: .55 }); io.observe(mesa); }
-  return { ir };
+  return { ir, paginas: () => pags };
 };

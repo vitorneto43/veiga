@@ -182,7 +182,7 @@
       .services,.grid-cards,.testi{grid-template-columns:1fr}
     }
   </style>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap"><link rel="stylesheet" href="assets/revista.css?v=3">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap"><link rel="stylesheet" href="assets/revista.css?v=4">
 </head>
 <body>
   <!-- Header -->
@@ -249,7 +249,7 @@
     <div class="container">
       <h2 class="section-title" style="margin-bottom:8px">Softwares criados pela Veiga Softwares</h2>
       <p class="muted">Puxe a folha com o dedo ou toque em Abrir a revista.</p>
-      <div id="cards"><div id="revista"></div></div>
+      <div id="cards"><div id="revista"></div><p class="rv-baixa"><a href="revista/Revista-Veiga-Edicao-1.pdf" download>Baixar em PDF</a><a class="rv-viva" href="revista/Revista-Veiga-Edicao-1.html" download>Baixar com folhas que viram</a><span>O PDF abre em qualquer aparelho.<span class="rv-viva"> A outra versão abre no navegador e funciona sem internet.</span></span></p></div>
       <details style="margin-top:22px"><summary style="cursor:pointer;min-height:44px;color:#8fc0ff">Saiba mais sobre cada software</summary><nav aria-label="Página de cada software" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:10px">
         <a class="chip" href="/autonomia/">Autonomia: o computador fala por quem não fala</a>
         <a class="chip" href="/ant/">ANT: a inteligência artificial que trabalha nos seus softwares</a>
@@ -280,6 +280,7 @@
         <h2 class="section-title" style="margin-bottom:8px">Edição 2: Autonomia e CSL</h2>
         <p class="muted">Dois projetos gratuitos da Veiga Softwares para quem precisa de outro jeito de conversar.</p>
         <div id="revista2"></div>
+        <p class="rv-baixa"><a href="revista/Revista-Veiga-Edicao-2.pdf" download>Baixar em PDF</a><a class="rv-viva" href="revista/Revista-Veiga-Edicao-2.html" download>Baixar com folhas que viram</a><span>O PDF abre em qualquer aparelho.<span class="rv-viva"> A outra versão abre no navegador e funciona sem internet.</span></span></p>
         <details class="rv-corrido" style="margin-top:22px"><summary style="cursor:pointer;min-height:44px;color:#8fc0ff">Ler as matérias em texto corrido</summary>
           <article class="rv-mat" data-nome="Autonomia" data-sub="Fala por quem não fala" data-selo="Grátis" data-arte="img/edicao-2/autonomia.jpg" data-cor="#2b1140" data-link="/autonomia/" data-botao="Conhecer o Autonomia">
             <h3>O computador fala por quem não fala</h3>
@@ -487,7 +488,7 @@
     <div class="container">© <span id="year"></span> Veiga Softwares • Construtora de softwares. Todos os direitos reservados. <a href="/parceiros/" style="text-decoration:underline">Seja parceiro e ganhe 25%</a>. Contamos as visitas sem cookies e sem identificar você.</div>
   </footer>
 
-  <script src="assets/revista.js?v=3"></script>
+  <script src="assets/revista.js?v=4"></script>
   <script>
     // ===== Menu hamburguer
     const burger = document.getElementById('burger');
@@ -532,10 +533,13 @@
     const zap = 'https://wa.me/5581992512747?text=' + encodeURIComponent('Olá! Quero saber mais sobre ');
 
     const ordered = [...projects.filter(p => p.live), ...projects.filter(p => !p.live)];
-    VeigaRevista(document.getElementById('revista'), ordered, { capa: 'img/revista-capa.jpg', reserva: fallbackImg, zap: t => zap + encodeURIComponent(t) });
+    // o iPhone não abre bem a versão que vira as folhas: lá fica só o PDF
+    if (/iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.querySelectorAll('.rv-viva').forEach(e => e.remove());
+    const Revistas = window.Revistas = {}; // fontes/revista/gera.mjs usa isto para criar os arquivos de baixar
+    VeigaRevista(document.getElementById('revista'), ordered, Revistas[1] = { itens: ordered, capa: 'img/revista-capa.jpg', reserva: fallbackImg, zap: t => zap + encodeURIComponent(t) });
 
     // ===== Edição 2: duas matérias longas, com o texto do próprio HTML
-    VeigaRevista(document.getElementById('revista2'), [], { edicao: 2, capa: 'img/edicao-2/capa.jpg', capaAlt: 'Veiguinha de capa verde, sorrindo, com a mão aberta para a frente', focoCapa: '0%',
+    VeigaRevista(document.getElementById('revista2'), [], Revistas[2] = { edicao: 2, capa: 'img/edicao-2/capa.jpg', capaAlt: 'Veiguinha de capa verde, sorrindo, com a mão aberta para a frente', focoCapa: '0%',
       chamada: 'A conversa continua', linha: 'Autonomia fala por quem não fala. CSL liga sinais e voz. Grátis.', selo: ['2', 'projetos'],
       carta: ['Conversar é um direito', 'A primeira edição mostrou todos os softwares da casa. A partir desta, cada edição para em dois projetos e conta a história inteira: para quem é, como funciona e o que ainda falta.', 'Autonomia e CSL abrem a série porque tratam da mesma coisa. Um devolve a palavra a quem perdeu a voz. O outro procura juntar quem fala com as mãos e quem fala com a boca.', 'Os dois são gratuitos. Um já está pronto para baixar. O outro ainda está em teste, e a matéria diz com clareza onde ele erra.'],
       materias: [...document.querySelectorAll('#edicao-2 .rv-mat')], zap: t => zap + encodeURIComponent(t) });
