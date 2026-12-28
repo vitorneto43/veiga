@@ -5,9 +5,9 @@
 <meta name="robots" content="noindex"><!-- em teste: tirar quando abrir -->
 <link rel="canonical" href="https://www.veigasoftwares.com.br/regente/"><link rel="icon" href="/favicon.ico"><meta name="theme-color" content="#4d0f29">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Gloock&display=swap">
-<link rel="stylesheet" href="regente.css?v=1"></head>
+<link rel="stylesheet" href="regente.css?v=2"></head>
 <body>
-<header class="tp"><a class="mc" href="./">Regente</a><nav><button class="lk" id="bcx" hidden>Conexões</button><button class="lk" id="bent">Entrar</button></nav></header>
+<header class="tp"><a class="mc" href="./">Regente</a><nav><button class="lk" id="bcx" hidden>Conexões</button><button class="lk" id="bpl" hidden>Plano</button><button class="lk" id="bent">Entrar</button></nav></header>
 <main>
 <section id="fora">
  <div class="palco"><div class="w">
@@ -18,13 +18,16 @@
  </div></div>
  <div class="w bl"><h2>O que você faz todo dia, igual?</h2>
   <form id="fped0"><label for="ped0">Escreva do seu jeito</label><textarea id="ped0" rows="3" maxlength="1500" placeholder="Quando cair um Pix no Mercado Pago, anote na planilha e me avise no Telegram"></textarea><button class="b1">Montar o meu fluxo</button></form></div>
+ <div class="w bl"><h2>Comece por um pronto</h2><div class="md" id="mod0"></div></div>
  <div class="w bl"><h2>Sistemas que ele rege</h2><div id="cat"></div></div>
+ <div class="w bl" id="planos"><h2>Planos</h2><div class="pls" id="pl0"></div></div>
 </section>
 
 <section id="lista" class="w" hidden>
- <div class="cab"><h1>Seus fluxos</h1><p class="mut" id="uso"></p></div>
+ <div class="cab"><h1 id="tfl">Seus fluxos</h1><p class="mut" id="uso"></p><div id="esp" hidden><label for="ses">Espaço</label><select id="ses"></select></div></div>
  <form id="fped" class="ped"><label for="ped">O que deve acontecer sozinho?</label><textarea id="ped" rows="2" maxlength="1500" placeholder="Toda segunda às 8h, me mande quem eu preciso chamar no Client Prospect"></textarea><div class="ln"><button class="b1" id="bped">Montar</button><button type="button" class="lk" id="bzero">Começar do zero</button></div><p class="av" id="sped" role="status"></p></form>
  <ul id="fl"></ul>
+ <h2 class="sb">Comece por um pronto</h2><div class="md" id="mod1"></div>
 </section>
 
 <section id="editor" class="w" hidden>
@@ -35,14 +38,19 @@
  <div class="pt claro" id="part"></div>
  <div class="duas"><div id="passos"></div>
  <aside><h2>Mudar com a IA</h2><form id="fmuda"><label class="sr" for="muda">Mudança</label><textarea id="muda" rows="2" maxlength="1500" placeholder="Só avise quando passar de R$ 100"></textarea><button class="b2" id="bmuda">Mudar</button></form>
-  <h2>O que já rodou</h2><ul id="hist"></ul><button class="lk pe" id="bapaga">Apagar este fluxo</button></aside></div>
+  <h2>O que já rodou</h2><ul id="hist"></ul><div class="ln"><button class="lk" id="bcopia">Copiar este fluxo</button><button class="lk pe" id="bapaga">Apagar este fluxo</button></div></aside></div>
 </section>
 
-<section id="cx" class="w" hidden><button class="lk" id="bvolta2">Voltar aos fluxos</button><div class="cab"><h1>Conexões</h1><p class="mut">As chaves ficam cifradas. Nem a tela mostra de volta.</p></div><ul id="cxl"></ul><h2>Conectar um sistema</h2><div id="cxn"></div></section>
+<section id="cx" class="w" hidden><button class="lk" id="bvolta2">Voltar aos fluxos</button><div class="cab"><h1>Conexões</h1><p class="mut">As chaves ficam cifradas. Nem a tela mostra de volta.</p></div><ul id="cxl"></ul><h2>Conectar um sistema</h2><div id="cxn"></div>
+ <h2>O seu sistema não está aqui?</h2><p class="mut">Mostre a documentação da API dele. A IA lê, monta a ligação e você confere antes de usar.</p>
+ <form id="ffab" class="ped"><label for="fe">Endereço da documentação</label><input id="fe" type="url" placeholder="https://docs.sistema.com/api" maxlength="500"><label for="fq">O que você quer fazer com ele?</label><input id="fq" maxlength="400" placeholder="Cadastrar cliente e ver os pedidos novos"><details><summary>Não tenho o endereço, vou colar o texto</summary><label class="sr" for="ft">Texto da documentação</label><textarea id="ft" rows="6"></textarea></details><button class="b1" id="bfab">Criar a ligação</button><p class="av" id="sfab" role="status"></p></form></section>
+
+<section id="pl" class="w" hidden><button class="lk" id="bvolta3">Voltar aos fluxos</button><div class="cab"><h1>Plano</h1><p class="mut" id="plt"></p></div><div class="pls" id="pl1"></div><p class="mut" id="plc"></p>
+ <div id="eqp" hidden><h2 class="sb">Equipe</h2><p class="mut">Quem você convida trabalha nos seus fluxos. As chaves continuam escondidas.</p><ul id="eql"></ul><form id="feq" class="ped"><label for="ee">E-mail da pessoa</label><input id="ee" type="email" required maxlength="160"><label for="ep">Ela pode</label><select id="ep"><option value="editar">Montar e mudar fluxos</option><option value="ver">Só acompanhar</option></select><button class="b1">Convidar</button><p class="av" id="seq" role="status"></p></form></div></section>
 </main>
 <footer class="w">Um produto da <a href="/">Veiga Softwares</a> <a href="termos.html">Regras e privacidade</a></footer>
 
 <dialog id="dl"><form id="fl2" class="fm"><h2 id="lt"></h2><p id="ls" class="mut"></p><div id="lnw"><label for="ln">Seu nome</label><input id="ln" autocomplete="name" maxlength="60"></div><div><label for="le">E-mail</label><input id="le" type="email" autocomplete="email" required maxlength="160"></div><div id="lpw"><label for="lp">Senha, com 8 caracteres ou mais</label><input id="lp" type="password" minlength="8" autocomplete="current-password"></div><label class="ck" id="law"><input type="checkbox" id="la"><span>Tenho 18 anos ou mais e li as <a href="termos.html" target="_blank">regras e a privacidade</a>.</span></label><p class="av" id="lf" role="status"></p><button class="b1" id="lb"></button><div class="ln"><button type="button" class="lk" id="lm"></button><button type="button" class="lk" id="lq">Esqueci a senha</button><button type="button" class="lk" data-f>Fechar</button></div></form></dialog>
 <dialog id="dg" class="gde"><div class="fm" id="dgc"></div></dialog>
-<script src="regente.js?v=2"></script>
+<script src="regente.js?v=3"></script>
 </body></html>

@@ -17,7 +17,8 @@ async function pedir(rota, corpo) {
   const d = await r.json().catch(() => ({})); if (r.status === 401 && rota === 'traco') { passe = ''; guarda('rg_passe', ''); st.eu = null; telas('fora'); }
   if (!r.ok) throw Object.assign(new Error(d.error || 'Não deu certo agora. Tente de novo em um minuto.'), d); return d;
 }
-const rg = async (action, x = {}) => { const d = await pedir('traco', { regente: true, conta: passe, action, ...x }); if (d.eu) { st = { eu: d.eu, conexoes: d.conexoes, fluxos: d.fluxos }; topo(); } return d; };
+let casa = [], loja = { links: {}, planos: {} }, espaco = ''; try { espaco = localStorage.getItem('rg_espaco') || ''; } catch {}
+const rg = async (action, x = {}) => { const d = await pedir('traco', { regente: true, conta: passe, espaco, action, ...x }); if (d.eu) { st = { eu: d.eu, conexoes: d.conexoes, fluxos: d.fluxos, equipe: d.equipe || [] }; if (espaco && d.eu.papel === 'dono') guarda('rg_espaco', espaco = ''); if (d.apps) cat = [...casa, ...d.apps]; topo(); } return d; };
 
 /* ---------- partitura: cada sistema é uma linha, cada passo é uma nota ---------- */
 function notas(f) {
@@ -48,9 +49,10 @@ function catalogo(onde, lista, clica) {
 }
 
 /* ---------- telas ---------- */
-function telas(q) { for (const x of ['fora', 'lista', 'editor', 'cx']) $(x).hidden = x !== q; if (q === 'lista') pintarLista(); if (q === 'cx') pintarCx(); scrollTo(0, 0); }
-function topo() { $('bent').textContent = st.eu ? 'Sair' : 'Entrar'; $('bcx').hidden = !st.eu?.entra; if (st.eu) $('uso').textContent = st.eu.entra ? `${st.eu.usados.toLocaleString('pt-BR')} de ${st.eu.limite.toLocaleString('pt-BR')} execuções usadas neste mês.` : 'O Regente está em teste e ainda não abriu para outras contas.'; $('fped').hidden = !!st.eu && !st.eu.entra; }
-$('bcx').onclick = () => livre() && telas('cx'); $('bvolta').onclick = () => livre() && telas('lista'); $('bvolta2').onclick = () => telas('lista');
+function telas(q) { for (const x of ['fora', 'lista', 'editor', 'cx', 'pl']) $(x).hidden = x !== q; if (q === 'lista') pintarLista(); if (q === 'cx') pintarCx(); if (q === 'pl') pintarPl(); scrollTo(0, 0); }
+function topo() { $('bent').textContent = st.eu ? 'Sair' : 'Entrar'; $('bcx').hidden = !st.eu?.entra || st.eu.papel === 'ver'; $('bpl').hidden = !st.eu || st.eu.papel !== 'dono'; if (st.eu) { const e = st.eu; $('esp').hidden = !e.espacos.length; $('ses').replaceChildren(new Option('Meus fluxos', ''), ...e.espacos.map((x) => new Option(`Fluxos de ${x.nome}`, x.id))); $('ses').value = espaco; $('tfl').textContent = e.espaco ? `Fluxos de ${e.espaco}` : 'Seus fluxos'; document.body.classList.toggle('sover', e.papel === 'ver'); } if (st.eu) $('uso').textContent = st.eu.entra ? `${st.eu.usados.toLocaleString('pt-BR')} de ${st.eu.limite.toLocaleString('pt-BR')} execuções usadas neste mês.` : 'O Regente está em teste e ainda não abriu para outras contas.'; $('fped').hidden = !!st.eu && (!st.eu.entra || st.eu.papel === 'ver'); document.querySelectorAll('.sb, #mod1').forEach((x) => { if (x.id !== 'eqh') x.hidden = $('fped').hidden && x.closest('#lista') != null; }); }
+$('bcx').onclick = () => livre() && telas('cx'); $('bvolta').onclick = () => livre() && telas('lista'); $('bvolta2').onclick = $('bvolta3').onclick = () => telas('lista'); $('bpl').onclick = () => livre() && telas('pl');
+$('ses').onchange = async () => { espaco = $('ses').value; guarda('rg_espaco', espaco); try { await rg('eu'); } catch (e) { diz('sped', e.message); } pintarLista(); };
 const livre = () => { if (sujo && !$('editor').hidden && !confirm('Sair sem salvar as mudanças?')) return false; sujo = false; return true; };
 addEventListener('beforeunload', (e) => { if (sujo) e.preventDefault(); });
 const quandoG = (g) => g.tipo === 'webhook' ? 'Quando outro sistema avisar' : g.tipo === 'manual' ? 'Quando você tocar em Rodar agora' : g.tipo === 'novo' ? `${app(g.app).nome}: ${evDe(g).nome}` : g.modo === 'minutos' ? `A cada ${g.cada} minutos` : g.modo === 'dia' ? `Todo dia às ${g.hora}` : g.modo === 'mes' ? `Todo dia ${g.dia} do mês, às ${g.hora}` : `${g.dias.map((d) => DIAS[d]).join(', ') || 'Escolha os dias'}, às ${g.hora}`;
@@ -78,7 +80,7 @@ $('bzero').onclick = () => { editar({ nome: '', gatilho: { tipo: 'webhook' }, pa
 /* ---------- editor ---------- */
 const limpo = () => ({ nome: $('nome').value, gatilho: ed.gatilho, passos: ed.passos }), salvo = () => st.fluxos.find((f) => f.id === ed.id);
 function abrir(f) { editar(JSON.parse(JSON.stringify(f)), []); historico(); }
-function editar(f, pend) { ed = f; falta = pend || []; ultima = null; sujo = false; $('nome').value = f.nome; $('explica').hidden = true; diz('sed', f.aviso || ''); $('hist').replaceChildren(); $('bapaga').hidden = !f.id; telas('editor'); pintar(); }
+function editar(f, pend) { ed = f; falta = pend || []; ultima = null; sujo = false; $('nome').value = f.nome; $('explica').hidden = true; diz('sed', f.aviso || ''); $('hist').replaceChildren(); $('bapaga').hidden = $('bcopia').hidden = !f.id; telas('editor'); pintar(); }
 const mudou = () => { sujo = true; falta = []; pintar(); };
 $('nome').oninput = () => { sujo = true; };
 let bolas = {};
@@ -106,7 +108,7 @@ function lista(onde, l) {
   });
   if (l === ed.passos) onde.append(...erros('fim').map((e) => (e.className = 'av', e)));
 }
-async function salvar() { const b = $('bsalva'); b.disabled = true; try { const d = await rg('salvar', { id: ed.id, fluxo: limpo() }); const f = st.fluxos.find((x) => x.id === d.id), h = ultima; ed = JSON.parse(JSON.stringify(f)); sujo = false; falta = d.falta; ultima = h; $('nome').value = ed.nome; $('bapaga').hidden = false; pintar(); diz('sed', d.falta.length ? `Salvo. ${d.desligou ? 'O fluxo foi desligado. ' : ''}Falta terminar o que está em vermelho.` : 'Salvo.', !d.falta.length); return !d.falta.length; } catch (e) { diz('sed', e.message); } finally { b.disabled = false; } }
+async function salvar() { const b = $('bsalva'); b.disabled = true; try { const d = await rg('salvar', { id: ed.id, fluxo: limpo() }); const f = st.fluxos.find((x) => x.id === d.id), h = ultima; ed = JSON.parse(JSON.stringify(f)); sujo = false; falta = d.falta; ultima = h; $('nome').value = ed.nome; $('bapaga').hidden = $('bcopia').hidden = false; pintar(); diz('sed', d.falta.length ? `Salvo. ${d.desligou ? 'O fluxo foi desligado. ' : ''}Falta terminar o que está em vermelho.` : 'Salvo.', !d.falta.length); return !d.falta.length; } catch (e) { diz('sed', e.message); } finally { b.disabled = false; } }
 $('bsalva').onclick = salvar;
 $('lig').onchange = async () => { const q = $('lig').checked; if (sujo && !(await salvar())) return pintar(); try { await rg('ligar', { id: ed.id, ativo: q }); diz('sed', q ? (ed.gatilho.tipo === 'novo' ? 'Ligado. Ele age só no que aparecer daqui para a frente.' : 'Ligado.') : 'Desligado.', true); } catch (e) { falta = e.falta || []; diz('sed', e.message); } pintar(); };
 $('broda').onclick = async () => {
@@ -114,6 +116,7 @@ $('broda').onclick = async () => {
   const b = $('broda'); b.disabled = true; b.textContent = 'Rodando'; diz('sed', '');
   try { const { execucao: e } = await rg('rodar', { id: ed.id }); ultima = e; pintar(); acender(bolas.gatilho, '#1d7a4f'); Object.entries(e.feitos).sort((x, y) => x[1].n - y[1].n).forEach(([k, v], i) => setTimeout(() => acender(bolas[k.split('.').at(-1)], v.falhou ? '#b3261e' : '#1d7a4f'), CALMO ? 0 : 200 + i * 260)); diz('sed', e.estado === 'pronto' ? 'Rodou até o fim.' : e.estado === 'espera' ? `Rodou até a espera. Continua em ${hora(e.quando)}.` : e.erro, e.estado !== 'falhou'); historico(); } catch (e) { falta = e.falta || falta; pintar(); diz('sed', e.message); } finally { b.disabled = false; b.textContent = 'Rodar agora'; }
 };
+$('bcopia').onclick = () => { if (!livre()) return; const c = JSON.parse(JSON.stringify(ed)); delete c.id; c.nome = `${c.nome} (cópia)`.slice(0, 80); editar(c, []); sujo = true; diz('sed', 'Esta é uma cópia. Mude o que quiser e salve.', true); };
 $('bapaga').onclick = async () => { if (!confirm(`Apagar "${ed.nome}" e tudo o que ele já rodou? Não dá para desfazer.`)) return; try { await rg('apagar', { id: ed.id }); sujo = false; telas('lista'); } catch (e) { diz('sed', e.message); } };
 const COR = { pronto: '#1d7a4f', falhou: '#b3261e' }, NOMEE = { pronto: 'Pronto', falhou: 'Parou', espera: 'Esperando', fila: 'Na fila', rodando: 'Rodando' };
 async function historico() {
@@ -123,7 +126,7 @@ const pre = (v) => el('pre', '', typeof v === 'string' ? v : JSON.stringify(v, n
 async function verExec(id) {
   try { const { execucao: e } = await rg('execucao', { id }); const c = [el('h2', '', `${NOMEE[e.estado]}, ${hora(e.criado)}`)]; if (e.erro) c.push(el('p', e.estado === 'falhou' ? 'av' : 'mut', e.erro)); const dt = (t, cor, ...x) => { const d = el('details'), s = el('summary', '', t); s.style.color = cor || ''; d.append(s, ...x); return d; };
     c.push(dt('O que chegou', '', pre(e.gatilho)), ...Object.values(e.feitos).sort((a, b) => a.n - b.n).map((v) => dt(v.nome, v.falhou ? '#b3261e' : '', ...(v.entrada ? [el('small', '', 'Enviado'), pre(v.entrada)] : []), ...(v.erro ? [pre(v.erro)] : v.saida !== undefined ? [el('small', '', 'Resposta'), pre(v.saida)] : []))));
-    const ln = el('div', 'ln'); if (['fila', 'espera'].includes(e.estado)) ln.append(bt('b2', 'Parar esta execução', async () => { await rg('parar', { id }); $('dg').close(); historico(); })); ln.append(bt('b1', 'Fechar', () => $('dg').close())); c.push(ln); folha(c); } catch (e) { diz('sed', e.message); }
+    const ln = el('div', 'ln'); if (e.estado === 'falhou' && Object.keys(e.passos || {}).length) ln.append(bt('b2', 'Continuar de onde parou', async (ev) => { const b = ev.target; b.disabled = true; b.textContent = 'Continuando'; try { ultima = (await rg('continuar', { id })).execucao; historico(); verExec(id); } catch (x) { b.disabled = false; b.textContent = 'Continuar de onde parou'; alert(x.message); } })); if (['fila', 'espera'].includes(e.estado)) ln.append(bt('b2', 'Parar esta execução', async () => { await rg('parar', { id }); $('dg').close(); historico(); })); ln.append(bt('b1', 'Fechar', () => $('dg').close())); c.push(ln); folha(c); } catch (e) { diz('sed', e.message); }
 }
 
 /* ---------- folhas ---------- */
@@ -179,20 +182,67 @@ function folhaCx(a, feito, volta, antiga) {
   f.onsubmit = async (e) => { e.preventDefault(); b.disabled = true; b.textContent = 'Conferindo'; s.textContent = ''; try { const d = await rg('conectar', { app: a.id, campos: v, id: antiga }); feito(d.conexao); } catch (x) { s.textContent = x.message; b.disabled = false; b.textContent = 'Conectar'; } }; folha([el('h2', '', `Conectar ${a.nome}`), f, bt('lk', 'Voltar', volta || (() => $('dg').close()))]);
 }
 function pintarCx() {
-  $('cxl').replaceChildren(...(st.conexoes.length ? st.conexoes.map((c) => { const a = app(c.app), li = el('li', 'cxi'), d = el('div'), ln = el('div', 'ln'); d.append(el('b', '', c.nome)); if (c.detalhe) d.append(el('small', '', c.detalhe)); if (c.estado !== 'ok') d.append(el('p', 'av', 'O acesso venceu. Reconecte.')); const fim = () => { $('dg').close(); pintarCx(); }; ln.append(bt('lk', c.estado === 'ok' ? 'Trocar chave' : 'Reconectar', () => folhaCx(a, fim, null, c.id)), bt('lk pe', 'Apagar', async () => { if (!confirm(`Apagar a conexão ${c.nome}?`)) return; try { await rg('desconectar', { id: c.id }); pintarCx(); } catch (e) { alert(e.message); } })); li.append(selo(a), d, ln); return li; }) : [el('li', 'mut', 'Nenhuma ainda.')]));
-  catalogo($('cxn'), cat.filter((a) => a.auth), (a) => folhaCx(a, () => { $('dg').close(); pintarCx(); }));
+  $('cxl').replaceChildren(...(st.conexoes.length ? st.conexoes.map((c) => { const a = app(c.app), li = el('li', 'cxi'), d = el('div'), ln = el('div', 'ln'); d.append(el('b', '', c.nome)); if (c.detalhe) d.append(el('small', '', c.detalhe)); if (c.estado !== 'ok') d.append(el('p', 'av', 'O acesso venceu. Reconecte.')); const fim = () => { $('dg').close(); pintarCx(); }; ln.append(bt('lk', c.estado === 'ok' ? 'Trocar chave' : 'Reconectar', () => folhaCx(a, fim, null, c.id)), bt('lk pe', 'Apagar', async () => { if (!confirm(`Apagar a conexão ${c.nome}?`)) return; try { await rg('desconectar', { id: c.id }); pintarCx(); } catch (e) { alert(e.message); } })); if (a.id?.startsWith('meu_')) ln.append(bt('lk pe', 'Apagar sistema', () => apagaSis(a))); li.append(selo(a), d, ln); return li; }) : [el('li', 'mut', 'Nenhuma ainda.')]));
+  catalogo($('cxn'), cat.filter((a) => a.auth || a.id.startsWith('meu_')), (a) => !a.auth ? folha([el('h2', '', a.nome), el('p', '', 'Este sistema não precisa de chave. Já dá para usar nos fluxos.'), bt('lk pe', 'Apagar sistema', () => { $('dg').close(); apagaSis(a); }), fechar('Fechar')]) : folhaCx(a, () => { $('dg').close(); pintarCx(); }));
 }
+
+const apagaSis = async (a) => { if (!confirm(`Apagar o sistema ${a.nome} e a chave dele?`)) return; try { await rg('apagar-sistema', { app: a.id }); pintarCx(); } catch (e) { alert(e.message); } };
+
+/* ---------- fábrica de conexões ---------- */
+$('ffab').onsubmit = async (e) => {
+  e.preventDefault(); const b = $('bfab'), texto = $('ft').value.trim(); if (!texto && !$('fe').value.trim()) return diz('sfab', 'Escreva o endereço ou cole o texto da documentação.'); b.disabled = true; b.textContent = 'Lendo a documentação'; diz('sfab', 'Pode levar até um minuto.', true);
+  try { const { ficha: f, avisos } = await rg('fabricar', { endereco: $('fe').value, texto: texto.slice(0, 1500000), quer: $('fq').value }); diz('sfab', '');
+    const AC = { cabecalho: `no cabeçalho ${f.auth.nome}`, consulta: `no endereço, como ${f.auth.nome}`, basico: 'com usuário e senha' }, s = el('p', 'av'), ul = el('ul'); s.setAttribute('role', 'status'); f.acoes.forEach((x) => { const d = el('details'), t = el('summary', '', x.nome); d.append(t, pre(`${x.metodo} ${x.caminho}\n${x.campos.map((c) => `${c.nome}${c.obrig ? ' (obrigatório)' : ''}: ${c.destino}`).join('\n')}`)); ul.append(d); }); f.gatilhos.forEach((g) => { const d = el('details'); d.append(el('summary', '', `Novidade: ${g.nome}`), pre(`GET ${g.caminho}`)); ul.append(d); });
+    const sv = bt('b1', 'Guardar e conectar', async () => { sv.disabled = true; try { const d = await rg('guardar-sistema', { ficha: f }), a = app(d.app); $('ffab').reset(); pintarCx(); a.auth ? folhaCx(a, () => { $('dg').close(); pintarCx(); }) : $('dg').close(); } catch (x) { s.textContent = x.message; sv.disabled = false; } }), ln = el('div', 'ln'); ln.append(sv, bt('lk', 'Descartar', () => $('dg').close()));
+    const h = el('p', '', 'A sua chave vai ser mandada só para '); h.append(el('span', 'host', new URL(f.base).hostname), ` ${AC[f.auth.tipo] || ', que não pede chave'}.`); folha([el('h2', '', f.nome), h, ...avisos.map((x) => el('p', 'av', x)), el('p', 'mut', 'Confira o que a IA encontrou. Toque para ver os detalhes.'), ul, s, ln]); }
+  catch (x) { diz('sfab', x.message); } finally { b.disabled = false; b.textContent = 'Criar a ligação'; }
+};
+
+/* ---------- modelos prontos ---------- */
+const A = (id, a, acao, campos = {}) => ({ id, tipo: 'acao', app: a, acao, conexao: '', campos, falha: 'parar' }), NV = (a, evento, campos = {}) => ({ tipo: 'novo', app: a, evento, conexao: '', campos }), HR = (hora, dias) => ({ tipo: 'horario', modo: dias ? 'semana' : 'dia', hora, cada: 60, dias: dias || [], dia: 1 }), SE = (id, a, op, b, sim, nao = []) => ({ id, tipo: 'se', junta: 'e', regras: [{ a, op, b }], sim, nao });
+const MODELOS = [
+  ['Cada Pix, um aviso no celular', 'Mercado Pago e Telegram', { gatilho: NV('mercadopago', 'pago'), passos: [A('p1', 'telegram', 'enviar', { texto: 'Caiu {{gatilho.valor | reais}} de {{gatilho.nome}} ({{gatilho.descricao}})' })] }],
+  ['Quem chamar hoje', 'Client Prospect, IA e e-mail, às 8h', { gatilho: HR('08:00', [1, 2, 3, 4, 5]), passos: [A('p1', 'clientprospect', 'hoje'), A('p2', 'ia', 'escrever', { pedido: 'Escreva um resumo curto de quem eu preciso chamar hoje, do mais urgente para o menos urgente, com o motivo de cada um.', texto: '{{p1 | json}}' }), A('p3', 'aviso', 'avisar', { assunto: 'Quem chamar hoje, {{agora.data}}', texto: '{{p2.resposta}}' })] }],
+  ['Contato do site vira cliente', 'Formulário, Client Prospect e e-mail', { gatilho: { tipo: 'webhook' }, passos: [A('p1', 'clientprospect', 'salvar', { nome: '{{gatilho.corpo.nome}}', telefone: '{{gatilho.corpo.telefone}}', email: '{{gatilho.corpo.email}}' }), A('p2', 'aviso', 'avisar', { assunto: 'Contato novo: {{gatilho.corpo.nome}}', texto: '{{gatilho.corpo.nome}}\n{{gatilho.corpo.telefone}}\n{{gatilho.corpo.mensagem}}' })] }],
+  ['Cobrança venceu, você fica sabendo', 'Asaas e e-mail', { gatilho: NV('asaas', 'vencida'), passos: [A('p1', 'aviso', 'avisar', { assunto: 'Venceu: {{gatilho.value | reais}}', texto: 'A cobrança {{gatilho.description}} venceu em {{gatilho.dueDate | data}}. Link para reenviar: {{gatilho.invoiceUrl}}' })] }],
+  ['Notícias do seu ramo toda manhã', 'Ainulon, IA e e-mail', { gatilho: HR('07:30'), passos: [A('p1', 'ainulon', 'pesquisar', { busca: 'notícias vidraçaria' }), A('p2', 'ia', 'escrever', { pedido: 'Escolha as 5 notícias mais úteis para quem trabalha no ramo. Para cada uma, escreva uma frase e o endereço.', texto: '{{p1.resultados | json}}' }), A('p3', 'aviso', 'avisar', { assunto: 'Notícias de {{agora.data}}', texto: '{{p2.resposta}}' })] }],
+  ['Pedido da loja na planilha', 'Shopify e Google Planilhas', { gatilho: NV('shopify', 'pedido'), passos: [A('p1', 'planilhas', 'adicionar', { dados: [{ k: 'Pedido', v: '{{gatilho.numero}}' }, { k: 'Cliente', v: '{{gatilho.nome}}' }, { k: 'Valor', v: '{{gatilho.valor}}' }] })] }],
+  ['Negócio ganho abre a obra', 'Client Prospect e FX', { gatilho: NV('clientprospect', 'etapa', { para: 'ganho' }), passos: [A('p1', 'fx', 'obra', { cliente: '{{gatilho.nome}}', obra: 'Obra de {{gatilho.nome}}', telefone: '{{gatilho.telefone}}', valor: '{{gatilho.valor}}' })] }],
+  ['Dia da vidraçaria no e-mail', 'FX e IA, às 7h', { gatilho: HR('07:00', [1, 2, 3, 4, 5, 6]), passos: [A('p1', 'fx', 'dia'), A('p2', 'ia', 'escrever', { pedido: 'Resuma o dia em tópicos curtos: agenda, contas vencidas, obras travadas e material acabando.', texto: '{{p1 | json}}' }), A('p3', 'aviso', 'avisar', { assunto: 'Seu dia no FX, {{agora.data}}', texto: '{{p2.resposta}}' })] }],
+  ['Mensagem do cliente, separada pela IA', 'Telegram e IA', { gatilho: NV('telegram', 'mensagem'), passos: [A('p1', 'ia', 'separar', { texto: '{{gatilho.texto}}', opcoes: 'orçamento, reclamação, outro' }), SE('p2', '{{p1.opcao}}', 'igual', 'reclamação', [A('p3', 'aviso', 'avisar', { assunto: 'Reclamação de {{gatilho.nome}}', texto: '{{gatilho.texto}}' })], [A('p4', 'telegram', 'enviar', { chat: '{{gatilho.chat}}', texto: 'Recebemos a sua mensagem. Já vamos responder.' })])] }],
+  ['Pagamento recusado no Stripe', 'Stripe e e-mail', { gatilho: NV('stripe', 'falhou'), passos: [A('p1', 'aviso', 'avisar', { assunto: 'Pagamento recusado: {{gatilho.nome}}', texto: '{{gatilho.nome}} ({{gatilho.email}}) tentou pagar {{gatilho.valor}} {{gatilho.moeda}}. Motivo: {{gatilho.motivo}}' })] }]
+];
+function usarModelo(m) { const f = JSON.parse(JSON.stringify(m[2])), poe = (x) => { if (x.app && app(x.app).auth) x.conexao = unica(x.app); (x.sim || []).forEach(poe); (x.nao || []).forEach(poe); }; poe(f.gatilho); f.passos.forEach(poe); editar({ nome: m[0], ...f }, []); sujo = true; diz('sed', 'Confira os passos, conecte o que faltar e salve.', true); }
+for (const i of ['mod0', 'mod1']) $(i).replaceChildren(...MODELOS.map((m) => { const b = bt('', '', () => { if (st.eu?.entra) return usarModelo(m); if (st.eu) return telas('lista'); depois = () => { telas('lista'); if (st.eu.entra) usarModelo(m); }; porta('criar'); }); b.append(el('b', '', m[0]), el('small', '', m[1])); return b; }));
+
+/* ---------- planos e equipe ---------- */
+const zap = (t) => 'https://wa.me/5581992512747?text=' + encodeURIComponent(t), nb = (v) => v.toLocaleString('pt-BR');
+function cartoes(onde) {
+  onde.replaceChildren(...Object.entries(loja.planos).map(([k, p]) => { const d = el('div'), ul = el('ul'), e = st.eu, meu = e?.papel === 'dono' && e.plano === k;
+    [`${nb(p.limite)} execuções por mês`, `Procura novidades a cada ${p.procura} minutos`, `${nb(p.ias)} usos de IA por mês`, k === 'gratis' ? '2 sistemas criados por você' : '50 sistemas criados por você', ...(p.equipe ? [`Equipe de até ${p.equipe} pessoas`] : [])].forEach((t) => ul.append(el('li', '', t))); d.append(el('h3', '', p.nome), el('p', 'pr', p.preco ? `R$ ${p.preco} por mês` : 'R$ 0'), ul);
+    if (meu) d.append(el('p', 'av bom', e.cortesia ? 'Seu plano, por cortesia' : 'Seu plano')); else if (p.preco && !e?.cortesia) { const a = el('a', 'b1', `Assinar o ${p.nome}`); if (!e) { a.href = '#planos'; a.onclick = (ev) => { ev.preventDefault(); depois = () => telas('pl'); porta('criar'); }; } else if (e.assina) { a.textContent = `Mudar para o ${p.nome}`; a.href = zap(`Quero mudar para o plano ${p.nome} do Regente. Meu e-mail é ${e.email}.`); a.target = '_blank'; } else if (loja.links[k]) { const u = new URL(loja.links[k]); u.searchParams.set('client_reference_id', 'rg_' + e.id); u.searchParams.set('prefilled_email', e.email); a.href = u.href; } else { a.href = zap(`Quero assinar o plano ${p.nome} do Regente. Meu e-mail é ${e.email}.`); a.target = '_blank'; } d.append(a); }
+    return d; }));
+}
+function pintarPl() {
+  const e = st.eu; $('plt').textContent = `Você está no ${e.planoNome}. ${nb(e.usados)} de ${nb(e.limite)} execuções usadas neste mês.`; cartoes($('pl1')); $('plc').replaceChildren(); if (e.assina) { const a = el('a', '', 'Cancelar a assinatura'); a.href = zap(`Quero cancelar o Regente. Meu e-mail é ${e.email}.`); a.target = '_blank'; $('plc').append(a, '. O plano continua até o fim do mês já pago.'); }
+  $('eqp').hidden = !e.equipe; $('eql').replaceChildren(...st.equipe.map((x) => { const li = el('li', 'cxi'), d = el('div'); d.append(el('b', '', x.email), el('small', '', `${x.papel === 'ver' ? 'Só acompanha' : 'Monta e muda fluxos'}${x.aceito ? '' : ', ainda não aceitou'}`)); li.append(d, bt('lk pe', 'Tirar', async () => { if (!confirm(`Tirar ${x.email} da equipe?`)) return; try { await rg('tirar', { email: x.email }); pintarPl(); } catch (y) { diz('seq', y.message); } })); return li; }));
+}
+$('feq').onsubmit = async (e) => { e.preventDefault(); const b = e.target.querySelector('.b1'); b.disabled = true; try { const d = await rg('convidar', { email: $('ee').value, papel: $('ep').value }); e.target.reset(); pintarPl(); diz('seq', d.aviso || 'Convite enviado por e-mail.', !d.aviso); } catch (x) { diz('seq', x.message); } finally { b.disabled = false; } };
+// quem volta da página de pagamento vê o plano novo
+addEventListener('pageshow', (e) => { if (e.persisted && st.eu) rg('eu').then(() => { if (!$('pl').hidden) pintarPl(); }).catch(() => {}); });
 
 /* ---------- conta ---------- */
 const TX = { criar: ['Criar conta', 'A mesma conta vale no ANT, no Traço Vivo e no Gancho.', 'Criar conta', 'Já tenho conta'], login: ['Entrar', 'Use a conta do ANT, do Traço Vivo ou do Gancho.', 'Entrar', 'Criar conta'], esqueci: ['Nova senha', 'Mandamos um link para o seu e-mail. Ele abre na página do ANT. Crie a senha e volte aqui.', 'Mandar o link', 'Voltar'] };
 function porta(m) { modo = m; const t = TX[m]; $('lt').textContent = t[0]; $('ls').textContent = t[1]; $('lb').textContent = t[2]; $('lm').textContent = t[3]; $('lnw').hidden = $('law').hidden = m !== 'criar'; $('lpw').hidden = m === 'esqueci'; $('lp').required = m !== 'esqueci'; $('lp').autocomplete = m === 'criar' ? 'new-password' : 'current-password'; $('lq').hidden = m !== 'login'; diz('lf', ''); if (!$('dl').open) $('dl').showModal(); }
 $('lm').onclick = () => porta(modo === 'login' ? 'criar' : 'login'); $('lq').onclick = () => porta('esqueci'); document.querySelector('[data-f]').onclick = () => $('dl').close();
-$('bent').onclick = () => { if (!st.eu) return depois = null, porta('login'); if (!livre()) return; passe = ''; for (const k of ['rg_passe', 'gc_passe', 'tv_passe']) guarda(k, ''); st = { eu: null, conexoes: [], fluxos: [] }; ed = null; topo(); telas('fora'); };
+$('bent').onclick = () => { if (!st.eu) return depois = null, porta('login'); if (!livre()) return; passe = ''; espaco = ''; cat = casa; for (const k of ['rg_passe', 'gc_passe', 'tv_passe', 'rg_espaco']) guarda(k, ''); st = { eu: null, conexoes: [], fluxos: [] }; ed = null; topo(); telas('fora'); };
 $('fl2').onsubmit = async (e) => { e.preventDefault(); $('lb').disabled = true; diz('lf', ''); try { const x = await pedir('ant', { action: modo, name: $('ln').value, email: $('le').value, password: $('lp').value, accept: $('la').checked }); if (modo === 'esqueci') diz('lf', 'Se este e-mail tem conta, o link chega em alguns minutos. Olhe também o spam.', true); else { passe = x.token; guarda('rg_passe', passe); await rg('eu'); $('lp').value = ''; $('dl').close(); const d = depois; depois = null; d ? d() : telas('lista'); } } catch (x) { diz('lf', x.message); } finally { $('lb').disabled = false; } };
 
 (async () => {
-  try { const r = await fetch(API + 'traco?regente=1'); cat = (await r.json()).apps || []; } catch {}
-  tocarDemo(); catalogo($('cat'), cat); if (passe) try { await rg('eu'); telas('lista'); } catch {}
+  try { const r = await fetch(API + 'traco?regente=1'); loja = await r.json(); casa = cat = loja.apps || []; loja.planos ??= {}; loja.links ??= {}; } catch {}
+  tocarDemo(); catalogo($('cat'), cat); cartoes($('pl0'));
+  const cv = location.hash.match(/^#convite=([\w.-]+)$/)?.[1]; if (cv) { history.replaceState(null, '', location.pathname); const aceita = async () => { try { espaco = (await rg('aceitar', { convite: cv })).espaco; guarda('rg_espaco', espaco); await rg('eu'); telas('lista'); diz('sped', 'Convite aceito.', true); } catch (e) { alert(e.message); telas(st.eu ? 'lista' : 'fora'); } }; if (passe) { try { await rg('eu'); } catch {} } if (st.eu) return aceita(); depois = aceita; porta('login'); return; }
+  if (passe) try { await rg('eu'); telas('lista'); } catch {}
   // enquanto a página está aberta, ela também ajuda a marcar o compasso
   setInterval(() => { if (st.eu?.entra && !document.hidden) fetch(API + 'traco?compasso=1').catch(() => {}); }, 60000);
 })();
