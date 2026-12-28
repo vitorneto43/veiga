@@ -18,7 +18,9 @@
     if (e.closest('.fim') && document.body.dataset.prod) return document.body.dataset.prod; // página de simulador
     if (e.closest('#sob-medida')) return 'Software sob medida';
   };
+  const jogo = location.pathname.includes('veiguinhacontraosmonstrosempresariais') && 'Jogo do Veiguinha'; // página do jogo: conta só quem apertou Jogar
   document.addEventListener('click', ev => {
+    if (jogo) { if (ev.target.closest?.('#jogar')) contar('clique', jogo); return; }
     const a = ev.target.closest?.('a[href^="http"]'); if (!a) return;
     const n = nome(a); if (n) contar('clique', n);
   });

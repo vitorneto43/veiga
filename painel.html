@@ -117,7 +117,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;padding:8px 0}dl{
   <p class="err" id="erroVenda" role="alert" style="margin:0"></p>
   <div class="row"><button class="go">Salvar</button><button type="button" id="cancelar">Cancelar</button></div></form></dialog>
 
-<script src="/assets/produtos.js?v=15"></script>
+<script src="/assets/produtos.js?v=16"></script>
 <script src="/assets/vendedor.js?v=9"></script>
 <script>
 const API = 'https://www.clientprospect.online/api/veiga', V = window.VEIGA_VENDAS;
@@ -311,7 +311,9 @@ function visitas() {
   barras('vorigem', v.sources); barras('vaparelho', v.devices);
   const n = (ac, p) => v.items.find(x => x.action === ac && x.item === p)?.total || 0, tb = el('table'), th = el('tr');
   ['Software', 'Viram o vídeo', 'Clicaram no link', 'Abriram a postagem'].forEach(x => th.append(el('th', '', x))); tb.append(th);
-  D.products.map(p => [p, n('video', p), n('clique', p), n('visita', p)]).sort((x, y) => (y[1] + y[2] + y[3]) - (x[1] + x[2] + x[3])).forEach(l => { const tr = el('tr'); l.forEach(x => tr.append(el('td', '', x))); tb.append(tr); });
+  // O jogo fica sempre na primeira linha. Enquanto o servidor não conta o jogo, aparece um traço no lugar do número.
+  const JOGO = 'Jogo do Veiguinha', conta = D.products.includes(JOGO), linha = p => [p, n('video', p), n('clique', p), n('visita', p)];
+  [conta ? linha(JOGO) : [JOGO, '–', '–', '–'], ...D.products.filter(p => p !== JOGO).map(linha).sort((x, y) => (y[1] + y[2] + y[3]) - (x[1] + x[2] + x[3]))].forEach(l => { const tr = el('tr'); l.forEach(x => tr.append(el('td', '', x))); tb.append(tr); });
   $('vsoft').replaceChildren(tb);
   $('vnota').textContent = (v.since ? `Contando desde ${v.since.split('-').reverse().join('/')}. ` : '') + 'Cada pessoa conta uma vez por dia. Se voltar em outro dia, conta de novo. Os aparelhos em que você já entrou neste painel não contam.';
 }

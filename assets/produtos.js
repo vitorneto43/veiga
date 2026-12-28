@@ -2,6 +2,10 @@
 // status: "ar" = já dá para usar; "breve" = ainda não lançado (só avisa o interessado)
 // q: perguntas dos produtos pagos. O cliente responde e chega sozinho à conclusão; o preço só aparece se ele perguntar ou no fim.
 window.VEIGA_PRODUTOS = [
+  { nome: 'Jogo do Veiguinha', status: 'ar', link: 'https://www.veigasoftwares.com.br/veiguinhacontraosmonstrosempresariais/', botao: 'Jogar agora',
+    resumo: 'Veiguinha contra os Monstros Empresariais: jogo de 15 fases em que você pula, solta o poder de cada software e acorda as pessoas zumbizadas. Funciona no navegador do celular e do computador.',
+    preco: 'É grátis, sem cadastro e sem instalar.',
+    chaves: ['jogo do veiguinha', 'veiguinha contra', 'monstros', 'monstro', 'zumbi', 'zumbis'] },
   { nome: 'Autonomia', status: 'ar', link: 'https://www.veigasoftwares.com.br/autonomia/', botao: 'Conhecer o Autonomia',
     resumo: 'Programa para quem perdeu a fala ou o movimento: a pessoa escolhe as primeiras palavras, toca na frase e o computador fala. Tem e-mail automático (Gmail e e-mail de empresa), agenda falada e funciona com os olhos ou com um botão só. Para Windows, Mac, Linux e navegador.',
     preco: 'É grátis, sem conta.',
