@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gancho: crie histórias em série com IA</title>
 <meta name="description" content="Conte uma ideia e receba uma série em episódios de 1 minuto, com personagens, falas e o comando de cada cena pronto para o gerador de vídeo. Comece grátis.">
-<link rel="canonical" href="https://www.veigasoftwares.com.br/gancho/"><meta property="og:type" content="website"><meta property="og:title" content="Gancho: crie histórias em série com IA"><meta property="og:description" content="Você dá a ideia. O episódio termina no pior momento."><meta property="og:image" content="https://www.veigasoftwares.com.br/img/gancho.jpg"><meta property="og:url" content="https://www.veigasoftwares.com.br/gancho/">
+<link rel="canonical" href="https://www.veigasoftwares.com.br/gancho/"><meta property="og:type" content="website"><meta property="og:title" content="Gancho: crie histórias em série com IA"><meta property="og:description" content="Você dá a ideia. A IA escreve os episódios."><meta property="og:image" content="https://www.veigasoftwares.com.br/img/gancho.jpg?v=2"><meta property="og:url" content="https://www.veigasoftwares.com.br/gancho/">
 <meta name="theme-color" content="#1f1b56"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/img/icone.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Hanken+Grotesk:wght@400;600;800&display=swap">
@@ -29,7 +29,7 @@ section{padding:34px 0}
 form{display:grid;gap:18px}label,legend{font-weight:800}fieldset{border:0;padding:0;margin:0}legend{padding:0;margin-bottom:8px}
 textarea,input:not([type=checkbox]):not([type=radio]){font-family:inherit;font-size:1.0625rem;line-height:1.5;font-weight:400;width:100%;border:2px solid var(--ink);padding:12px;background:#fff;color:var(--ink);margin-top:6px;border-radius:0;display:block}
 textarea::placeholder,input::placeholder{color:var(--mut);opacity:1}
-.op{display:flex;flex-wrap:wrap;gap:8px}.op label{border:2px solid var(--lin);padding:10px 14px;min-height:46px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center}.op input{position:absolute;opacity:0}.op label:has(:checked){background:var(--ink);border-color:var(--ink);color:#fff}.op label:has(:focus-visible){outline:3px solid #e0004d;outline-offset:3px}
+.am{margin-bottom:16px}.am .op{gap:6px}.am .op label{padding:8px 11px;min-height:44px}.op{display:flex;flex-wrap:wrap;gap:8px}.op label{border:2px solid var(--lin);padding:10px 14px;min-height:46px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center}.op input{position:absolute;opacity:0}.op label:has(:checked){background:var(--ink);border-color:var(--ink);color:#fff}.op label:has(:focus-visible){outline:3px solid #e0004d;outline-offset:3px}
 .st{font-weight:600;min-height:1.6em}.st.er{color:#b3003c}
 /* o varal */
 .varal{display:flex;gap:14px;overflow-x:auto;padding:20px 4px 18px;margin:12px 0 6px;background:linear-gradient(var(--ink),var(--ink)) 0 15px/100% 2px no-repeat;scrollbar-width:thin}
@@ -55,7 +55,7 @@ footer{border-top:1px solid var(--lin);padding:22px 0 40px;font-size:.98rem}a{co
 <header class="w"><a class="slab" href="./">Gancho</a><div><button class="lk" id="bent">Entrar</button><button class="lk" id="bsai" hidden>Sair</button></div></header>
 <main class="w">
 <div class="hero" id="hero"><div><h1>O que faz você ver só mais um episódio?</h1></div>
- <div class="fo" id="demo" aria-live="polite"><small id="dn"></small><p id="dt"></p><button class="go" id="db"></button></div></div>
+ <div><fieldset class="am"><legend>Veja uma amostra</legend><div class="op" id="od"></div></fieldset><div class="fo" id="demo" aria-live="polite"><small id="dn"></small><p id="dt"></p><button class="go" id="db"></button></div></div></div>
 
 <section id="minhas" hidden><h2>Suas séries</h2><p id="saldo" class="mut" style="margin-top:6px"></p><ul class="sl" id="sl"></ul></section>
 
@@ -81,5 +81,5 @@ footer{border-top:1px solid var(--lin);padding:22px 0 40px;font-size:.98rem}a{co
  <label id="lln">Seu nome<input id="ln" autocomplete="name" maxlength="80"></label><label>E-mail<input id="le" type="email" autocomplete="email" required></label><label id="llp">Senha, com 8 caracteres ou mais<input id="lp" type="password" minlength="8"></label>
  <label class="ck" id="lla"><input type="checkbox" id="la"><span>Tenho 18 anos ou mais e li as <a href="termos.html" target="_blank">regras e a privacidade</a>.</span></label>
  <p class="st er" id="lf" role="alert"></p><button class="go" id="lb"></button><div class="acoes"><button type="button" class="lk" id="lx"></button><button type="button" class="lk" id="lq">Esqueci a senha</button><button type="button" class="lk" id="lc">Fechar</button></div></form></dialog>
-<script src="gancho.js"></script>
+<script src="gancho.js?v=2"></script>
 </body></html>

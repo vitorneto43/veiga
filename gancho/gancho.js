@@ -6,13 +6,23 @@ try { passe = localStorage.getItem('gc_passe') || localStorage.getItem('tv_passe
 const guarda = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} };
 
 /* ---------- a amostra ---------- */
-const DEMO = [['Episódio 1', 'Na festa, dona Lúcia demite Rosa na frente de todos. Rosa tira um papel do avental e pede que o advogado leia em voz alta.', 'Ver o próximo'], ['Episódio 2', 'É a escritura da mansão, no nome de Rosa. Dona Lúcia ri, até ver a assinatura: é do marido dela, enterrado em março.', 'Ver o próximo'], ['Episódio 3', 'A data da assinatura é ontem. A campainha toca, e Rosa é a única que não se assusta.', 'E agora? Escrever a minha']];
-let d = 0; const demo = () => { const [n, t, b] = DEMO[d]; $('dn').textContent = n; $('dt').textContent = t; $('db').textContent = b; $('demo').style.setProperty('--p', cor(d + 1)); }; demo();
+const TIPOS = [['comedia', 'Comédia'], ['novela', 'Novela'], ['romance', 'Romance'], ['suspense', 'Suspense'], ['misterio', 'Mistério'], ['superacao', 'Superação']];
+const DEMO = {
+  comedia: ['Reinaldo jura para a sogra que sabe assar peru. São dez da noite, e ele está pesquisando como liga o forno.', 'Ele compra o peru pronto na padaria. A sogra prova, elogia, pega um caderno e pede a receita.', 'Reinaldo inventa a receita na hora. A sogra anota tudo e avisa: domingo ela faz, para quarenta pessoas.'],
+  novela: ['Na festa, dona Lúcia demite Rosa na frente de todos. Rosa tira um papel do avental e pede que o advogado leia em voz alta.', 'É a escritura da mansão, no nome de Rosa. Dona Lúcia ri, até ver a assinatura: é do marido dela, enterrado em março.', 'A data da assinatura é ontem. A campainha toca, e Rosa é a única que não se assusta.'],
+  romance: ['Lia deixa um bilhete reclamando do violão do vizinho. A resposta chega por baixo da porta: qual música ela prefere?', 'Ela pede a mais difícil que conhece. Às nove da noite, ele toca inteira. Só erra o final.', 'Lia sobe para ensinar o final. Ele abre a porta com duas xícaras na mão.'],
+  suspense: ['O elevador para no sétimo andar. Caio mora num prédio de seis.', 'A porta abre num corredor igual ao dele. No fim, está o tapete da casa dele.', 'Caio toca a campainha. Lá de dentro, a voz dele responde: já vai.'],
+  misterio: ['Toda segunda some um livro da biblioteca de dona Ivete. Toda sexta ele volta, com uma frase sublinhada.', 'Ela põe as frases em ordem. Dão o endereço da biblioteca e uma data: amanhã.', 'O dia chega, e não falta nenhum livro. Na estante, há um a mais, com o nome dela na capa.'],
+  superacao: ['Aos 58 anos, Nilza entra numa sala de aula pela primeira vez. A turma acha que ela veio limpar.', 'A primeira prova volta com nota 3. Ela prega na geladeira e escreve embaixo: começou.', 'A segunda prova é 8. O neto pede ajuda no dever, e ela puxa a cadeira.'],
+};
+let d = 0, tipo = 'comedia'; const demo = () => { $('dn').textContent = `Episódio ${d + 1}`; $('dt').textContent = DEMO[tipo][d]; $('db').textContent = d < 2 ? 'Ver o próximo' : 'E agora? Escrever a minha'; $('demo').style.setProperty('--p', cor(d + 1)); }; demo();
 $('db').onclick = () => { if (d < 2) { d++; demo(); } else { $('nova').scrollIntoView({ behavior: 'smooth' }); $('ideia').focus({ preventScroll: true }); } };
 
 /* ---------- escolhas ---------- */
 const opcoes = (onde, nome, l) => $(onde).replaceChildren(...l.map(([v, t], i) => { const a = el('label'), r = el('input'); r.type = 'radio'; r.name = nome; r.value = v; r.checked = !i; a.append(r, t); return a; }));
-opcoes('oe', 'estilo', [['novela', 'Novela'], ['suspense', 'Suspense'], ['comedia', 'Comédia'], ['romance', 'Romance'], ['misterio', 'Mistério'], ['superacao', 'Superação']]);
+opcoes('oe', 'estilo', TIPOS); opcoes('od', 'amostra', TIPOS);
+// escolher o tipo na amostra já deixa o mesmo tipo marcado no pedido
+$('od').onchange = (e) => { tipo = e.target.value; d = 0; demo(); document.querySelector(`#oe [value="${tipo}"]`).checked = true; };
 opcoes('ov', 'visual', [['real', 'Realista'], ['animado', 'Animação 3D'], ['desenho', 'Desenho 2D']]);
 
 async function pedir(c, x) {
