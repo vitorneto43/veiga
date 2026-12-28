@@ -89,3 +89,5 @@
 .rv-baixa{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:18px 0 0}.rv-baixa a{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border-radius:12px;border:1px solid #3a4c6b;font-weight:700;font-size:16px;color:var(--text);text-decoration:none}.rv-baixa a:first-child{background:#18e0b5;border-color:#18e0b5;color:#04261f}.rv-baixa a:focus-visible{outline:3px solid #ff8a1f;outline-offset:2px}.rv-baixa>span{flex-basis:100%;text-align:center;color:var(--muted);font-size:15px}
 /* edições 2 em diante: só a última aparece; a edição 1 fica sempre */
 .rv-ed:has(~ .rv-ed){display:none}
+/* gibi: páginas em imagem */
+.rv-quad{display:block;width:100%;height:100%}.rv-toque{position:absolute;left:8%;width:84%}.rv-gibi .rv-mesa{touch-action:pan-y pinch-zoom}

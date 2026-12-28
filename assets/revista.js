@@ -2,10 +2,10 @@
 // A folha é cortada em tiras finas; cada tira gira um pouco mais que a anterior, e o papel se curva.
 // Com op.materias (artigos do HTML), a edição é de matérias longas: o texto é dividido em páginas pelo tamanho da tela.
 window.VeigaRevista = function (raiz, itens, op) {
-  'use strict';
+  'use strict'; const gibi = op.gibi, abrir = gibi ? 'Abrir o gibi' : 'Abrir a revista'; // com op.gibi, cada página é uma imagem pronta
   const NT = 16, calmo = matchMedia('(prefers-reduced-motion: reduce)').matches, esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const nome = (p) => p.title.split(' • '), vivos = itens.filter((p) => p.live), breve = itens.filter((p) => !p.live);
-  raiz.className = 'rv'; raiz.innerHTML = `<div class="rv-mesa"><div class="rv-livro" role="group" aria-roledescription="revista" aria-label="Revista de softwares da Veiga Softwares, edição ${op.edicao || 1}" tabindex="0"></div></div><div class="rv-cmd"><button type="button" data-a="-1" aria-label="Página anterior">Voltar</button><p aria-live="polite"></p><button type="button" class="go" data-a="1">Abrir a revista</button></div>`;
+  raiz.className = 'rv'; raiz.innerHTML = `<div class="rv-mesa"><div class="rv-livro" role="group" aria-roledescription="${gibi ? 'gibi' : 'revista'}" aria-label="${gibi ? esc(op.titulo) : `Revista de softwares da Veiga Softwares, edição ${op.edicao || 1}`}" tabindex="0"></div></div><div class="rv-cmd"><button type="button" data-a="-1" aria-label="Página anterior">Voltar</button><p aria-live="polite"></p><button type="button" class="go" data-a="1">${abrir}</button></div>`;
   const livro = raiz.querySelector('.rv-livro'), mesa = raiz.querySelector('.rv-mesa'), [bV, bP] = raiz.querySelectorAll('.rv-cmd button'), diz = raiz.querySelector('.rv-cmd p');
   let dupla, W, H, pags = [], vista = 0, anda = null, onde = 0;
 
@@ -47,6 +47,7 @@ window.VeigaRevista = function (raiz, itens, op) {
     pags[1] = `<div class="rv-ind rv-ind2"><h3 class="anton">Nesta edição</h3><ul>${ind.flat().join('')}</ul></div>`; pags.push(prox); if (dupla && pags.length % 2 === 0) pags.push(seu()); pags.push(fim());
   }
   function montar() {
+    if (gibi) { pags = gibi.map((g) => `<img class="rv-quad" src="${esc(g.src)}" alt="${esc(g.alt)}" draggable="false">${(g.links || []).map(([y, h, u, t]) => `<a class="rv-toque" style="top:${y}%;height:${h}%" href="${esc(u)}" aria-label="${esc(t)}"></a>`).join('')}`); return; }
     if (op.materias) return montarMaterias();
     const cel = !dupla;
     itens.forEach((p, i) => { p.pg = cel ? 2 + (i >> 1) + 1 : i + 3; });
@@ -63,7 +64,7 @@ window.VeigaRevista = function (raiz, itens, op) {
   const centro = (v) => (!dupla ? 0 : v === 0 ? -W / 2 : v === ult() ? W / 2 : 0);
   function parado() { // só as páginas abertas ficam na tela
     livro.replaceChildren(...[[E(vista), 'esq'], [D(vista), 'dir']].filter(([n]) => n >= 0 && n < pags.length).map(([n, l]) => pagina(n, l, true)));
-    livro.style.transform = `translateX(${centro(vista)}px)`; bV.disabled = vista === 0; bP.disabled = vista === ult(); bP.textContent = vista === 0 ? 'Abrir a revista' : 'Próxima';
+    livro.style.transform = `translateX(${centro(vista)}px)`; bV.disabled = vista === 0; bP.disabled = vista === ult(); bP.textContent = vista === 0 ? abrir : 'Próxima';
     diz.textContent = vista === 0 ? 'Capa' : vista === ult() ? 'Contracapa' : dupla ? `Páginas ${E(vista)} e ${D(vista)}` : `Página ${vista + 1} de ${pags.length}`;
     if (vista && vista < ult() && dupla) diz.textContent = `Páginas ${E(vista)} e ${D(vista)}`;
     for (const v of [vista + 1, vista + 2, vista - 1]) for (const n of [E(v), D(v)]) if (pags[n]) (pags[n].match(/src="([^"]+)"/g) || []).forEach((s) => { new Image().src = s.slice(5, -1); });
@@ -71,6 +72,7 @@ window.VeigaRevista = function (raiz, itens, op) {
   function medir() {
     const larg = raiz.clientWidth, alt = Math.max(520, innerHeight), era = dupla, pgAtual = dupla ? D(vista) : vista; dupla = !!op.fixo || larg >= 760;
     W = dupla ? Math.min(504, larg / 2, (alt - 190) / 1.38) : Math.min(430, larg); W = Math.floor(W / NT) * NT; H = Math.round(dupla ? W * 1.38 : Math.max(692, Math.min(760, alt - 150))); if (!dupla && W < 340) H = Math.max(H, 730);
+    if (gibi) { if (dupla) W = Math.floor(Math.max(380, Math.min(620, larg / 2, (alt - 110) / 1.4)) / NT) * NT; W = Math.min(W, Math.floor(larg / (dupla ? 2 : 1) / NT) * NT); H = Math.round(W * 1.4); }
     if (op.fixo) [W, H] = op.fixo; // tamanho certo, para gerar o PDF
     livro.style.width = (dupla ? 2 * W : W) + 'px'; livro.style.height = H + 'px'; raiz.style.setProperty('--w', W + 'px');
     if (era !== dupla || op.materias) { montar(); if (era === dupla) vista = Math.min(vista, ult()); else if (era !== undefined) vista = pgAtual <= 0 ? 0 : Math.min(ult(), 1); }
