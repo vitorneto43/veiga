@@ -1,4 +1,5 @@
 // Preços do "Monte seu software". Mude os números aqui: a página atualiza sozinha.
+// Mudou um preço? Mude também em posts/quanto-custa-software-sob-medida.html, sistema-de-gestao.html e criacao-de-aplicativos.html.
 window.VEIGA_ORCAMENTO = {
   whatsapp: '5581992512747',
   // Pedido escrito pelo cliente que não está na lista de funções: valor de partida, confirmado depois
