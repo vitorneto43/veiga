@@ -41,7 +41,7 @@ function acender(b, cor) { if (!b) return; b.setAttribute(b.tagName === 'path' ?
 
 /* ---------- entrada ---------- */
 const DEMO = { gatilho: { tipo: 'novo', app: 'mercadopago' }, passos: [{ id: 'a', tipo: 'acao', app: 'planilhas' }, { id: 'b', tipo: 'acao', app: 'clientprospect' }, { id: 'c', tipo: 'acao', app: 'telegram' }] };
-let tocando = 0; const tocarDemo = () => { const n = ++tocando, { bolas } = partitura($('demo'), DEMO, { escuro: true, alto: 46, passo: innerWidth < 560 ? 48 : 120 }); ['gatilho', 'a', 'b', 'c'].forEach((k, i) => setTimeout(() => n === tocando && acender(bolas[k], '#e0ad4d'), CALMO ? 0 : 500 + i * 480)); };
+let tocando = 0; const tocarDemo = () => { const n = ++tocando, { bolas } = partitura($('demo'), DEMO, { escuro: true, alto: 46, passo: Math.min(150, Math.floor(($('demo').clientWidth - 172) / 4)) }); ['gatilho', 'a', 'b', 'c'].forEach((k, i) => setTimeout(() => n === tocando && acender(bolas[k], '#e0ad4d'), CALMO ? 0 : 500 + i * 480)); };
 $('bdemo').onclick = tocarDemo;
 function catalogo(onde, lista, clica) {
   onde.replaceChildren(); for (const g of [...new Set(lista.map((a) => a.grupo))]) { const d = el('div', 'cs'); for (const a of lista.filter((x) => x.grupo === g)) { const c = el(clica ? 'button' : 'div', 'c1'), s = el('span'); s.append(el('b', '', a.nome), el('small', '', a.desc)); c.append(selo(a), s); if (clica) { c.type = 'button'; c.onclick = () => clica(a); } d.append(c); } onde.append(el('h3', '', g), d); }
