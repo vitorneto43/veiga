@@ -1,0 +1,14 @@
+# Relógio do Regente enquanto ele está em teste: acorda o motor de tempos em tempos.
+# Quando houver servidor próprio, apague este arquivo.
+name: Relógio do Regente
+on:
+  schedule: [{ cron: "*/5 * * * *" }]
+  workflow_dispatch:
+permissions: {}
+concurrency: { group: regente, cancel-in-progress: false }
+jobs:
+  bater:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - run: for i in 1 2 3 4 5; do curl -sS --max-time 58 -o /dev/null "https://www.clientprospect.online/api/traco?compasso=1" || true; [ $i = 5 ] || sleep 55; done
