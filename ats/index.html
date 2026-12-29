@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ATS com IA: adapte seu currículo para cada vaga | ATS Inteligente</title>
+<meta name="description" content="Coloque o seu currículo e o anúncio da vaga. Veja o que falta e receba o currículo adaptado com IA, sem inventar experiência, em Word e PDF. Comece grátis.">
+<link rel="canonical" href="https://www.veigasoftwares.com.br/ats/"><meta property="og:type" content="website"><meta property="og:title" content="ATS Inteligente: o seu currículo fala a língua da vaga?"><meta property="og:description" content="Compare o seu currículo com o anúncio da vaga. É grátis e na hora."><meta property="og:image" content="https://www.veigasoftwares.com.br/videos/ats-inteligente.jpg"><meta property="og:url" content="https://www.veigasoftwares.com.br/ats/">
+<meta name="theme-color" content="#dfe8ea"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="/img/icone.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<style>
+:root{--ink:#14262e;--mesa:#dfe8ea;--papel:#fff;--marca:#dcf763;--azul:#1b4fd8;--mut:#4b616b;--lin:#b9c8cd;--falta:#a3260f;color-scheme:light}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--mesa);color:var(--ink);font:1.0625rem/1.55 Archivo,system-ui,sans-serif}
+h1,h2,h3{font-weight:800;line-height:1.06;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.3rem,9vw,4.2rem);font-stretch:82%}h2{font-size:clamp(1.6rem,5.6vw,2.3rem);font-stretch:88%}h3{font-size:1.12rem;line-height:1.25}
+p{margin:0}.mut{color:var(--mut)}a{color:inherit}
+mark{background:var(--marca);color:inherit;padding:.08em .18em;margin:0 -.1em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.w{max-width:1080px;margin:auto;padding:0 18px}section{padding:36px 0}
+header.w{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px;padding-bottom:12px}header a{font-weight:800;font-size:1.15rem;text-decoration:none}
+button,.bt{font:700 1rem/1.2 Archivo,system-ui,sans-serif;min-height:48px;padding:12px 18px;border:1.5px solid var(--ink);border-radius:8px;background:var(--papel);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
+.go{background:var(--ink);color:#fff;min-height:56px;font-size:1.08rem;padding:14px 24px}button:disabled{opacity:.55;cursor:default}
+.lk{border:0;background:none;padding:8px 0;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--azul);outline-offset:3px}
+.hero{display:grid;gap:26px;padding-top:18px;padding-bottom:20px}
+.op{display:flex;flex-wrap:wrap;gap:8px}.op label{border:1.5px solid var(--lin);border-radius:8px;background:var(--papel);padding:10px 14px;min-height:46px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center}.op input{position:absolute;opacity:0}.op label:has(:checked){background:var(--ink);border-color:var(--ink);color:#fff}.op label:has(:focus-visible){outline:3px solid var(--azul);outline-offset:3px}
+fieldset{border:0;padding:0;margin:0}legend{font-weight:700;padding:0;margin-bottom:8px}
+/* a folha: é o próprio currículo */
+.folha{background:var(--papel);padding:clamp(20px,5vw,46px);box-shadow:0 1px 2px rgb(20 38 46/.18),0 14px 30px -14px rgb(20 38 46/.35);overflow-wrap:anywhere}
+.folha h2{font-size:1.65rem;font-stretch:100%;margin-bottom:4px}.folha h3{font-size:1.02rem;border-bottom:1.5px solid var(--ink);padding-bottom:4px;margin:20px 0 8px}.folha h4{font-size:1rem;margin:12px 0 2px;line-height:1.35}.folha p{margin:0 0 4px}.folha ul{margin:0 0 6px;padding-left:20px}.folha li{margin-bottom:3px}
+.demo{margin-top:12px;padding:24px}.demo h3{margin-top:0}
+form{display:grid;gap:20px;margin-top:18px}.dois{display:grid;gap:20px}.cx{display:grid;gap:8px;align-content:start}.cx>label{font-weight:700;font-size:1.12rem}
+textarea,input:not([type=checkbox]):not([type=radio]):not([type=file]){font:400 1.0625rem/1.5 Archivo,system-ui,sans-serif;width:100%;border:1.5px solid var(--ink);border-radius:8px;padding:12px;background:var(--papel);color:var(--ink);display:block}
+textarea::placeholder{color:var(--mut);opacity:1}.arq{position:relative;overflow:hidden;width:100%;border-style:dashed}.arq input{position:absolute;inset:0;opacity:0;font-size:3rem;cursor:pointer}.arq:has(:focus-visible){outline:3px solid var(--azul);outline-offset:3px}
+.st{font-weight:600;min-height:1.6em}.st.er{color:var(--falta)}
+.acoes{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pal{display:flex;flex-wrap:wrap;gap:8px 10px;margin:10px 0 22px;padding:0;list-style:none;font-size:1.12rem;font-weight:600}.pal li{padding:4px 9px}.pal.tem li{background:var(--marca)}.pal.nao li{border-bottom:2.5px dashed var(--falta);padding-inline:2px}
+.res{display:grid;gap:28px;margin-top:18px}.ped{list-style:none;margin:12px 0 0;padding:0}.ped li{border-top:1.5px solid var(--lin);padding:12px 0;display:grid;gap:3px}.ped b.s{font-size:.98rem}.ped .n{color:var(--falta)}
+.aviso{border-left:6px solid var(--falta);background:var(--papel);padding:14px 16px}
+.pl{display:grid;gap:14px;margin-top:16px}.pl>div{background:var(--papel);border-radius:8px;padding:22px;display:grid;gap:8px;align-content:start}.pr{font-size:1.6rem;font-weight:800;font-stretch:88%}
+dialog{border:0;border-radius:10px;padding:22px;color:var(--ink);background:#fff;width:min(440px,calc(100vw - 24px))}dialog::backdrop{background:rgb(20 38 46/.6)}dialog form{margin:0;gap:14px}dialog form>label{font-weight:700;display:grid;gap:6px}
+dialog .ck{grid-template-columns:26px 1fr;gap:10px;font-weight:400}.ck input{width:24px;height:24px;margin:0}
+footer{padding:20px 0 40px}
+@media(min-width:840px){.hero{grid-template-columns:1fr 1.05fr;align-items:center;gap:48px;padding-top:34px}.dois{grid-template-columns:1fr 1fr}.res{grid-template-columns:1.5fr 1fr;align-items:start}.pl{grid-template-columns:1fr 1fr}}
+@media print{@page{margin:16mm}body{background:#fff;font-size:10.5pt;line-height:1.4}header,footer,dialog,main>*:not(#pronto),#pronto>*:not(.res),.res>*:not(.fcol),.fcol>*:not(.folha){display:none!important}main,.w,section,.res{display:block;padding:0;margin:0;max-width:none}.folha{box-shadow:none;padding:0}.folha h2{font-size:17pt}.folha h3{font-size:11.5pt}.folha h4{font-size:10.5pt;break-after:avoid}.folha h3{break-after:avoid}.folha li{break-inside:avoid}}
+</style></head><body>
+<header class="w"><a href="./">ATS Inteligente</a><div><button class="lk" id="bent">Entrar</button><button class="lk" id="bsai" hidden>Sair</button></div></header>
+<main class="w">
+<div class="hero" id="hero"><div><h1>Seu currículo fala a língua da vaga?</h1><p style="margin-top:16px;max-width:44ch">ATS é o programa que muitas empresas usam para receber e filtrar currículos.</p></div>
+ <div><fieldset><legend>A mesma pessoa, em três vagas</legend><div class="op" id="od"></div></fieldset><div class="folha demo" id="demo" aria-live="polite"></div></div></div>
+
+<section id="nova"><h2>Coloque o seu ao lado de uma vaga</h2>
+ <form id="fc"><div class="dois">
+  <div class="cx"><label for="cv">Seu currículo</label><div class="bt arq"><span id="an">Abrir um PDF, Word ou texto</span><input type="file" id="arq" accept=".pdf,.docx,.txt" aria-label="Abrir um PDF, Word ou texto"></div><textarea id="cv" rows="10" maxlength="16000" placeholder="Ou cole o texto do currículo aqui"></textarea></div>
+  <div class="cx"><label for="vaga">O anúncio da vaga</label><textarea id="vaga" rows="12" maxlength="9000" placeholder="Cole o anúncio inteiro, com as tarefas e o que a vaga pede"></textarea></div></div>
+ <div class="acoes"><button class="go" id="bc">Comparar</button><button type="button" class="lk" id="limpa" hidden>Apagar tudo daqui</button></div><p class="st" id="stc" role="status"></p></form></section>
+
+<section id="comp" hidden tabindex="-1"><h2 id="ct"></h2><div style="margin-top:18px"><div id="cn"><h3>A vaga diz, e o seu currículo não</h3><ul class="pal nao" id="pn"></ul></div><div id="cs"><h3>Os dois dizem</h3><ul class="pal tem" id="ps"></ul></div></div>
+ <h3 style="margin-bottom:10px">Quantas dessas você já fez, e só não escreveu com esse nome?</h3>
+ <fieldset style="margin:18px 0"><legend>Idioma do currículo novo</legend><div class="op" id="ol"></div></fieldset>
+ <div class="acoes"><button class="go" id="ba">Adaptar o meu currículo</button></div><p class="mut" id="saldo" style="margin-top:10px"></p><p class="st" id="sta" role="status"></p></section>
+
+<section id="pronto" hidden tabindex="-1"><h2>Seu currículo para esta vaga</h2>
+ <div class="res"><div class="fcol"><div class="aviso" id="av" hidden style="margin-bottom:16px"></div><div class="folha" id="folha"></div><textarea id="ed" rows="24" hidden aria-label="Texto do currículo"></textarea>
+  <div class="acoes" style="margin-top:18px"><button class="go" id="bw">Baixar em Word</button><button id="bp">Salvar em PDF</button><button id="be">Editar o texto</button><button id="bx">Copiar</button></div><p class="mut" style="margin-top:12px">Leia antes de enviar. A IA também erra, e é você quem assina o currículo.</p></div>
+  <div id="cmp" hidden><h3 id="cg"></h3><ul class="ped" id="ped"></ul></div></div></section>
+
+<section id="planos"><h2>Planos</h2><div class="pl"><div><h3>Grátis</h3><p class="pr">R$ 0</p><p>Compare quantas vagas quiser e adapte 2 currículos.</p></div>
+ <div><h3>Pro</h3><p class="pr">R$ 19,90 por mês</p><p>50 currículos adaptados por mês, em português ou inglês.</p><div id="pg"></div></div></div>
+ <p class="mut" style="margin-top:14px">Não guardamos o seu currículo nem a vaga: eles ficam só neste aparelho. Ninguém pode prometer que você será chamado. <a href="termos.html">Regras, cancelamento e privacidade</a></p></section>
+</main>
+<footer><div class="w">Um produto da <a href="/">Veiga Softwares</a></div></footer>
+<dialog id="dl" aria-labelledby="lt"><form id="fl"><div><h2 id="lt"></h2><p id="ls" style="margin-top:6px"></p></div>
+ <label id="lln">Seu nome<input id="ln" autocomplete="name" maxlength="80"></label><label>E-mail<input id="le" type="email" autocomplete="email" required></label><label id="llp">Senha, com 8 caracteres ou mais<input id="lp" type="password" minlength="8"></label>
+ <label class="ck" id="lla"><input type="checkbox" id="la"><span>Tenho 18 anos ou mais e li as <a href="termos.html" target="_blank">regras e a privacidade</a>.</span></label>
+ <p class="st er" id="lf" role="alert"></p><button class="go" id="lb"></button><div class="acoes"><button type="button" class="lk" id="lx"></button><button type="button" class="lk" id="lq">Esqueci a senha</button><button type="button" class="lk" id="lc">Fechar</button></div></form></dialog>
+<script src="arquivos.js"></script><script src="ats.js"></script>
+</body></html>
