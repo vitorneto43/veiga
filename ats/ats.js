@@ -77,10 +77,10 @@ function pintar() {
   $('saldo').textContent = !eu ? 'Os 2 primeiros são grátis, sem cartão.' : eu.pro ? `Restam ${eu.restam} currículos neste mês.` : eu.restam ? `Restam ${eu.restam} de ${eu.limite} currículos grátis.` : 'Os currículos grátis acabaram.';
   const p = $('pg'); p.replaceChildren();
   if (eu?.pro) { p.append(el('b', '', eu.cortesia ? 'Seu plano, de cortesia' : 'Seu plano')); if (eu.assina) { const a = el('a', 'bt', 'Cancelar pelo WhatsApp'); a.style.marginTop = '10px'; a.href = zap(`Quero cancelar a minha assinatura do ATS Inteligente. O meu e-mail é ${eu.email}`); a.target = '_blank'; a.rel = 'noopener'; p.append(a); } return; }
-  const a = el('a', 'bt go', 'Assinar o Pro'); a.href = '#planos';
+  const a = el('a', 'bt go', 'Assinar o Candidato'); a.href = '#planos';
   if (!eu) a.onclick = (e) => { e.preventDefault(); depois = () => ir('planos'); porta('criar'); };
   else if (loja.link) { const u = new URL(loja.link); u.searchParams.set('client_reference_id', 'ats_' + eu.id); u.searchParams.set('prefilled_email', eu.email); a.href = u.href; }
-  else { a.href = zap(`Quero assinar o ATS Inteligente Pro. O meu e-mail é ${eu.email}`); a.target = '_blank'; a.rel = 'noopener'; }
+  else { a.href = zap(`Quero assinar o plano Candidato do ATS Inteligente. O meu e-mail é ${eu.email}`); a.target = '_blank'; a.rel = 'noopener'; }
   p.append(a);
 }
 function sair() { passe = ''; guarda('gc_passe'); eu = null; pintar(); }

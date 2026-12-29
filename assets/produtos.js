@@ -88,7 +88,7 @@ window.VEIGA_PRODUTOS = [
     chaves: ['vidracaria', 'vidracarias', 'vidraceiro', 'vidro', 'vidros', 'box', 'erp', 'fx'] },
   { nome: 'ATS Inteligente', status: 'ar', link: 'https://www.veigasoftwares.com.br/ats/', botao: 'Comparar com uma vaga',
     resumo: 'Para quem procura emprego: compara o seu currículo com o anúncio da vaga e adapta com inteligência artificial, usando só o que você já fez. Baixa em Word e PDF, em português ou inglês.',
-    preco: 'Comparar é grátis, e os 2 primeiros currículos adaptados também. O Pro custa R$ 19,90 por mês, com 50 currículos.',
+    preco: 'Comparar é grátis, e os 2 primeiros currículos adaptados também. O plano Candidato custa R$ 19,90 por mês, com 50 currículos.',
     q: [["Quantos currículos você mandou no último mês?", ["Até 5", "De 6 a 20", "Mais de 20", "Ainda não comecei"]], ["Era o mesmo currículo para todas as vagas?", ["Sempre o mesmo", "Mudo pouca coisa", "Faço um para cada", "Nem lembro"]], ["Se você lesse a vaga e o seu currículo lado a lado, o que notaria?", ["Palavras diferentes", "Falta coisa que eu já fiz", "Está bem parecido", "Nunca comparei"]], ["O que você já fez e nunca escreveu no currículo?", ["Cuidei de pessoas", "Cuidei de dinheiro", "Organizei tudo", "Preciso pensar"]]],
     chaves: ['curriculo', 'curriculos', 'emprego', 'vaga', 'vagas', 'ats', 'desempregado', 'recolocacao', 'trabalho', 'entrevista'] },
   { nome: 'Doom', status: 'breve', resumo: 'Mobilidade urbana com só 10% de taxa para o motorista.',
