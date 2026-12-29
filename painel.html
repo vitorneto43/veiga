@@ -310,10 +310,10 @@ function visitas() {
   const barras = (id, l) => { const t = Math.max(1, ...l.map(x => x.total)); $(id).replaceChildren(...(l.length ? l.map(x => { const b = el('div', 'bar'), w = el('div'), i = el('i'); i.style.width = (x.total / t * 100) + '%'; w.append(i); b.append(el('span', '', x.name), w, el('b', '', x.total)); return b; }) : [vazio('Nenhuma visita ainda.')])); };
   barras('vorigem', v.sources); barras('vaparelho', v.devices);
   const n = (ac, p) => v.items.find(x => x.action === ac && x.item === p)?.total || 0, tb = el('table'), th = el('tr');
-  ['Software', 'Viram o vídeo', 'Clicaram no link', 'Abriram a postagem'].forEach(x => th.append(el('th', '', x))); tb.append(th);
+  ['Software', 'Abriram o cartão', 'Viram o vídeo', 'Clicaram no link', 'Abriram a postagem'].forEach(x => th.append(el('th', '', x))); tb.append(th);
   // O jogo fica sempre na primeira linha. Enquanto o servidor não conta o jogo, aparece um traço no lugar do número.
-  const JOGO = 'Jogo do Veiguinha', conta = D.products.includes(JOGO), linha = p => [p, n('video', p), n('clique', p), n('visita', p)];
-  [conta ? linha(JOGO) : [JOGO, '–', '–', '–'], ...D.products.filter(p => p !== JOGO).map(linha).sort((x, y) => (y[1] + y[2] + y[3]) - (x[1] + x[2] + x[3]))].forEach(l => { const tr = el('tr'); l.forEach(x => tr.append(el('td', '', x))); tb.append(tr); });
+  const JOGO = 'Jogo do Veiguinha', conta = D.products.includes(JOGO) || v.jogo, linha = p => [p, n('cartao', p), n('video', p), n('clique', p), n('visita', p)];
+  [conta ? linha(JOGO) : [JOGO, '–', '–', '–', '–'], ...D.products.filter(p => p !== JOGO).map(linha).sort((x, y) => (y[1] + y[2] + y[3] + y[4]) - (x[1] + x[2] + x[3] + x[4]))].forEach(l => { const tr = el('tr'); l.forEach(x => tr.append(el('td', '', x))); tb.append(tr); });
   $('vsoft').replaceChildren(tb);
   $('vnota').textContent = (v.since ? `Contando desde ${v.since.split('-').reverse().join('/')}. ` : '') + 'Cada pessoa conta uma vez por dia. Se voltar em outro dia, conta de novo. Os aparelhos em que você já entrou neste painel não contam.';
 }

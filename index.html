@@ -137,6 +137,8 @@
     .custom{text-align:center;max-width:820px;margin:auto;padding:40px 24px;border-radius:var(--rad);border:1px solid var(--stroke);background:radial-gradient(circle at top,rgba(42,125,240,.18),transparent 60%),var(--card);box-shadow:var(--shadow)}
     .custom h2{font-size:clamp(24px,3vw,36px);margin:0 0 12px}
 
+    .tx{max-width:68ch;color:#c6d2ec;font-size:1.06rem;line-height:1.65}.tx p{margin:0 0 14px}.tx h3{margin:0 0 8px;color:var(--text);font-size:1.25rem}.tx a,.service .mais{color:#8fc0ff;text-decoration:underline;text-underline-offset:3px}.service .mais{display:inline-block;padding:10px 0;margin-top:4px}
+
     /* ======= Responsive ======= */
     @media (max-width:1024px){
       .hero .grid{grid-template-columns:1fr}
@@ -187,7 +189,7 @@
       .services,.grid-cards,.testi{grid-template-columns:1fr}
     }
   </style>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap"><link rel="stylesheet" href="assets/revista.css?v=5">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap"><link rel="stylesheet" href="assets/revista.css?v=5"><link rel="stylesheet" href="assets/vitrine.css?v=1">
 </head>
 <body>
   <!-- Header -->
@@ -224,13 +226,11 @@
             Criação de <em class="grad">softwares</em> que resolvem problemas reais.
           </h1>
           <p class="lead reveal" style="transition-delay:.1s">
-            Todos os produtos desta página foram criados na Veiga Softwares: mobilidade, imóveis, condomínios, busca, acessibilidade, meio ambiente, currículos, PDFs e muito mais. E podemos construir o seu também, para sua empresa ou para você. Somos de Jaboatão dos Guararapes, em Pernambuco, e atendemos Recife e todo o Brasil.
+            São 24 softwares prontos ou a caminho, para empresas e pessoas. Não achou o seu? A Veiga Softwares constrói, em Jaboatão dos Guararapes, para Recife e todo o Brasil.
           </p>
           <div class="buttons reveal" style="transition-delay:.14s">
-            <a href="#monte" class="btn primary">Monte seu software e veja o preço</a>
-            <a href="#softwares" class="btn">Ver os softwares</a>
-            <a href="/veiguinhacontraosmonstrosempresariais/" class="btn">Jogar com o Veiguinha</a>
-            <a href="/asaventurasdeveiguinha/" class="btn">Ler o gibi do Veiguinha</a>
+            <a href="#softwares" class="btn primary">Ver os softwares</a>
+            <a href="#monte" class="btn">Monte o seu e veja o preço</a>
           </div>
           <div class="badges reveal" style="transition-delay:.18s">
             <span class="badge">24 softwares criados</span>
@@ -252,6 +252,19 @@
     </div>
   </section>
 
+  <!-- Vitrine: 6 andares com 4 softwares. O cartão é um link normal; assets/vitrine.js abre a tela cheia, que anda para os lados e entre os andares. -->
+  <section id="softwares" class="vt">
+    <div class="container"><h2 class="anton">O que você quer resolver?</h2>
+      <p class="vt-p">Para os lados, troca o software. Para baixo, troca o andar.</p>
+      <nav class="vt-n" aria-label="Andares da vitrine"><a href="#andar-1">Para a sua empresa</a><a href="#andar-2">Achar e resolver</a><a href="#andar-3">Criar com inteligência artificial</a><a href="#andar-4">Falar, ouvir e enxergar</a><a href="#andar-5">Jogar e aprender</a><a href="#andar-6">Vem aí</a></nav></div>
+    <div class="vt-a" id="andar-1"><h3 class="container">Para a sua empresa</h3><ul class="vt-r"><li><a href="/posts/fx.html" data-soft="FX"><img src="/videos/fx.jpg" alt="" loading="lazy" draggable="false" style="object-position:50% 30%"><span class="vt-t"><b>FX</b><span>Sistema para vidraçaria</span></span></a></li><li><a href="/posts/real-condominimo.html" data-soft="Real Condominimo"><img src="/videos/real-condominimo.jpg" alt="" loading="lazy" draggable="false" style="object-position:50% 58%"><span class="vt-t"><b>Real Condominimo</b><span>Sistema para condomínio</span></span></a></li><li><a href="/posts/client-prospect.html" data-soft="Client Prospect"><img src="/videos/client-prospect.jpg" alt="" loading="lazy" draggable="false" style="object-position:50% 26%"><span class="vt-t"><b>Client Prospect</b><span>Lista de empresas e CRM</span></span></a></li><li><a href="/regente/" data-soft="Regente"><img src="/videos/regente.jpg" alt="" loading="lazy" draggable="false" style="object-position:50% 20%"><span class="vt-t"><b>Regente</b><span>Automação de sistemas</span></span></a></li></ul></div>
+    <div class="vt-a" id="andar-2"><h3 class="container">Achar e resolver</h3><ul class="vt-r"><li><a href="/ats/" data-soft="ATS Inteligente"><img src="/videos/ats-inteligente.jpg" alt="" loading="lazy" draggable="false" style="object-position:50% 34%"><span class="vt-t"><b>ATS Inteligente</b><span>Currículo para cada vaga</span></span></a></li><li><a href="/posts/search-to-sold.html" data-soft="Search to Sold"><img src="/videos/search-to-sold.jpg" alt="" loading="lazy" draggable="false" style="object-position:50% 36%"><span class="vt-t"><b>Search to Sold</b><span>Imóveis à venda no mundo</span></span></a></li><li><a href="/posts/we-love-pdf.html" data-soft="We Love PDF"><img src="/videos/welovepdf.jpg" alt="" loading="lazy" draggable="false" style="object-position:50% 48%"><span class="vt-t"><b>We Love PDF</b><span>Converter e juntar PDF</span></span></a></li><li><a href="/posts/ainulon.html" data-soft="Ainulon"><img src="/videos/ainulon.jpg" alt="" loading="lazy" draggable="false" style="object-position:50% 64%"><span class="vt-t"><b>Ainulon</b><span>Buscador brasileiro</span></span></a></li></ul></div>
+    <div class="vt-a" id="andar-3"><h3 class="container">Criar com inteligência artificial</h3><ul class="vt-r"><li><a href="/gancho/" data-soft="Gancho"><img src="/videos/gancho.jpg" alt="" loading="lazy" draggable="false" style="object-position:50% 30%"><span class="vt-t"><b>Gancho</b><span>Histórias em série</span></span></a></li><li><a href="/traco-vivo/" data-soft="Traço Vivo"><img src="/videos/traco-vivo.jpg" alt="" loading="lazy" draggable="false" style="object-position:50% 62%"><span class="vt-t"><b>Traço Vivo</b><span>Desenho que vira vídeo</span></span></a></li><li><a href="/ant/" data-soft="ANT"><img src="/videos/ant.jpg" alt="" loading="lazy" draggable="false" style="object-position:50% 84%"><span class="vt-t"><b>ANT</b><span>IA que trabalha por você</span></span></a></li><li><a href="/posts/foto-em-3d.html" data-soft="Foto em 3D"><img src="/videos/foto-em-3d.jpg" alt="" loading="lazy" draggable="false" style="object-position:50% 74%"><span class="vt-t"><b>Foto em 3D</b><span>Foto que vira modelo 3D</span><i>Em breve</i></span></a></li></ul></div>
+    <div class="vt-a" id="andar-4"><h3 class="container">Falar, ouvir e enxergar</h3><ul class="vt-r"><li><a href="/autonomia/" data-soft="Autonomia"><img src="/img/autonomia.jpg" alt="" loading="lazy" draggable="false" style="object-position:50% 40%"><span class="vt-t"><b>Autonomia</b><span>Fala por quem não fala</span></span></a></li><li><a href="/csl/" data-soft="CSL"><img src="/videos/csl.jpg" alt="" loading="lazy" draggable="false" style="object-position:50% 45%"><span class="vt-t"><b>CSL</b><span>Conversa entre voz e sinais</span></span></a></li><li><a href="/posts/photo-to-talk.html" data-soft="Photo to Talk"><img src="/videos/photo-to-talk.jpg" alt="" loading="lazy" draggable="false" style="object-position:50% 66%"><span class="vt-t"><b>Photo to Talk</b><span>Lê em voz alta uma foto</span><i>Em breve</i></span></a></li><li><a href="/posts/oculos-guia.html" data-soft="Óculos Guia"><img src="/videos/oculos-guia.jpg" alt="" loading="lazy" draggable="false" style="object-position:50% 50%"><span class="vt-t"><b>Óculos Guia</b><span>Óculos para pouca visão</span><i>Em breve</i></span></a></li></ul></div>
+    <div class="vt-a" id="andar-5"><h3 class="container">Jogar e aprender</h3><ul class="vt-r"><li><a href="/veiguinhacontraosmonstrosempresariais/" data-soft="Jogo do Veiguinha"><img src="/videos/jogo-veiguinha.jpg" alt="" loading="lazy" draggable="false" style="object-position:50% 42%"><span class="vt-t"><b>Jogo do Veiguinha</b><span>15 fases contra os monstros</span></span></a></li><li><a href="/posts/empreenda.html" data-soft="Empreenda!"><img src="/videos/empreenda.jpg" alt="" loading="lazy" draggable="false" style="object-position:50% 58%"><span class="vt-t"><b>Empreenda!</b><span>Jogo de gestão</span></span></a></li><li><a href="/aiba/" data-soft="Aiba"><img src="/img/aiba.jpg" alt="" loading="lazy" draggable="false" style="object-position:50% 40%"><span class="vt-t"><b>Aiba</b><span>Linguagem para criar IA</span></span></a></li><li><a href="/ide/" data-soft="Macaco"><img src="/img/macaco.jpg" alt="" loading="lazy" draggable="false" style="object-position:50% 40%"><span class="vt-t"><b>Macaco</b><span>Editor de código</span></span></a></li></ul></div>
+    <div class="vt-a" id="andar-6"><h3 class="container">Vem aí</h3><ul class="vt-r"><li><a href="/posts/doom.html" data-soft="Doom"><img src="/videos/doom.jpg" alt="" loading="lazy" draggable="false" style="object-position:50% 32%"><span class="vt-t"><b>Doom</b><span>Corridas com taxa de 10%</span><i>Em breve</i></span></a></li><li><a href="/posts/lixo-na-hora.html" data-soft="Lixo na Hora"><img src="/videos/lixo-na-hora.jpg" alt="" loading="lazy" draggable="false" style="object-position:50% 52%"><span class="vt-t"><b>Lixo na Hora</b><span>Aviso do caminhão de lixo</span><i>Em breve</i></span></a></li><li><a href="/posts/pv-ambiental.html" data-soft="PV Ambiental"><img src="/videos/pv-ambiental.jpg" alt="" loading="lazy" draggable="false" style="object-position:50% 14%"><span class="vt-t"><b>PV Ambiental</b><span>Poda e cuidado com árvores</span><i>Em breve</i></span></a></li><li><a href="/posts/vision-market.html" data-soft="Vision Market"><img src="/videos/vision-market.jpg" alt="" loading="lazy" draggable="false" style="object-position:50% 32%"><span class="vt-t"><b>Vision Market</b><span>Compra e venda de ideias</span><i>Em breve</i></span></a></li></ul></div>
+  </section>
+
   <!-- Simuladores: a busca leva para /simulador/ -->
   <section id="simulador">
     <div class="container sm">
@@ -261,11 +274,11 @@
     </div>
   </section>
 
-  <!-- Softwares -->
-  <section id="softwares">
+  <!-- Revista -->
+  <section id="revistas">
     <div class="container">
-      <h2 class="section-title" style="margin-bottom:8px">Softwares criados pela Veiga Softwares</h2>
-      <p class="muted">Puxe a folha com o dedo ou toque em Abrir a revista.</p>
+      <h2 class="section-title" style="margin-bottom:8px">Os 24 softwares, em revista</h2>
+      <p class="muted">Puxe a folha com o dedo ou toque em Abrir a revista. Prefere quadrinhos? <a href="/asaventurasdeveiguinha/" style="color:#8fc0ff;text-decoration:underline">Leia o gibi do Veiguinha</a>.</p>
       <div id="cards"><div id="revista"></div><p class="rv-baixa"><a href="revista/Revista-Veiga-Edicao-1.pdf" download>Baixar em PDF</a><a class="rv-viva" href="revista/Revista-Veiga-Edicao-1.html" download>Baixar com folhas que viram</a><span>O PDF abre em qualquer aparelho.<span class="rv-viva"> A outra versão abre no navegador e funciona sem internet.</span></span></p></div>
       <details style="margin-top:22px"><summary style="cursor:pointer;min-height:44px;color:#8fc0ff">Saiba mais sobre cada software</summary><nav aria-label="Página de cada software" style="margin-top:10px;display:flex;flex-wrap:wrap;gap:10px">
         <a class="chip" href="/autonomia/">Autonomia: o computador fala por quem não fala</a>
@@ -407,18 +420,9 @@
   <section id="sobre">
     <div class="container">
       <h2 class="section-title reveal">Sobre a Veiga Softwares</h2>
-      <div class="about">
-        <div class="card reveal">
-          <p class="muted">A Veiga Softwares é uma construtora de softwares. Aqui nascem os nossos próprios produtos, do Doom ao Ainulon, e também os softwares que construímos para clientes.</p>
-          <ul class="muted">
-            <li>Aplicativos Android e iOS</li>
-            <li>Sites, plataformas web e marketplaces</li>
-            <li>Inteligência artificial e automações</li>
-          </ul>
-        </div>
-        <div class="card reveal">
-          <p class="muted">Cada software foi criado para derrotar um problema do dia a dia: taxas abusivas, PDFs travados, má gestão, lixo espalhado, currículos mal escritos, fake news por falta de pesquisa. Se você tem um problema assim, a gente constrói a solução.</p>
-        </div>
+      <div class="tx">
+        <p>A Veiga Softwares é uma empresa de software de Jaboatão dos Guararapes, em Pernambuco. Criamos os nossos próprios produtos, como o <a href="/posts/fx.html">sistema para vidraçaria</a>, o <a href="/posts/real-condominimo.html">sistema para condomínio</a> e o <a href="/posts/client-prospect.html">buscador de clientes com CRM</a>, e também construímos software sob medida para empresas e pessoas físicas de Recife e de todo o Brasil.</p>
+        <p>Você pode testar antes de contratar. Os <a href="/simulador/">simuladores</a> mostram cada sistema funcionando com os seus próprios dados, sem cadastro.</p>
       </div>
     </div>
   </section>
@@ -428,37 +432,15 @@
     <div class="container">
       <h2 class="section-title reveal">O que a Veiga Softwares constrói</h2>
       <div class="services">
-        <div class="service reveal">
-          <h3>Sites e plataformas</h3>
-          <p>Sites, landing pages, marketplaces e sistemas web com SEO, velocidade e design profissional.</p>
-          <span class="tag">HTML • CSS • JS</span>
-        </div>
-        <div class="service reveal">
-          <h3>Aplicativos</h3>
-          <p>Apps Android e iOS com back-end e integrações (pagamentos, mapas, câmera).</p>
-          <span class="tag">Flutter • Firebase • APIs</span>
-        </div>
-        <div class="service reveal">
-          <h3>Inteligência Artificial</h3>
-          <p>Chatbots, visão computacional e automações para reduzir custos e acelerar vendas.</p>
-          <span class="tag">Python • OpenAI • CV</span>
-        </div>
-        <div class="service reveal">
-          <h3>Automações Empresariais</h3>
-          <p>Fluxos que integram WhatsApp Business, e-mail, planilhas, CRM e sistemas internos. Menos trabalho manual, mais eficiência.</p>
-          <span class="tag">n8n • Make • APIs</span>
-        </div>
-        <div class="service reveal">
-          <h3>Sistemas de gestão</h3>
-          <p>Gestão de condomínios, frotas, vendas e equipes, feitos para a rotina do seu negócio.</p>
-          <span class="tag">Web • Mobile</span>
-        </div>
-        <div class="service reveal">
-          <h3>Projetos pessoais</h3>
-          <p>Tem uma ideia de app ou site? Tiramos do papel para pessoas físicas também.</p>
-          <span class="tag">Da ideia ao lançamento</span>
-        </div>
+        <div class="service"><h3>Sistema de gestão</h3><p>Clientes, pedidos, estoque, financeiro e relatórios no mesmo lugar, no lugar do caderno, da planilha e da conversa perdida no WhatsApp. Cada pessoa da equipe entra com a própria conta, pelo computador ou pelo celular.</p><a class="mais" href="/posts/sistema-de-gestao.html">Como funciona um sistema de gestão</a></div>
+        <div class="service"><h3>Criação de aplicativos</h3><p>Aplicativo para Android e iPhone com pagamento, mapa, câmera e aviso no celular. Fazemos a parte que o cliente vê e a parte que a sua empresa administra.</p><a class="mais" href="/posts/criacao-de-aplicativos.html">Como criamos um aplicativo</a></div>
+        <div class="service"><h3>Software sob medida</h3><p>Quando nenhum programa pronto serve, construímos do jeito que a empresa já trabalha. Você pode começar só com o essencial e acrescentar funções depois.</p><a class="mais" href="/posts/sob-medida.html">O que é software sob medida</a></div>
+        <div class="service"><h3>Automação de sistemas</h3><p>A venda entra num sistema e alguém copia para outro. O Regente faz essa ponte sozinho: você escreve o que quer, confere o fluxo e liga.</p><a class="mais" href="/regente/">Conhecer a automação do Regente</a></div>
+        <div class="service"><h3>Inteligência artificial</h3><p>Atendimento que tira dúvidas, leitura de fotos e documentos, relatórios que se escrevem sozinhos. A IA entra onde poupa tempo, e uma pessoa confere o que importa.</p><a class="mais" href="/ant/">Ver a nossa IA trabalhando</a></div>
+        <div class="service"><h3>Sua empresa no Google</h3><p>O Topo da Busca mostra o que as pessoas digitam quando procuram o que você vende, dá uma nota para o seu site e diz o que corrigir primeiro. A análise é grátis.</p><a class="mais" href="/topo-da-busca/">Ver a nota do meu site</a></div>
       </div>
+      <div class="tx" style="margin-top:34px"><h3>Quanto custa criar um software?</h3>
+        <p>Depende do que ele precisa fazer. Por isso existe o <a href="/monte-seu-software/">montador</a>: você escolhe as funções e o preço aparece na hora. Para comparar, veja a <a href="/posts/quanto-custa-software-sob-medida.html">tabela de preços de software sob medida</a>. O valor e o prazo vêm por escrito na proposta, antes de começar.</p></div>
     </div>
   </section>
 
@@ -558,6 +540,7 @@
     const ordered = [...projects.filter(p => p.live), ...projects.filter(p => !p.live)];
     // o iPhone não abre bem a versão que vira as folhas: lá fica só o PDF
     if (/iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.querySelectorAll('.rv-viva').forEach(e => e.remove());
+    window.VEIGA_LISTA = projects; window.VEIGA_ZAP = zap; // usados por assets/vitrine.js
     const Revistas = window.Revistas = {}; // fontes/revista/gera.mjs usa isto para criar os arquivos de baixar
     VeigaRevista(document.getElementById('revista'), ordered, Revistas[1] = { itens: ordered, capa: 'img/revista-capa.jpg', reserva: fallbackImg, zap: t => zap + encodeURIComponent(t) });
 
@@ -618,8 +601,9 @@
     new IntersectionObserver(([e]) => { clearInterval(timer); if (e.isIntersecting) timer = setInterval(passo, 1300); }).observe(tela);
   })();
   </script>
+  <script src="assets/vitrine.js?v=1" defer></script>
   <script src="assets/produtos.js?v=18" defer></script>
   <script src="assets/veiguinha.js?v=5" defer></script>
-  <script src="assets/contador.js?v=3" defer></script>
+  <script src="assets/contador.js?v=5" defer></script>
 </body>
 </html>

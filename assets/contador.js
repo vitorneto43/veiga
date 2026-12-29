@@ -10,8 +10,9 @@
     const k = type + (product || ''); if (feito.has(k)) return; feito.add(k);
     fetch(API, { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'visita', type, product, post, ref, tag }) }).catch(() => {});
   };
-  contar('visita');
+  contar('visita'); window.VeigaConta = contar; // a vitrine avisa qual cartão foi aberto
   const nome = e => {
+    const v = e.closest('.vd[data-soft]'); if (v) return v.dataset.soft; // tela cheia da vitrine
     if (post) return ({ 'ainulon': 'Ainulon', 'client-prospect': 'Client Prospect', 'empreenda': 'Empreenda!', 'real-condominimo': 'Real Condominimo', 'search-to-sold': 'Search to Sold', 'sob-medida': 'Software sob medida', 'we-love-pdf': 'We Love PDF' })[post];
     const t = e.closest('#cards article')?.querySelector('.title'); if (t) return t.textContent.split('•')[0].trim();
     if (e.closest('#teste')) return e.textContent.trim();
@@ -21,8 +22,8 @@
   const jogo = location.pathname.includes('veiguinhacontraosmonstrosempresariais') && 'Jogo do Veiguinha'; // página do jogo: conta só quem apertou Jogar
   document.addEventListener('click', ev => {
     if (jogo) { if (ev.target.closest?.('#jogar')) contar('clique', jogo); return; }
-    const a = ev.target.closest?.('a[href^="http"]'); if (!a) return;
+    const a = ev.target.closest?.('a[href^="http"], .vd-b a, .vt-resp, .rv-conv'); if (!a) return;
     const n = nome(a); if (n) contar('clique', n);
   });
-  document.addEventListener('play', ev => { const n = nome(ev.target); if (n) contar('video', n); }, true);
+  document.addEventListener('play', ev => { if (ev.target.muted) return; const n = nome(ev.target); if (n) contar('video', n); }, true);
 })();
