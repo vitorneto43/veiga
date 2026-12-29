@@ -38,7 +38,8 @@ textarea::placeholder{color:var(--mut);opacity:1}.arq{position:relative;overflow
 .pl{display:grid;gap:14px;margin-top:16px}.pl>div{background:var(--papel);border-radius:8px;padding:22px;display:grid;gap:8px;align-content:start}.pr{font-size:1.6rem;font-weight:800;font-stretch:88%}
 dialog{border:0;border-radius:10px;padding:22px;color:var(--ink);background:#fff;width:min(440px,calc(100vw - 24px))}dialog::backdrop{background:rgb(20 38 46/.6)}dialog form{margin:0;gap:14px}dialog form>label{font-weight:700;display:grid;gap:6px}
 dialog .ck{grid-template-columns:26px 1fr;gap:10px;font-weight:400}.ck input{width:24px;height:24px;margin:0}
-.como p{max-width:66ch;margin:10px 0 0}.como h3{margin-top:22px}footer{padding:20px 0 40px}
+.como p{max-width:66ch;margin:10px 0 0}.como h3{margin-top:22px}.com button{width:100%;max-width:560px;padding:0;border:0;overflow:hidden;justify-content:flex-start;text-align:left;gap:16px;background:var(--ink);color:#fff}.com img{width:108px;height:144px;object-fit:cover;object-position:50% 30%;flex:none}.com span{padding:10px 14px 10px 0}.com b{display:block;font-size:1.2rem;line-height:1.2;text-wrap:balance}.com i{display:inline-block;font-style:normal;font-weight:600;margin-top:10px;text-decoration:underline;text-underline-offset:3px}.com video{display:block;width:min(100%,360px);aspect-ratio:540/1180;max-height:82vh;object-fit:contain;background:#000;border-radius:8px;margin:auto}
+footer{padding:20px 0 40px}
 @media(min-width:840px){.hero{grid-template-columns:1fr 1.05fr;align-items:center;gap:48px;padding-top:34px}.dois{grid-template-columns:1fr 1fr}.res{grid-template-columns:1.5fr 1fr;align-items:start}.pl{grid-template-columns:1fr 1fr}}
 @media print{@page{margin:16mm}body{background:#fff;font-size:10.5pt;line-height:1.4}header,footer,dialog,main>*:not(#pronto),#pronto>*:not(.res),.res>*:not(.fcol),.fcol>*:not(.folha){display:none!important}main,.w,section,.res{display:block;padding:0;margin:0;max-width:none}.folha{box-shadow:none;padding:0}.folha h2{font-size:17pt}.folha h3{font-size:11.5pt}.folha h4{font-size:10.5pt;break-after:avoid}.folha h3{break-after:avoid}.folha li{break-inside:avoid}}
 </style></head><body>
@@ -46,6 +47,8 @@ dialog .ck{grid-template-columns:26px 1fr;gap:10px;font-weight:400}.ck input{wid
 <main class="w">
 <div class="hero" id="hero"><div><h1>Seu currículo fala a língua da vaga?</h1><p style="margin-top:16px;max-width:44ch">ATS é o programa que muitas empresas usam para receber e filtrar currículos.</p></div>
  <div><fieldset><legend>A mesma pessoa, em três vagas</legend><div class="op" id="od"></div></fieldset><div class="folha demo" id="demo" aria-live="polite"></div></div></div>
+
+<div class="com"><button type="button" id="bcom" aria-label="Ver o comercial do ATS Inteligente, 17 segundos"><img src="/videos/ats-inteligente.jpg" alt="" width="108" height="144"><span><b>O Veiguinha contra o monstro dos currículos</b><i>Ver o comercial, 17 segundos</i></span></button><video id="vcom" src="/videos/ats-inteligente.mp4" poster="/videos/ats-inteligente.jpg" controls playsinline preload="none" hidden aria-label="Comercial: Veiguinha vence o monstro de papel, e a candidata consegue a vaga"></video></div>
 
 <section id="nova"><h2>Coloque o seu ao lado de uma vaga</h2>
  <form id="fc"><div class="dois">
@@ -76,5 +79,5 @@ dialog .ck{grid-template-columns:26px 1fr;gap:10px;font-weight:400}.ck input{wid
  <label id="lln">Seu nome<input id="ln" autocomplete="name" maxlength="80"></label><label>E-mail<input id="le" type="email" autocomplete="email" required></label><label id="llp">Senha, com 8 caracteres ou mais<input id="lp" type="password" minlength="8"></label>
  <label class="ck" id="lla"><input type="checkbox" id="la"><span>Tenho 18 anos ou mais e li as <a href="termos.html" target="_blank">regras e a privacidade</a>.</span></label>
  <p class="st er" id="lf" role="alert"></p><button class="go" id="lb"></button><div class="acoes"><button type="button" class="lk" id="lx"></button><button type="button" class="lk" id="lq">Esqueci a senha</button><button type="button" class="lk" id="lc">Fechar</button></div></form></dialog>
-<script src="arquivos.js"></script><script src="ats.js?v=2"></script>
+<script src="arquivos.js"></script><script src="ats.js?v=3"></script>
 </body></html>
