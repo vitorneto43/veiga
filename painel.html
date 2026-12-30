@@ -61,7 +61,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;padding:8px 0}dl{
 
 <main id="painel" hidden>
   <header><h1>Veiguinha Vendas</h1><div class="row"><button class="go" id="nova">Registrar venda</button><button id="sair">Sair</button></div></header>
-  <nav aria-label="Partes do painel"><button data-aba="total">Vendas totais</button><button data-aba="vender">Vender</button><button data-aba="buscar">Buscar clientes</button><button data-aba="chat">Interessados do chat</button><button data-aba="parcerias">Parcerias</button><button data-aba="visitas">Visitas do site</button></nav>
+  <nav aria-label="Partes do painel"><button data-aba="total">Vendas totais</button><button data-aba="cp">Client Prospect</button><button data-aba="vender">Vender</button><button data-aba="buscar">Buscar clientes</button><button data-aba="chat">Interessados do chat</button><button data-aba="parcerias">Parcerias</button><button data-aba="visitas">Visitas do site</button></nav>
   <p id="aviso" role="status" class="err" hidden></p>
 
   <div id="aba-total">
@@ -69,6 +69,12 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;padding:8px 0}dl{
     <section class="box"><h2>Vendas por mês</h2><div id="meses"></div></section>
     <section class="box"><h2>Resultado de cada software</h2><div class="tab" id="tabela"></div></section>
     <section class="box"><h2>Todas as vendas</h2><div id="vendas"></div></section>
+  </div>
+
+  <div id="aba-cp" hidden>
+    <section class="box"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Onde as pessoas param</h2><button id="cpAtual">Atualizar</button></div><p class="muted" id="cpNota"></p><div class="tab" id="cpFunil"></div><p id="cpDica"></p></section>
+    <section class="tiles" id="cpTiles" aria-label="Resumo do Client Prospect"></section>
+    <div class="two"><section class="box"><h2>De onde vieram (30 dias)</h2><div id="cpOrigem"></div></section><section class="box"><h2>Últimas contas criadas</h2><div id="cpUltimas"></div></section></div>
   </div>
 
   <div id="aba-vender" hidden>
@@ -149,7 +155,7 @@ const vazio = t => el('p', 'muted', t);
 async function agir(dados) { let erro = ''; try { await api(dados); } catch (e) { erro = e.message; } await carregar(); if (erro) avisar(erro); }
 function apagar(acao, id) { const b = bt('Apagar', () => { if (b.dataset.ok) agir({ action: acao, id }); else { b.dataset.ok = 1; b.textContent = 'Apagar mesmo?'; } }); return b; }
 function aba(n) {
-  for (const x of ['total', 'vender', 'buscar', 'chat', 'parcerias', 'visitas']) $('aba-' + x).hidden = x !== n;
+  for (const x of ['total', 'cp', 'vender', 'buscar', 'chat', 'parcerias', 'visitas']) $('aba-' + x).hidden = x !== n;
   document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-current', b.dataset.aba === n));
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => aba(b.dataset.aba));
@@ -186,7 +192,7 @@ function desenhar() {
   $('filtro').replaceChildren(new Option('Todos', ''), ...nomes.map(p => new Option(p, p))); $('filtro').value = f;
   for (const i of ['bp', 'ap']) { const v = $(i).value; $(i).replaceChildren(...nomes.map(p => new Option(p, p))); if (v) $(i).value = v; }
   const vp = $('vp').value; $('vp').replaceChildren(...D.products.map(p => new Option(p, p))); if (vp) $('vp').value = vp;
-  publicos(); vender(); chat(); visitas();
+  publicos(); vender(); chat(); visitas(); clientProspect();
 }
 
 /* ---------- vender: um cliente por vez ---------- */
@@ -317,6 +323,25 @@ function visitas() {
   $('vsoft').replaceChildren(tb);
   $('vnota').textContent = (v.since ? `Contando desde ${v.since.split('-').reverse().join('/')}. ` : '') + 'Cada pessoa conta uma vez por dia. Se voltar em outro dia, conta de novo. Os aparelhos em que você já entrou neste painel não contam.';
 }
+
+/* ---------- Client Prospect: do clique ao pagamento ---------- */
+function clientProspect() {
+  const c = D.cp; if (!c) { $('cpFunil').replaceChildren(vazio('Não consegui ler os números do Client Prospect agora. Toque em Atualizar.')); return; }
+  const [a, m, d0] = c.today.split('-').map(Number), dia0 = i => new Date(Date.UTC(a, m - 1, d0 - i)).toISOString().slice(0, 10);
+  const conta = (l, n, f, campo) => { const de = dia0(n - 1); return l.filter(x => x.day >= de && (!f || f(x))).reduce((s, x) => s + x[campo], 0); };
+  const passo = k => [1, 7, 30].map(n => conta(c.visits, n, x => x.step === k, 'total')), criou = [1, 7, 30].map(n => conta(c.users, n, null, 'total')), usou = [1, 7, 30].map(n => conta(c.users, n, null, 'used'));
+  const site = passo('site'), cad = passo('cadastro');
+  const tb = el('table'), th = el('tr'); ['', 'Hoje', '7 dias', '30 dias'].forEach(x => th.append(el('th', '', x))); tb.append(th);
+  [['Abriram o site', site], ['Abriram a tela de cadastro', cad], ['Criaram conta', criou], ['Dessas, fizeram uma busca', usou]].forEach(([n, l]) => { const tr = el('tr'); tr.append(el('td', '', n), ...l.map(x => el('td', '', x))); tb.append(tr); });
+  $('cpFunil').replaceChildren(tb);
+  $('cpNota').textContent = c.since ? `As duas primeiras linhas contam desde ${c.since.split('-').reverse().join('/')}. As contas criadas contam desde sempre.` : 'As duas primeiras linhas começam a contar a partir da próxima visita.';
+  const s = site[2]; $('cpDica').textContent = s < 50 ? `Ainda é pouca gente para tirar conclusão (${s} de 50 visitas).` : cad[2] / s < .15 ? 'A maioria sai antes da tela de cadastro: o que melhorar é a página inicial.' : criou[2] / cad[2] < .4 ? 'Muita gente abre o cadastro e desiste: o que melhorar é o formulário.' : usou[2] / Math.max(1, criou[2]) < .5 ? 'Criam a conta e não fazem a primeira busca: o que melhorar é o começo do uso.' : 'O caminho está andando. Agora é trazer mais gente.';
+  $('cpTiles').replaceChildren(...[['Contas no total', c.total.users], ['Já fizeram busca', c.total.used], ['Em plano pago agora', c.total.active], ['Recebido', c.paid.map(p => din(p.total, p.currency)).join(' + ') || din(0, 'brl')]].map(([n, v]) => { const b = el('div', 'box'); b.append(el('span', '', n), el('b', '', v)); return b; }));
+  const t = Math.max(1, ...c.sources.map(x => x.total));
+  $('cpOrigem').replaceChildren(...(c.sources.length ? c.sources.map(x => { const b = el('div', 'bar'), w = el('div'), i = el('i'); i.style.width = (x.total / t * 100) + '%'; w.append(i); b.append(el('span', '', x.name), w, el('b', '', x.total)); return b; }) : [vazio('Nenhuma visita contada ainda.')]));
+  $('cpUltimas').replaceChildren(...(c.recent.length ? c.recent.map(u => { const p = el('p'); p.textContent = new Date(u.created_at).toLocaleString('pt-BR', { timeZone: 'America/Recife', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' • ' + ({ free: 'Grátis', pro: 'Pro', empresa: 'Empresa' }[u.plan] || u.plan) + ' • ' + (u.used ? u.used + ' empresas buscadas' : 'ainda não buscou'); return p; }) : [vazio('Nenhuma conta criada ainda.')]));
+}
+$('cpAtual').onclick = async e => { const b = e.target; b.disabled = true; b.textContent = 'Atualizando'; await carregar(); b.disabled = false; b.textContent = 'Atualizar'; };
 
 /* ---------- registrar venda ---------- */
 const valor = () => { $('comValor').style.display = $('vg').checked ? 'none' : 'flex'; };
