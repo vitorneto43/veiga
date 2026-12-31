@@ -1,6 +1,6 @@
 // O site da loja. O mesmo desenho serve para o público, para as miniaturas dos modelos e para o editor.
-import { el, foto, zap, real, agora, faixa, tinta, chapa, manda, DIAS } from './comum.js?v=2';
-import { letra, MODELOS } from './modelos.js?v=1';
+import { el, foto, zap, real, agora, faixa, tinta, chapa, manda, DIAS } from './comum.js?v=3';
+import { letra, MODELOS } from './modelos.js?v=2';
 const cesta = s => { try { return JSON.parse(sessionStorage.getItem('pc_cesta_' + s)) || {}; } catch { return {}; } }, poeCesta = (s, c) => { try { sessionStorage.setItem('pc_cesta_' + s, JSON.stringify(c)); } catch {} };
 export const estilo = v => { const [t, c] = letra(v.letra); return `--fundo:${v.fundo};--texto:${v.texto};--marca:${v.marca};--sobre:${tinta(v.marca)};--tit:${t};--corpo:${c};--r:${v.canto}px;--tam:${v.tam}`; };
 const img = (id, w, alt = '', lazy = true) => el('img', { src: foto(id, w), alt, loading: lazy ? 'lazy' : null, decoding: 'async' });
@@ -15,7 +15,7 @@ export function loja(raiz, slug, d, o = {}) {
 
   /* capa */
   const aberto = el('p', 'ab ' + (st.aberto ? 'sim' : 'nao'), st.texto), miolo = el('div', 'ct', d.logo && el('img', { class: 'logo', src: foto(d.logo), alt: '' }), T(H, 'nome', 'nome', d.nome, 'Nome do seu negócio'), T('p', 'frase', 'capa.frase', d.capa.frase, 'Escreva uma frase'), aberto, el('div', 'bts', chama, mapa));
-  const capa = el('header', { class: `capa c-${v.capa} a-${v.alinhar}`, 'data-b': 'capa' }, v.capa !== 'cor' && d.capa.foto && el('div', 'im', img(d.capa.foto, o.mini ? 500 : 1400, '', false)), miolo);
+  const capa = el('header', { class: `capa c-${v.capa} a-${v.alinhar}`, 'data-b': 'capa' }, v.capa !== 'cor' && d.capa.foto && el('div', { class: 'im', style: `--foco:${d.capa.foco ?? 50}%` }, img(d.capa.foto, o.mini ? 500 : 1400, '', false)), miolo);
 
   /* pedido */
   const barra = el('div', { class: 'barra', hidden: true }), muda = (x, n) => { C[x.id] = Math.max(0, Math.min(99, (C[x.id] || 0) + n)); if (!C[x.id]) delete C[x.id]; if (!morta) poeCesta(slug, C); };
@@ -64,4 +64,4 @@ export function loja(raiz, slug, d, o = {}) {
 
 export const itensMostra = (k, preco) => MODELOS[k].p.map(([nome, cat, p, f], i) => ({ id: 'ex' + (10 + i), nome, cat, preco: preco ? p : null, det: '', acabou: false, foto: f ? 'px:' + f : '', alcool: false, ...(preco ? {} : { ex: true }) }));
 const HORA = [{ a: '08:00', f: '20:00' }, ...Array(4).fill({ a: '09:00', f: '22:00' }), { a: '09:00', f: '02:00' }, { a: '08:00', f: '02:00' }];
-export const exemplo = k => { const m = MODELOS[k]; return { nome: m.casa, ramo: m.ramo, rua: 'Rua do Exemplo, 100', bairro: 'Piedade', cidade: 'Jaboatão dos Guararapes', uf: 'PE', ref: 'Esquina com a praça', whats: '', insta: '', logo: '', visual: m.visual, capa: { foto: m.foto, frase: m.frase }, blocos: m.blocos, horario: HORA, pag: ['Pix', 'Dinheiro', 'Débito', 'Crédito'], entrega: m.visual.acao === 'Pedir' ? { faz: true, taxa: 500, minimo: 2000, area: 'Piedade e Candeias' } : { faz: false, taxa: null, minimo: null, area: '' }, itens: itensMostra(k, true).concat(k === 'placa' ? ['Cerveja', 'Cachaça', 'Vinho'].map((nome, i) => ({ id: 'al1' + i, nome, alcool: true })) : []) }; };
+export const exemplo = k => { const m = MODELOS[k]; return { nome: m.casa, ramo: m.ramo, rua: 'Rua do Exemplo, 100', bairro: 'Piedade', cidade: 'Jaboatão dos Guararapes', uf: 'PE', ref: 'Esquina com a praça', whats: '', insta: '', logo: '', visual: m.visual, capa: { foto: m.foto, frase: m.frase, foco: m.foco ?? 50 }, blocos: m.blocos, horario: HORA, pag: ['Pix', 'Dinheiro', 'Débito', 'Crédito'], entrega: m.visual.acao === 'Pedir' ? { faz: true, taxa: 500, minimo: 2000, area: 'Piedade e Candeias' } : { faz: false, taxa: null, minimo: null, area: '' }, itens: itensMostra(k, true).concat(k === 'placa' ? ['Cerveja', 'Cachaça', 'Vinho'].map((nome, i) => ({ id: 'al1' + i, nome, alcool: true })) : []) }; };

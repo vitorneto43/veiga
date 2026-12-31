@@ -1,7 +1,7 @@
-import { el, pega, manda, foto, zap, agora, CASA, VEIGA } from './comum.js?v=2';
-import { loja, estilo, exemplo } from './loja.js?v=2';
-import { MODELOS, letra } from './modelos.js?v=1';
-import { editor, novo } from './editor.js?v=1';
+import { el, pega, manda, foto, zap, agora, CASA, VEIGA } from './comum.js?v=3';
+import { loja, estilo, exemplo } from './loja.js?v=3';
+import { MODELOS, letra } from './modelos.js?v=2';
+import { editor, novo } from './editor.js?v=2';
 import { qr } from '/newbotnow/qr.js?v=1';
 const $ = i => document.getElementById(i), Q = new URLSearchParams(location.search), le = k => { try { return localStorage.getItem(k); } catch { return null; } }, poe = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
 const PRECO = 'R$ 39 por mês'; let passe = le('gc_passe') || le('tv_passe'), eu = null, minha = null, cobra = '', depois = null, ed = null, rasc = null;
