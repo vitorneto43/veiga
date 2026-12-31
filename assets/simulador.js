@@ -101,17 +101,6 @@
       resumo = () => a ? `Meu negócio é ${a.neg} e quero aparecer para: ${a.pal.join(', ')}.` : ''; form();
     },
 
-    /* ===== Search to Sold ===== */
-    imoveis() {
-      let i = null, foto = '';
-      const form = () => tela(`<h3>Tenho um imóvel para vender</h3><form><div class="g">${campo('tit', 'Título do anúncio', i?.tit, 'data-t required placeholder="Ex.: Casa com 3 quartos perto da praia"')}<label>Tipo<select id="tip">${['Casa', 'Apartamento', 'Terreno', 'Comercial', 'Fazenda ou sítio'].map((x) => `<option ${i?.tip === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>${campo('lug', 'Cidade e país', i?.lug, 'required placeholder="Ex.: Olinda, Brasil"')}${campo('pre', 'Preço (R$)', i?.pre ? i.pre.toLocaleString('pt-BR') : '', din + ' required placeholder="450.000"')}${campo('qua', 'Quartos', i?.qua || '', 'inputmode="numeric"')}<label class="t">Foto <small>(fica só no seu aparelho)</small><input type="file" id="fot" accept="image/*"></label></div><button class="b f">Ver o anúncio</button></form>
-        <div style="border-top:1px solid #d3dae7;margin-top:22px;padding-top:18px"><h3>Quero comprar um imóvel</h3><p>Aqui a busca é de verdade. São 3 pesquisas sem conta.</p><form data-c><label>Cidade ou país<input id="onde" required maxlength="80" placeholder="Ex.: Lisboa"></label><button class="b l f">Pesquisar no Search to Sold</button></form></div>`);
-      const ver = () => tela(`<h3>É assim que o comprador vê</h3><div class="imo">${foto ? `<img src="${foto}" alt="Foto do imóvel">` : '<div class="vz"></div>'}<div class="d"><b style="font-size:1.4rem">${R(i.pre)}</b><p>${esc(i.tit)}<br>${esc(i.tip)}${i.qua ? `, ${i.qua} ${i.qua === 1 ? 'quarto' : 'quartos'}` : ''} em ${esc(i.lug)}</p><div class="cx" style="margin:0"><b>Contato de quem vende</b><p>WhatsApp, telefone e endereço aparecem para quem assina o Pro.</p></div></div></div><p style="margin-top:14px">Se alguém de outro país estivesse procurando agora, o que faltaria neste anúncio?</p><button class="b l" data-f="editar">Mudar o anúncio</button>`);
-      clique({ editar: form });
-      jan.addEventListener('submit', (e) => { e.preventDefault(); if (e.target.hasAttribute('data-c')) return void window.open('https://searchtosold.net/search?q=' + encodeURIComponent(v('onde')), '_blank', 'noopener'); const f = $('fot').files[0]; if (f) { if (foto) URL.revokeObjectURL(foto); foto = URL.createObjectURL(f); } i = { tit: v('tit'), tip: v('tip'), lug: v('lug'), pre: num(v('pre')), qua: Math.min(99, Math.round(num(v('qua')))) }; ver(); jan.scrollIntoView(); });
-      resumo = () => i ? `Tenho um imóvel para anunciar: ${i.tip} em ${i.lug}.` : ''; form();
-    },
-
     /* ===== ANT ===== */
     relatorio() {
       let d = null; const M = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'], h = new Date().getMonth(), ms = [6, 5, 4, 3, 2, 1].map((k) => M[(h - k + 12) % 12]), ex = ['12.400', '11.800', '13.900', '15.200', '13.100', '16.700'];

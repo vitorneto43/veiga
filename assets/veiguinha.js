@@ -36,7 +36,7 @@
     { id: 'prova', t: 'Como sabem que fui eu?', r: 'O sistema compara o e-mail, o telefone e o CNPJ da sua indicação com os clientes de cada software. Por isso, peça para o cliente usar no cadastro o mesmo contato que você colocou. Se ficar dúvida, a equipe confere.',
       chaves: ['como sabem', 'como voces sabem', 'sabem que fui eu', 'fui eu', 'provar', 'prova', 'garantia', 'quem indicou', 'conferem', 'confere', 'rastreia', 'enganar', 'passar a perna'] },
     { id: 'quais', t: 'Quais softwares posso indicar?', r: 'Três, que já estão funcionando:\n\n• Real Condominimo, para condomínios\n• FX, para vidraçarias\n• Client Prospect, para quem precisa de clientes\n\nOs outros softwares e os projetos sob medida não fazem parte do programa por enquanto.',
-      chaves: ['quais', 'quais softwares', 'qual software', 'softwares', 'produtos', 'sob medida', 'search to sold', 'ainulon', 'outros', 'o que posso indicar'] },
+      chaves: ['quais', 'quais softwares', 'qual software', 'softwares', 'produtos', 'sob medida', 'ainulon', 'outros', 'o que posso indicar'] },
     { id: 'custo', t: 'Preciso pagar algo?', r: 'Não. O cadastro é grátis e você não compra nada. E o seu cliente não paga nada a mais por ter vindo por você.',
       chaves: ['pagar algo', 'pagar alguma coisa', 'gratis', 'gratuito', 'de graca', 'custa', 'taxa', 'investir', 'preciso pagar', 'paga a mais', 'mais caro', 'investimento'] },
     { id: 'piramide', r: 'Não é pirâmide. Ninguém paga para entrar e ninguém ganha por chamar outros parceiros. A comissão só existe quando um cliente paga por um software.',
@@ -148,14 +148,14 @@
   // quem ainda não respondeu pode começar as perguntas, ou continuar de onde parou
   const segue = p => !p.q || contou[p.nome] ? [] : [pausa && pausa.p === p ? { t: 'Continuar as perguntas', f: () => { diag = pausa; pausa = null; perguntar(); } } : { t: 'Ver se serve para mim', f: () => produto(p) }];
   // simulador de cada software (veja assets/simuladores.js)
-  const SIM = { FX: 'fx', 'Real Condominimo': 'condominio', 'Client Prospect': 'clientes', Ainulon: 'anuncio', 'Search to Sold': 'imoveis', ANT: 'relatorio', 'Topo da Busca': 'google', Autonomia: 'voz', 'Traço Vivo': 'desenho', 'We Love PDF': 'pdf', Aiba: 'ia', Macaco: 'ia' };
+  const SIM = { FX: 'fx', 'Real Condominimo': 'condominio', 'Client Prospect': 'clientes', Ainulon: 'anuncio', ANT: 'relatorio', 'Topo da Busca': 'google', Autonomia: 'voz', 'Traço Vivo': 'desenho', 'We Love PDF': 'pdf', Aiba: 'ia', Macaco: 'ia' };
   const simular = p => SIM[p.nome] && document.body.dataset.sim !== SIM[p.nome] ? [{ t: 'Testar o simulador', href: `/simulador/${SIM[p.nome]}/` }] : [];
   const acoes = (p, semPreco) => p.status === 'ar' ? [ir(p), ...simular(p), ...segue(p), ...(semPreco ? [] : [op.preco]), op.contato, op.menu]
     : p.status === 'breve' ? [op.aviso, op.menu] : [{ ...op.contato, t: 'Pedir uma proposta', go: true }, ...segue(p), op.humano, op.menu];
 
   function inicio(t) {
     atual = null; parceria = false; diag = null; fala(t);
-    opcoes([['Cuidar do condomínio', 'Real Condominimo'], ['Cuidar da vidraçaria', 'FX'], ['Conseguir clientes', 'Client Prospect'], ['Encontrar imóveis', 'Search to Sold'], ['Divulgar meu site', 'Ainulon'],
+    opcoes([['Cuidar do condomínio', 'Real Condominimo'], ['Cuidar da vidraçaria', 'FX'], ['Conseguir clientes', 'Client Prospect'], ['Divulgar meu site', 'Ainulon'],
       ['Mexer com PDF', 'We Love PDF'], ['Melhorar meu currículo', 'ATS Inteligente'], ['Criar meu software', 'Software sob medida']]
       .map(([t, n]) => ({ t, f: () => produto(PRODUTOS.find(p => p.nome === n)) })).concat({ t: 'Ser parceiro e ganhar 25%', go: true, f: () => falarParceria() }, { t: 'Ver todos', f: () => responder('lista') }));
   }
