@@ -66,7 +66,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;padding:8px 0}dl{
 
 <main id="painel" hidden>
   <header><h1>Veiguinha Vendas</h1><div class="row"><button class="go" id="nova">Registrar venda</button><button id="sair">Sair</button></div></header>
-  <nav aria-label="Partes do painel"><button data-aba="funil">Funil</button><button data-aba="total">Vendas totais</button><button data-aba="cp">Client Prospect</button><button data-aba="vender">Vender</button><button data-aba="buscar">Buscar clientes</button><button data-aba="chat">Interessados do chat</button><button data-aba="hive">Game Hive</button><button data-aba="prosa">New BOT Now</button><button data-aba="pedecana">PedeCana</button><button data-aba="parcerias">Parcerias</button><button data-aba="visitas">Visitas do site</button></nav>
+  <nav aria-label="Partes do painel"><button data-aba="funil">Funil</button><button data-aba="total">Vendas totais</button><button data-aba="cp">Client Prospect</button><button data-aba="vender">Vender</button><button data-aba="buscar">Buscar clientes</button><button data-aba="chat">Interessados do chat</button><button data-aba="hive">Game Hive</button><button data-aba="prosa">New BOT Now</button><button data-aba="pedecana">Pede Geral</button><button data-aba="parcerias">Parcerias</button><button data-aba="visitas">Visitas do site</button></nav>
   <p id="aviso" role="status" class="err" hidden></p>
 
   <div id="aba-funil"></div>
@@ -134,8 +134,8 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;padding:8px 0}dl{
   <p class="err" id="erroVenda" role="alert" style="margin:0"></p>
   <div class="row"><button class="go">Salvar</button><button type="button" id="cancelar">Cancelar</button></div></form></dialog>
 
-<script src="/assets/produtos.js?v=28"></script>
-<script src="/assets/vendedor.js?v=14"></script>
+<script src="/assets/produtos.js?v=29"></script>
+<script src="/assets/vendedor.js?v=15"></script>
 <script>
 const API = 'https://www.clientprospect.online/api/veiga', V = window.VEIGA_VENDAS;
 const $ = id => document.getElementById(id);
@@ -375,7 +375,7 @@ $('login').onsubmit = async e => {
   try { guardar((await api({ action: 'entrar', password: $('senha').value })).token); $('senha').value = ''; carregar(); } catch (err) { $('erroLogin').textContent = err.message; }
 };
 </script>
-<script src="/assets/prosa-painel.js?v=3"></script><script src="/assets/pedecana-painel.js?v=1"></script><script src="/assets/hive-painel.js?v=5"></script><script src="/assets/funis.js?v=7"></script><script src="/assets/funil.js?v=2"></script>
+<script src="/assets/prosa-painel.js?v=3"></script><script src="/assets/pedegeral-painel.js?v=1"></script><script src="/assets/hive-painel.js?v=5"></script><script src="/assets/funis.js?v=8"></script><script src="/assets/funil.js?v=2"></script>
 <script>aba('funil'); if (token) carregar();</script>
 <script src="/assets/parcerias-painel.js?v=2"></script>
 </body>
