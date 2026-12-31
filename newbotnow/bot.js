@@ -1,6 +1,6 @@
-// Prosa: coloca o bot num site. Uso: <script src="https://www.veigasoftwares.com.br/prosa/bot.js" data-bot="CODIGO" async></script>
+// New BOT Now: coloca o bot num site. Uso: <script src="https://www.veigasoftwares.com.br/newbotnow/bot.js" data-bot="CODIGO" async></script>
 (async () => {
-  const eu = document.currentScript || document.querySelector('script[data-bot][src*="/prosa/bot.js"]'), s = eu?.dataset.bot; if (!s || window.__prosa) return; window.__prosa = 1;
+  const eu = document.currentScript || document.querySelector('script[data-bot][src*="/newbotnow/bot.js"]'), s = eu?.dataset.bot; if (!s || window.__prosa) return; window.__prosa = 1;
   const casa = new URL('./', eu.src).href, lado = eu.dataset.lado === 'esquerda' ? 'left' : 'right'; let bot, fig;
   try { const [r, m] = await Promise.all([fetch('https://www.clientprospect.online/api/traco?prosa=' + encodeURIComponent(s)), import(casa + 'figura.js?v=1')]); if (!r.ok) return; bot = (await r.json()).bot; fig = m; } catch { return; }
   const cx = document.createElement('div'), sh = cx.attachShadow({ mode: 'open' }), cor = fig.PAPEIS[bot.rosto.papel];
