@@ -133,7 +133,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;padding:8px 0}dl{
   <p class="err" id="erroVenda" role="alert" style="margin:0"></p>
   <div class="row"><button class="go">Salvar</button><button type="button" id="cancelar">Cancelar</button></div></form></dialog>
 
-<script src="/assets/produtos.js?v=23"></script>
+<script src="/assets/produtos.js?v=24"></script>
 <script src="/assets/vendedor.js?v=11"></script>
 <script>
 const API = 'https://www.clientprospect.online/api/veiga', V = window.VEIGA_VENDAS;
@@ -374,7 +374,7 @@ $('login').onsubmit = async e => {
   try { guardar((await api({ action: 'entrar', password: $('senha').value })).token); $('senha').value = ''; carregar(); } catch (err) { $('erroLogin').textContent = err.message; }
 };
 </script>
-<script src="/assets/prosa-painel.js?v=3"></script><script src="/assets/hive-painel.js?v=5"></script><script src="/assets/funis.js?v=4"></script><script src="/assets/funil.js?v=2"></script>
+<script src="/assets/prosa-painel.js?v=3"></script><script src="/assets/hive-painel.js?v=5"></script><script src="/assets/funis.js?v=5"></script><script src="/assets/funil.js?v=2"></script>
 <script>aba('funil'); if (token) carregar();</script>
 <script src="/assets/parcerias-painel.js?v=2"></script>
 </body>
