@@ -1,6 +1,6 @@
 // O site da loja. O mesmo desenho serve para o público, para as miniaturas dos modelos e para o editor.
 import { el, foto, zap, real, agora, faixa, tinta, chapa, manda, DIAS } from './comum.js?v=3';
-import { letra, MODELOS } from './modelos.js?v=2';
+import { letra, MODELOS } from './modelos.js?v=3';
 const cesta = s => { try { return JSON.parse(sessionStorage.getItem('pc_cesta_' + s)) || {}; } catch { return {}; } }, poeCesta = (s, c) => { try { sessionStorage.setItem('pc_cesta_' + s, JSON.stringify(c)); } catch {} };
 export const estilo = v => { const [t, c] = letra(v.letra); return `--fundo:${v.fundo};--texto:${v.texto};--marca:${v.marca};--sobre:${tinta(v.marca)};--tit:${t};--corpo:${c};--r:${v.canto}px;--tam:${v.tam}`; };
 const img = (id, w, alt = '', lazy = true) => el('img', { src: foto(id, w), alt, loading: lazy ? 'lazy' : null, decoding: 'async' });

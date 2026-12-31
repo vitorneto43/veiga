@@ -1,7 +1,7 @@
 // O editor do site: a página de verdade na tela, tocar para mudar, painel com modelos, cores, letras, produtos, blocos e dados.
 import { el, manda, foto, chapa, temAlcool, PAGA, DIAS, UFS } from './comum.js?v=3';
-import { loja, itensMostra, exemplo } from './loja.js?v=3';
-import { MODELOS, LETRAS, CORES, FOTOS, RAMOS, BLOCOS, novoBloco, blocosDe, fotoDe, letra } from './modelos.js?v=2';
+import { loja, itensMostra, exemplo } from './loja.js?v=4';
+import { MODELOS, LETRAS, CORES, FOTOS, RAMOS, BLOCOS, novoBloco, blocosDe, fotoDe, letra } from './modelos.js?v=3';
 
 export const novo = (k = 'lanche') => ({ nome: '', ramo: MODELOS[k].ramo, rua: '', bairro: '', cidade: '', uf: 'PE', ref: '', whats: '', insta: '', logo: '', modelo: k, visual: { ...MODELOS[k].visual }, capa: { foto: MODELOS[k].foto, frase: MODELOS[k].frase, foco: MODELOS[k].foco ?? 50 }, blocos: blocosDe(k), horario: [null, ...Array(6).fill(0).map(() => ({ a: '09:00', f: '20:00' }))], pag: ['Pix', 'Dinheiro'], entrega: { faz: false, taxa: null, minimo: null, area: '' }, itens: itensMostra(k, false) });
 const id = () => Math.random().toString(36).slice(2, 10).padEnd(6, '0'), erroEl = () => el('p', { class: 'erro', role: 'alert' });
@@ -43,8 +43,9 @@ export function editor(raiz, ctx) {
   const opcoes = (t, l, atual, muda) => el('fieldset', 'ops', el('legend', '', t), el('div', 'fila', l.map(([v, n]) => el('button', { type: 'button', class: 'op', 'aria-pressed': String(v === atual), onclick: e => { muda(v); e.target.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.target))); mexe(); } }, n))));
 
   function mini(k) { const cx = el('div', 'mn'); requestAnimationFrame(() => loja(cx, 'mini', { ...exemplo(k), ...(D.nome ? { nome: D.nome } : {}) }, { mini: true })); cx.setAttribute('inert', ''); return cx; }
-  function modelos() { poe('Modelos', el('p', 'dica', 'Troque quando quiser. O que você escreveu e os seus produtos continuam.'), el('ul', 'mods', Object.entries(MODELOS).map(([k, m]) => el('li', '', el('button', { type: 'button', 'aria-pressed': String(D.modelo === k), onclick: () => { usa(k); modelos(); } }, mini(k), el('b', '', m.nome), el('span', '', m.diz)))))); }
-  function usa(k) { const a = MODELOS[D.modelo], m = MODELOS[k]; if (!D.capa.foto || D.capa.foto.startsWith('px:')) { D.capa.foto = m.foto; D.capa.foco = m.foco ?? 50; } if (!D.capa.frase || D.capa.frase === a?.frase) D.capa.frase = m.frase; if (JSON.stringify(D.blocos) === JSON.stringify(blocosDe(D.modelo))) D.blocos = blocosDe(k); if (D.itens.length && D.itens.every(x => x.ex)) { D.itens = itensMostra(k, false); if (!D.nome) D.ramo = m.ramo; } D.modelo = k; D.visual = { ...m.visual }; sel = null; mexe(); pinta(); pag.scrollTop = 0; }
+  function modelos() { const lista = l => el('ul', 'mods', l.map(([k, m]) => el('li', '', el('button', { type: 'button', 'aria-pressed': String(D.modelo === k), onclick: () => { usa(k); modelos(); } }, mini(k), el('b', '', m.nome), el('span', m.autor ? 'au' : '', m.autor ? 'de ' + m.autor : m.diz))))), todos = Object.entries(MODELOS), gente = todos.filter(x => x[1].autor);
+    poe('Modelos', el('p', 'dica', 'Troque quando quiser. O que você escreveu e os seus produtos continuam.'), lista(todos.filter(x => !x[1].autor)), gente.length > 0 && [el('h3', '', 'Feitos pela comunidade'), lista(gente)], !ctx.modelo && el('p', 'dica', 'Leva jeito? ', el('a', { href: '?criar' }, 'Faça um modelo para os outros usarem'), '.')); }
+  function usa(k) { const a = MODELOS[D.modelo], m = MODELOS[k]; if (!D.capa.foto || D.capa.foto.startsWith('px:')) { D.capa.foto = m.foto; D.capa.foco = m.foco ?? 50; } if (!D.capa.frase || D.capa.frase === a?.frase) D.capa.frase = m.frase; if (JSON.stringify(D.blocos) === JSON.stringify(blocosDe(D.modelo))) D.blocos = blocosDe(k); if (D.itens.length && D.itens.every(x => x.ex)) { D.itens = itensMostra(k, false); if (!D.nome) D.ramo = m.ramo; } D.modelo = k; if (m.autor) manda({ action: 'modelo-usar', id: k.slice(2) }).catch(() => {}); D.visual = { ...m.visual }; sel = null; mexe(); pinta(); pag.scrollTop = 0; }
 
   function visual() {
     const v = D.visual, c = (t, k) => { const i = el('input', { type: 'color', oninput: () => { v[k] = i.value; mexe('cor' + k); } }); i.value = v[k]; return el('label', 'cor1', i, t); };
@@ -57,7 +58,7 @@ export function editor(raiz, ctx) {
   /* fotos: as da galeria ou as do celular */
   function fotos(tit, grupo, lado, pronto, atual, volta) {
     const er = erroEl(), poeF = v => { pronto(v); mexe(); pinta(); volta ? volta() : fecha(); }, arq = el('input', { type: 'file', accept: 'image/*', class: 'arq', onchange: () => { const f = arq.files[0]; arq.value = ''; if (f) ctx.comConta(async () => { const t = lb.firstChild; er.textContent = ''; t.textContent = 'Enviando'; try { poeF((await manda({ action: 'foto', conta: ctx.passe(), foto: await reduz(f, lado) })).id); } catch (e) { er.textContent = e.message; t.textContent = 'Usar uma foto minha'; } }); } }), lb = el('label', 'bt pt', 'Usar uma foto minha', arq);
-    poe(tit, el('div', 'fila', lb, atual && el('button', { class: 'bt', type: 'button', onclick: () => poeF('') }, 'Tirar a foto'), volta && el('button', { class: 'lk', type: 'button', onclick: volta }, 'Voltar')), er, grupo && [el('p', 'dica', 'Ou escolha uma destas. Foto do seu negócio vende mais, mas estas já deixam bonito.'), el('div', 'fts', FOTOS[grupo].map(n => el('button', { type: 'button', 'aria-label': 'Usar esta foto', 'aria-pressed': String(atual === 'px:' + n), onclick: () => poeF('px:' + n) }, el('img', { src: foto('px:' + n, 260), alt: '', loading: 'lazy' }))))]);
+    poe(tit, el('div', 'fila', !ctx.modelo && lb, atual && el('button', { class: 'bt', type: 'button', onclick: () => poeF('') }, 'Tirar a foto'), volta && el('button', { class: 'lk', type: 'button', onclick: volta }, 'Voltar')), er, grupo && [el('p', 'dica', ctx.modelo ? 'Modelo usa só as fotos da galeria.' : 'Ou escolha uma destas. Foto do seu negócio vende mais, mas estas já deixam bonito.'), el('div', 'fts', FOTOS[grupo].map(n => el('button', { type: 'button', 'aria-label': 'Usar esta foto', 'aria-pressed': String(atual === 'px:' + n), onclick: () => poeF('px:' + n) }, el('img', { src: foto('px:' + n, 260), alt: '', loading: 'lazy' }))))]);
   }
 
   /* produtos */
@@ -97,7 +98,7 @@ export function editor(raiz, ctx) {
   const ABAS = { modelos: ['Modelos', modelos], visual: ['Visual', visual], produtos: ['Produtos', produtos], blocos: ['Blocos', blocos], dados: ['Dados', dados] };
 
   const tela = el('div', 'tamT', [['', 'Computador'], ['cel', 'Celular']].map(([k, t]) => el('button', { type: 'button', class: 'op', 'aria-pressed': String(!k), onclick: e => { pag.classList.toggle('cel', !!k); e.target.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === e.target))); } }, t)));
-  const pub = el('button', { class: 'bt pt', type: 'button', onclick: () => ctx.publicar(poe, limpo) }, 'Publicar');
+  const pub = el('button', { class: 'bt pt', type: 'button', onclick: () => ctx.publicar(poe, limpo) }, ctx.modelo ? 'Enviar modelo' : 'Publicar');
   raiz.replaceChildren(el('div', 'editor', el('div', 'topo', el('button', { class: 'lk', type: 'button', onclick: ctx.sair }, 'Sair'), desf, tela, pub), painel, pag, el('nav', { class: 'ferr', 'aria-label': 'Ferramentas' }, Object.entries(ABAS).map(([k, [t]]) => el('button', { type: 'button', 'data-k': k, 'aria-pressed': 'false', onclick: () => aba === k && !largo ? fecha() : abre(k) }, t)))));
   matchMedia('(min-width:1000px)').onchange = e => { largo = e.matches; }; pinta(); if (largo) abre('modelos');
   return { troca: d => { D = ctx.D = d; ult = JSON.stringify(D); antes = []; desf.disabled = true; sel = null; pinta(); }, abre, poe, fecha };

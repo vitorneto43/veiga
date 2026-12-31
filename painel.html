@@ -375,7 +375,7 @@ $('login').onsubmit = async e => {
   try { guardar((await api({ action: 'entrar', password: $('senha').value })).token); $('senha').value = ''; carregar(); } catch (err) { $('erroLogin').textContent = err.message; }
 };
 </script>
-<script src="/assets/prosa-painel.js?v=3"></script><script src="/assets/pedegeral-painel.js?v=1"></script><script src="/assets/hive-painel.js?v=5"></script><script src="/assets/funis.js?v=8"></script><script src="/assets/funil.js?v=2"></script>
+<script src="/assets/prosa-painel.js?v=3"></script><script src="/assets/pedegeral-painel.js?v=2"></script><script src="/assets/hive-painel.js?v=5"></script><script src="/assets/funis.js?v=8"></script><script src="/assets/funil.js?v=2"></script>
 <script>aba('funil'); if (token) carregar();</script>
 <script src="/assets/parcerias-painel.js?v=2"></script>
 </body>

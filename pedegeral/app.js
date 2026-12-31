@@ -1,7 +1,7 @@
 import { el, pega, manda, foto, zap, agora, CASA, VEIGA } from './comum.js?v=3';
-import { loja, estilo, exemplo } from './loja.js?v=3';
-import { MODELOS, letra } from './modelos.js?v=2';
-import { editor, novo } from './editor.js?v=2';
+import { loja, estilo, exemplo } from './loja.js?v=4';
+import { MODELOS, daGente } from './modelos.js?v=3';
+import { editor, novo } from './editor.js?v=3';
 import { qr } from '/newbotnow/qr.js?v=1';
 const $ = i => document.getElementById(i), Q = new URLSearchParams(location.search), le = k => { try { return localStorage.getItem(k); } catch { return null; } }, poe = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
 const PRECO = 'R$ 39 por mês'; let passe = le('gc_passe') || le('tv_passe'), eu = null, minha = null, cobra = '', depois = null, ed = null, rasc = null;
@@ -44,7 +44,21 @@ function edita(k) {
 }
 const copia = (t, v) => { const b = el('button', { class: 'bt', type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(v); b.textContent = 'Copiado'; } catch { b.textContent = 'Segure no endereço para copiar'; } setTimeout(() => { b.textContent = t; }, 2000); } }, t); return b; };
 const assinar = () => cobra ? el('a', { class: 'bt pt', href: `${cobra}?client_reference_id=pc_${eu.id}&prefilled_email=${encodeURIComponent(eu.email)}` }, `Assinar por ${PRECO}`) : el('a', { class: 'bt pt', target: '_blank', rel: 'noopener', href: zap(VEIGA, `Olá! Quero pôr no ar o site ${minha?.dados.nome || ''} no Pede Geral, por ${PRECO}. O e-mail da minha conta é ${eu.email}.`) }, 'Assinar pelo WhatsApp');
+/* modelo da comunidade: o mesmo editor, só que o resultado vai para a galeria depois de conferido */
+function cria() {
+  mostra('edita'); let g = null; try { g = JSON.parse(le('pg_modelo')); } catch {} ctx.modelo = true; ctx.guarda = D => poe('pg_modelo', JSON.stringify(D)); if (!g?.visual) { g = novo('lanche'); g.nome = 'Nome da loja'; for (const x of g.itens) delete x.ex; } ctx.D = g; ed = editor($('edita'), ctx);
+  if (!g.modelista) { g.modelista = 1; ed.poe('Faça um modelo', el('p', '', 'Mude a letra, as cores, as fotos e os blocos até ficar com a sua cara. Os textos e os produtos são só exemplo para quem for usar.'), el('p', '', 'Quando terminar, toque em Enviar modelo. A Veiga Softwares confere, e ele entra na galeria com o seu nome.'), el('button', { class: 'bt pt', type: 'button', onclick: () => ed.abre('visual') }, 'Começar')); }
+}
+const ESTADO = { espera: 'em análise', ar: 'na galeria', fora: 'não entrou' };
+function envia(painel, limpo) {
+  const er = erroEl(), c = (t, a) => { const i = el('input', a); return [el('label', '', t, a.dica && el('span', 'dica', a.dica), i), i]; }, [nL, n] = c('Nome do modelo', { maxlength: 30, placeholder: 'Ex.: Pizzaria de forno' }), [dL, z] = c('Para que negócio serve', { maxlength: 60, placeholder: 'Ex.: pizzaria, massas' }), [aL, a] = c('Autor, como vai aparecer', { maxlength: 40, placeholder: 'Seu nome ou @' }), ok = el('input', { type: 'checkbox' }); if (eu) a.value = eu.nome;
+  const go = el('button', { class: 'bt pt', type: 'button', onclick: () => comConta(async () => { er.textContent = ''; go.disabled = true; try { const r = await manda({ action: 'modelo-enviar', conta: passe, nome: n.value, diz: z.value, assina: a.value, aceito: ok.checked, dados: limpo() }); meus(painel, r.modelos, `${n.value} foi enviado. Você recebe um e-mail quando ele for conferido.`); } catch (e) { er.textContent = e.message; } go.disabled = false; }) }, 'Enviar para conferência');
+  painel('Enviar modelo', nL, dL, aL, el('label', 'sim', ok, el('span', '', 'Eu fiz este modelo e deixo qualquer pessoa usar no Pede Geral, com o meu nome.')), er, go, eu && el('button', { class: 'lk', type: 'button', onclick: async () => { try { meus(painel, (await manda({ action: 'modelo-meus', conta: passe })).modelos); } catch (e) { er.textContent = e.message; } } }, 'Ver os que já enviei'));
+}
+function meus(painel, l, aviso) { painel('Seus modelos', aviso && el('p', 'avb', aviso), l.length ? el('ul', 'its mm', l.map(m => el('li', '', el('b', '', m.nome), el('span', '', `${ESTADO[m.estado]}${m.estado === 'ar' ? `, ${m.usos} ${m.usos === 1 ? 'uso' : 'usos'}` : ''}`), el('button', { class: 'lk', type: 'button', onclick: async e => { if (!e.target.dataset.ok) { e.target.dataset.ok = 1; e.target.textContent = 'Apagar mesmo?'; return; } try { meus(painel, (await manda({ action: 'modelo-apagar', conta: passe, id: m.id })).modelos); } catch {} } }, 'Apagar')))) : el('p', '', 'Você ainda não enviou nenhum.'), el('button', { class: 'bt', type: 'button', onclick: () => { poe('pg_modelo'); cria(); } }, 'Fazer outro modelo')); }
+
 function publicar(painel, limpo) {
+  if (ctx.modelo) return envia(painel, limpo);
   const D = ctx.D, ex = D.itens.filter(x => x.ex), falta = [[!D.nome.trim(), 'o nome'], [D.whats.replace(/\D/g, '').length < 10, 'o WhatsApp com DDD'], [!D.rua.trim(), 'a rua'], [!D.bairro.trim(), 'o bairro'], [!D.cidade.trim(), 'a cidade'], [!D.horario.some(Boolean), 'o horário']].filter(x => x[0]).map(x => x[1]);
   if (falta.length) return painel('Publicar', el('p', '', `Falta só ${falta.length > 1 ? falta.slice(0, -1).join(', ') + ' e ' + falta.at(-1) : falta[0]}.`), el('button', { class: 'bt pt', type: 'button', onclick: () => ed.abre('dados') }, 'Preencher'));
   if (ex.length) return painel('Publicar', el('p', '', `${ex.length === 1 ? 'Um produto veio' : ex.length + ' produtos vieram'} do modelo e você não mexeu: ${ex.map(x => x.nome).join(', ')}. Você vende ${ex.length === 1 ? 'ele' : 'todos'}?`), el('div', 'fila', el('button', { class: 'bt pt', type: 'button', onclick: () => { D.itens = D.itens.filter(x => !x.ex); ctx.guarda(D); ed.troca(D); D.itens.length ? publicar(painel, limpo) : ed.abre('produtos'); } }, 'Tirar os do modelo'), el('button', { class: 'bt', type: 'button', onclick: () => { for (const x of ex) delete x.ex; ctx.guarda(D); publicar(painel, limpo); } }, 'Vendo sim, manter')));
@@ -81,11 +95,13 @@ function verConta() { const d = $('porta'); d.replaceChildren(el('div', 'cab', e
 $('bConta').onclick = () => eu ? verConta() : (depois = null, porta('login')); const monta = (e, k) => { e?.preventDefault(); history.replaceState(null, '', '?montar' + (k ? '=' + k : '')); edita(k); if (minha && !k && !rasc?.sujo) noar(ed.poe); }; $('bMontar').onclick = e => monta(e); document.querySelectorAll('[data-montar]').forEach(b => { b.onclick = e => monta(e, rasc || minha ? null : ''); });
 
 /* ---------- começo ---------- */
-const slug = Q.get('a'), quer = Q.has('montar');
-if (slug) abre(slug); else if (quer) edita(MODELOS[Q.get('montar')] ? Q.get('montar') : null);
+const slug = Q.get('a'), quer = Q.has('montar'), um = Q.get('modelo') || (Q.get('montar') || '').match(/^u-(.+)/)?.[1], gente = pega({ pedecana: 'modelos' }).then(x => x.modelos.map(daGente), () => []);
+async function verModelo(id) { mostra('tela'); const t = $('tela'); try { const { modelo: m } = await pega({ pedecana: 'modelo', id }), k = daGente(m), cx = el('div'); if (quer) return edita(k); document.body.classList.add('visita'); t.replaceChildren(el('p', 'faixa', `Modelo ${m.nome}, de ${m.autor}. `, m.estado ? 'Ainda em análise.' : el('a', { href: '?montar=' + k }, 'Usar no meu site')), cx); loja(cx, 'exemplo', exemplo(k), { exemplo: true }); document.title = `Modelo ${m.nome}, no Pede Geral`; } catch (e) { t.replaceChildren(el('div', 'vazia', el('h1', '', 'Este modelo não está disponível'), el('p', '', e.message), el('a', { class: 'bt pt', href: './' }, 'Ver os outros modelos'))); } }
+if (slug) abre(slug); else if (Q.has('criar')) cria(); else if (um) verModelo(um); else if (quer) edita(MODELOS[Q.get('montar')] ? Q.get('montar') : null);
 else {
   const g = $('galeria'), olho = new IntersectionObserver(l => l.forEach(x => { if (x.isIntersecting) { olho.unobserve(x.target); loja(x.target, 'mini', exemplo(x.target.dataset.m), { mini: true }); } }), { rootMargin: '300px' });
-  g.append(...Object.entries(MODELOS).map(([k, m]) => { const mn = el('div', { class: 'mn', 'data-m': k, inert: true }); olho.observe(mn); return el('li', '', el('a', { href: '?montar=' + k, onclick: e => monta(e, k) }, mn, el('b', '', m.nome), el('span', '', m.diz)), el('a', { class: 'ver', href: '?a=exemplo-' + k }, 'Ver o exemplo')); }));
+  const poeM = (onde, l) => onde.append(...l.map(([k, m]) => { const mn = el('div', { class: 'mn', 'data-m': k, inert: true }); olho.observe(mn); return el('li', '', el('a', { href: '?montar=' + k, onclick: e => monta(e, k) }, mn, el('b', '', m.nome), el('span', '', m.diz || m.ramo), m.autor && el('span', 'au', `de ${m.autor}${m.usos ? `, ${m.usos} ${m.usos === 1 ? 'uso' : 'usos'}` : ''}`)), el('a', { class: 'ver', href: m.autor ? '?modelo=' + k.slice(2) : '?a=exemplo-' + k }, 'Ver o exemplo')); }));
+  poeM(g, Object.entries(MODELOS)); gente.then(l => { if (l.length) { $('gente').hidden = false; poeM($('galeria2'), l.map(k => [k, MODELOS[k]])); } });
   for (const [i, k] of [['m1', 'moda'], ['m2', 'lanche'], ['m3', 'placa']]) loja($(i), 'mini', exemplo(k), { mini: true }); procura();
 }
-if (passe) manda({ action: 'eu', conta: passe }).then(x => { recebe(x); if (quer && !slug && minha && (!rasc?.sujo || rasc.de !== minha.slug)) { rasc = null; poe('pg_rascunho'); edita(); noar(ed.poe); } }, e => { if (e.s === 401) sai(); });
+if (passe) manda({ action: 'eu', conta: passe }).then(x => { recebe(x); if (quer && !slug && !ctx.modelo && minha && (!rasc?.sujo || rasc.de !== minha.slug)) { rasc = null; poe('pg_rascunho'); edita(); noar(ed.poe); } }, e => { if (e.s === 401) sai(); });
