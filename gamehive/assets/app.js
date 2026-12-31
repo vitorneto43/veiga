@@ -12,7 +12,7 @@
   const preco = j => el('span', 'preco' + (j.preco === 0 ? ' gratis' : ''), j.modo === 'breve' ? 'Em breve' : j.preco === 0 ? 'Grátis' : j.preco ? real(j.preco) : 'Ver preço'), tipos = j => j.categorias.map(c => CATS[c]).join(', ');
   const LOJAS = [[/(^|\.)itch\.io$/, 'itch.io'], [/steampowered\.com$/, 'Steam'], [/play\.google\.com$/, 'Google Play'], [/apps\.apple\.com$/, 'App Store'], [/epicgames\.com$/, 'Epic Games'], [/gog\.com$/, 'GOG'], [/nuuvem\.com$/, 'Nuuvem'], [/microsoft\.com$|xbox\.com$/, 'Microsoft Store'], [/nintendo\./, 'Nintendo'], [/playstation\.com$/, 'PlayStation'], [/hotmart\.com$/, 'Hotmart']];
   const loja = u => { const h = new URL(u).hostname; return LOJAS.find(([r]) => r.test(h))?.[1] || h.replace(/^www\./, ''); };
-  const titulo = t => { document.title = t + ' | Game Hive'; }, W = (...x) => el('div', 'w', ...x), por = (...x) => T.replaceChildren(...x);
+  const titulo = t => { document.title = t + ' | Game Hive'; }, W = (...x) => el('div', 'w', ...x), por = (...x) => T.replaceChildren(...x.filter(Boolean));
   let passe = ''; try { passe = localStorage.getItem('gc_passe') || localStorage.getItem('tv_passe') || ''; } catch {} const guarda = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} };
   if (passe) $('conta').textContent = 'Meus jogos';
   async function pedir(c, x) {
@@ -33,20 +33,33 @@
   /* ---------- vitrine ---------- */
   const item = j => el('li', '', el('a', { href: doJogo(j) }, el('img', { src: foto(j.capa), alt: '', loading: 'lazy', width: 200, height: 112 }), el('div', '', el('h3', '', j.titulo), el('p', 'calma', `${tipos(j)}. De ${j.estudio}`), el('p', 'calma des', j.frase)), preco(j)));
   const lista = l => el('ul', 'lista', l.map(item));
-  function destaque(l) {
-    let n = 0; const cx = el('div');
-    const pinta = () => {
-      const j = l[n], g = el('img', { src: foto(j.capa), alt: 'Imagem de ' + j.titulo, width: 960, height: 540 }), cenas = [j.capa, ...j.telas].slice(0, 4), bs = cenas.map((c, i) => el('button', { type: 'button', 'aria-label': `Ver imagem ${i + 1} de ${cenas.length}`, 'aria-pressed': String(!i), onclick: () => { g.src = foto(c); bs.forEach(b => b.setAttribute('aria-pressed', String(b === bs[i]))); } }, el('img', { src: foto(c), alt: '' })));
-      cx.replaceChildren(el('div', 'dest', el('a', { href: doJogo(j), tabindex: -1 }, g), el('div', 'lado', el('h2', '', el('a', { href: doJogo(j) }, j.titulo)), el('p', '', j.frase), cenas.length > 1 && el('div', 'cenas', bs), el('p', 'calma', tipos(j)), j.destaque && el('p', 'pago', 'Patrocinado'), el('div', 'pe', preco(j), el('a', { cls: 'bt mel', href: doJogo(j) }, 'Ver o jogo')))),
-        l.length > 1 && el('div', 'setas', el('button', { cls: 'bt', type: 'button', 'aria-label': 'Jogo anterior', onclick: () => anda(-1) }, '‹'), el('span', { role: 'status' }, `${n + 1} de ${l.length}`), el('button', { cls: 'bt', type: 'button', 'aria-label': 'Próximo jogo', onclick: () => anda(1) }, '›')));
+  const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  // O cartaz do topo: tela cheia, para quem impulsiona. Sem impulsionados, mostra os mais novos.
+  function cartaz(l) {
+    let n = 0, relogio = 0; const cx = el('section', { cls: 'cartaz', 'aria-label': 'Em cartaz' });
+    const pinta = foco => {
+      clearInterval(relogio); const j = l[n], cenas = [j.capa, ...j.telas].slice(0, 5), fs = cenas.map((c, i) => el('img', { src: foto(c), alt: i ? '' : 'Imagem de ' + j.titulo, cls: i ? '' : 've', loading: i ? 'lazy' : null })); let k = 0;
+      const cena = i => { k = i; fs.forEach((f, x) => f.classList.toggle('ve', x === i)); bs.forEach((b, x) => b.setAttribute('aria-pressed', String(x === i))); }, bs = cenas.map((c, i) => el('button', { type: 'button', 'aria-label': `Ver imagem ${i + 1} de ${cenas.length}`, onclick: () => { clearInterval(relogio); cena(i); } }, el('img', { src: foto(c), alt: '' })));
+      cx.replaceChildren(el('div', 'tela', fs), el('div', 'w', el('div', 'fala', j.destaque && el('p', 'pago', 'Patrocinado'), el('h2', '', el('a', { href: doJogo(j) }, j.titulo)), el('p', '', j.frase), el('p', 'calma', `${tipos(j)}. De ${j.estudio}`), el('div', 'linha', el('a', { cls: 'bt mel', href: doJogo(j) }, 'Ver o jogo'), preco(j))),
+        el('div', 'mexe', cenas.length > 1 && el('div', 'cenas', bs), l.length > 1 && el('div', 'setas', el('button', { cls: 'bt', type: 'button', 'aria-label': 'Jogo anterior', onclick: () => anda(-1) }, '‹'), el('span', { role: 'status' }, `${n + 1} de ${l.length}`), el('button', { cls: 'bt', type: 'button', 'aria-label': 'Próximo jogo', onclick: () => anda(1) }, '›'))))); cena(0);
+      if (!calmo && cenas.length > 1) relogio = setInterval(() => { if (document.hidden) return; if (k + 1 >= cenas.length) { clearInterval(relogio); cena(0); } else cena(k + 1); }, 3200); // passa as cenas uma vez e para
+      if (foco) cx.querySelector(foco > 0 ? '.setas button:last-child' : '.setas button')?.focus({ preventScroll: true });
     };
-    const anda = d => { n = (n + d + l.length) % l.length; pinta(); cx.querySelector(d > 0 ? '.setas button:last-child' : '.setas button')?.focus({ preventScroll: true }); };
-    pinta(); return cx;
+    const anda = d => { n = (n + d + l.length) % l.length; pinta(d); }; pinta(); return cx;
+  }
+  // Fileira que anda para o lado. No computador, o cartão cresce e passa as cenas; no celular, o texto fica embaixo.
+  function fileira(nome, l, grande, mais) {
+    const ul = el('ul', { cls: 'fila' + (grande ? ' grande' : '') }, l.map(j => { const im = el('img', { src: foto(j.capa), alt: '', loading: 'lazy', width: 480, height: 270 }), cs = [j.capa, ...j.telas]; let t = 0, k = 0; const para = () => { clearInterval(t); t = 0; k = 0; im.src = foto(j.capa); };
+      const toca = () => { if (calmo || t || cs.length < 2) return; cs.forEach(c => { new Image().src = foto(c); }); t = setInterval(() => { k = (k + 1) % cs.length; im.src = foto(cs[k]); }, 1100); };
+      return el('li', '', el('a', { href: doJogo(j), onmouseenter: toca, onmouseleave: para, onfocus: toca, onblur: para }, im, el('span', 'sob', el('b', '', j.titulo), el('span', 'calma', tipos(j)), preco(j)))); }));
+    const rola = d => ul.scrollBy({ left: d * ul.clientWidth * .85, behavior: calmo ? 'auto' : 'smooth' }), st = el('div', 'rola', el('button', { cls: 'bt', type: 'button', 'aria-label': `${nome}: voltar`, onclick: () => rola(-1) }, '‹'), el('button', { cls: 'bt', type: 'button', 'aria-label': `${nome}: avançar`, onclick: () => rola(1) }, '›'));
+    const v = () => { st.hidden = ul.scrollWidth <= ul.clientWidth + 4; }; requestAnimationFrame(v); addEventListener('resize', v);
+    return el('section', { cls: 'andar', 'aria-label': nome }, el('div', 'cab', el('h2', '', nome, grande && el('span', 'pago', ' Patrocinado')), mais && el('a', { href: mais }, 'Ver todos'), st), ul);
   }
   const chips = l => el('nav', { cls: 'tipos', 'aria-label': 'Tipos de jogo' }, el('a', { href: ir('jogos') }, 'Todos'), Object.entries(CATS).filter(([k]) => l.some(j => j.categorias.includes(k))).map(([k, n]) => el('a', { href: ir('jogos', 'tipo=' + k) }, n)));
   function abas(l) {
     const novos = [...l], O = [['Novidades', () => novos], ['Mais vistos', () => [...l].sort((a, b) => b.vistos - a.vistos)], ['Grátis', () => l.filter(j => j.preco === 0 && j.modo !== 'breve')], ['Em breve', () => l.filter(j => j.modo === 'breve')]].filter(([, f]) => f().length), onde = el('div');
-    const bs = O.map(([n, f]) => el('button', { type: 'button', onclick: () => abre(n, f) }, n)), abre = (n, f) => { bs.forEach(b => b.setAttribute('aria-pressed', String(b.textContent === n))); onde.replaceChildren(lista(f().slice(0, 12))); }; abre(...O[0]);
+    const bs = O.map(([n, f]) => el('button', { type: 'button', onclick: () => abre(n, f) }, n)), abre = (n, f) => { bs.forEach(b => b.setAttribute('aria-pressed', String(b.textContent === n))); const x = f().slice(0, 8), li = lista(x), pv = el('aside', { cls: 'previa', 'aria-hidden': 'true' }), mostra = j => pv.replaceChildren(el('h3', '', j.titulo), el('p', '', j.frase), ...j.telas.slice(0, 3).map(t => el('img', { src: foto(t), alt: '', loading: 'lazy' }))); [...li.children].forEach((a, i) => { a.onmouseenter = a.onfocusin = () => { mostra(x[i]); [...li.children].forEach(o => o.classList.toggle('on', o === a)); }; }); mostra(x[0]); li.children[0].classList.add('on'); onde.replaceChildren(el('div', 'vitr', li, pv)); }; abre(...O[0]);
     return el('section', { 'aria-label': 'Jogos' }, el('div', 'cab', el('div', { cls: 'tipos', style: 'padding:4px 0' }, bs), el('a', { href: ir('jogos') }, 'Ver todos')), onde);
   }
   function colmeia(d) {
@@ -55,8 +68,9 @@
     return el('section', 'colmeia', el('div', 'fala', el('h2', '', livres === vagas ? `A colmeia tem ${vagas} vagas de graça` : `Ainda ${livres === 1 ? 'resta 1 vaga' : `restam ${livres} vagas`} de graça`), el('p', '', `Os primeiros ${vagas} jogos entram sem pagar nada, nem depois. Quando acabarem, publicar custa ${real(d.precos.publicar)}, uma vez só.`), el('a', { cls: 'bt mel', href: ir('publicar') }, 'Publicar jogo')), el('ul', 'favos', Array.from({ length: n }, (_, i) => favo(i))));
   }
   function inicio(d) {
-    const l = d.jogos, pagos = l.filter(j => j.destaque), topo = [...pagos.sort(() => Math.random() - .5), ...l.filter(j => !j.destaque)].slice(0, 8);
-    por(W(el('div', 'abre', el('h1', '', 'Jogos que ainda não ficaram famosos'), el('p', 'calma', 'Feitos por estúdios pequenos e por gente que faz tudo sozinha. Você joga, baixa ou compra direto com quem fez.')), chips(l), l.length ? destaque(topo) : null, l.length ? abas(l) : null,
+    const l = d.jogos, pagos = l.filter(j => j.destaque).sort(() => Math.random() - .5), topo = (pagos.length ? pagos : l).slice(0, 8), andares = l.length >= 6 ? Object.entries(CATS).map(([k, n]) => [k, n, l.filter(j => j.categorias.includes(k))]).filter(x => x[2].length >= 3).sort((a, b) => b[2].length - a[2].length).slice(0, 6) : [];
+    por(l.length ? cartaz(topo) : null, W(el('div', 'abre', el('h1', '', 'Jogos que ainda não ficaram famosos'), el('p', 'calma', 'Feitos por estúdios pequenos e por gente que faz tudo sozinha. Você joga, baixa ou compra direto com quem fez.')), chips(l),
+      pagos.length ? fileira('Em cartaz', pagos, true) : null, l.length ? abas(l) : null, andares.map(([k, n, x]) => fileira(n, x.slice(0, 20), false, ir('jogos', 'tipo=' + k))),
       d.fundadores.livres > 0 ? colmeia(d) : el('section', 'colmeia', el('div', 'fala', el('h2', '', 'Você fez um jogo?'), el('p', '', `Coloque na vitrine por ${real(d.precos.publicar)}, uma vez só. A venda é sua, sem comissão.`), el('a', { cls: 'bt mel', href: ir('publicar') }, 'Publicar jogo')))));
   }
   const chapa = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -115,7 +129,7 @@
   function publicar(d) {
     titulo('Publicar jogo'); const g = d.fundadores.livres > 0;
     por(W(el('div', 'abre', el('h1', '', 'Coloque o seu jogo na vitrine'), el('p', 'calma', 'Quem gostar joga ou compra direto com você. O dinheiro da venda é todo seu, sem comissão.')), el('div', 'duas', formulario(), el('aside', 'passos', el('h2', '', g ? 'Hoje é grátis' : real(d.precos.publicar)), el('p', '', g ? `Você fica com uma das ${d.fundadores.livres} vagas livres de fundador, sem pagar nada.` : 'Um pagamento só, sem mensalidade. Você paga depois que o jogo for aprovado.'),
-      el('ol', '', el('li', '', 'Você preenche esta página.'), el('li', '', 'A gente olha o jogo e avisa por e-mail.'), !g && el('li', '', 'Você paga a publicação.'), el('li', '', 'O jogo entra na vitrine, com página e link próprios.')), el('p', 'calma', `Quer aparecer primeiro? Depois de publicado, dá para impulsionar por 7 dias (${real(d.precos.sete)}) ou 30 dias (${real(d.precos.trinta)}).`)))));
+      el('ol', '', el('li', '', 'Você preenche esta página.'), el('li', '', 'A gente olha o jogo e avisa por e-mail.'), !g && el('li', '', 'Você paga a publicação.'), el('li', '', 'O jogo entra na vitrine, com página e link próprios.')), el('p', 'calma', `Quer ficar em cartaz? Quem impulsiona ocupa a tela grande do topo e a primeira fileira por 7 dias (${real(d.precos.sete)}) ou 30 dias (${real(d.precos.trinta)}).`)))));
   }
   /* ---------- meus jogos ---------- */
   const EST = { analise: 'Em análise. A gente avisa por e-mail.', aprovado: 'Aprovado. Falta o pagamento.', ar: 'No ar', recusado: 'Precisa de ajuste' };
@@ -126,7 +140,7 @@
       return el('article', 'meu', el('img', { src: foto(d.capa), alt: '' }), el('div', '', el('h2', '', d.titulo), el('p', j.estado === 'ar' ? 'gratis' : 'calma', EST[j.estado] || j.estado, j.proposta ? '. A mudança está em análise.' : ''), j.motivo && el('p', 'erro', j.motivo),
         j.estado === 'ar' && el('div', 'nums', [['Viram a página', j.viu, j.viu7], ['Foram para a sua loja', j.foi, j.foi7]].map(([t, a, b]) => el('div', '', el('b', '', a), t, el('span', 'calma', ` (${b} em 7 dias)`)))),
         j.estado === 'aprovado' && (x.links.publicar ? el('a', { cls: 'bt mel', href: pagar('publicar', j) }, `Pagar ${real(x.precos.publicar)} e publicar`) : el('p', 'calma', 'O pagamento abre em breve. A gente avisa por e-mail.')),
-        j.estado === 'ar' && (x.links.sete || x.links.trinta) && el('div', 'impulso', el('b', '', imp ? `Impulsionado até ${dia(j.destaque_ate)}` : 'Aparecer primeiro na página inicial'), el('div', 'linha', x.links.sete && el('a', { cls: 'bt', href: pagar('sete', j) }, `7 dias por ${real(x.precos.sete)}`), x.links.trinta && el('a', { cls: 'bt', href: pagar('trinta', j) }, `30 dias por ${real(x.precos.trinta)}`)), el('p', 'calma', 'Aparece com o aviso "Patrocinado".')),
+        j.estado === 'ar' && (x.links.sete || x.links.trinta) && el('div', 'impulso', el('b', '', imp ? `Impulsionado até ${dia(j.destaque_ate)}` : 'Fique em cartaz: tela grande no topo e a primeira fileira'), el('div', 'linha', x.links.sete && el('a', { cls: 'bt', href: pagar('sete', j) }, `7 dias por ${real(x.precos.sete)}`), x.links.trinta && el('a', { cls: 'bt', href: pagar('trinta', j) }, `30 dias por ${real(x.precos.trinta)}`)), el('p', 'calma', 'Aparece com o aviso "Patrocinado".')),
         el('div', 'linha', j.estado === 'ar' && el('a', { cls: 'bt', href: ir('jogo', 's=' + j.slug) }, 'Ver a página'), el('button', { cls: 'bt', type: 'button', onclick: () => { por(W(el('div', 'abre', el('h1', '', 'Mudar ' + d.titulo)), el('div', 'duas', formulario(j.proposta || d, j.id)))); scrollTo(0, 0); } }, 'Mudar'), ap))); };
     por(W(el('div', 'abre', el('h1', '', 'Meus jogos'), el('div', 'linha', el('span', 'calma', x.eu.email), el('button', { cls: 'tx', type: 'button', onclick: () => { passe = ''; guarda('gc_passe'); guarda('tv_passe'); location.href = ir(''); } }, 'Sair'))), ok && el('p', { cls: 'vazio', role: 'status', style: 'margin-bottom:16px' }, ok), x.jogos.length ? x.jogos.map(cartao) : el('div', 'vazio', el('h2', '', 'Você ainda não enviou nenhum jogo'), x.livres > 0 && el('p', '', `Restam ${x.livres} vagas de graça.`)), el('p', { style: 'margin-top:18px' }, el('a', { cls: 'bt mel', href: ir('publicar') }, 'Publicar jogo'))));
   }
