@@ -37,3 +37,7 @@ dialog{border:0;border-radius:14px;padding:20px;width:min(480px,calc(100vw - 24p
 @media(max-width:999px){.painel.aberto~.pagina::after{content:"";display:block;height:56dvh}}
 .gente{padding:10px max(20px,calc(50vw - 600px)) 60px;display:grid;gap:46px}.gente .gal{margin-top:24px}.faz{display:grid;gap:14px;background:#e8edff;border-radius:16px;padding:28px 22px}.faz p{max-width:38em}.au{font-style:normal}.mods .au{display:block;color:var(--sv);font-size:.875rem}.mm li{display:grid;grid-template-columns:1fr auto;align-items:center;border-bottom:1px solid var(--ln);padding:6px 0}.mm span{grid-row:2}.its.mm .lk{display:block;width:auto;min-height:44px;border:0;grid-area:1/2/3/3}
 @media(min-width:700px){.faz{padding:44px}}
+
+/* ligação com os outros sistemas */
+.liga{display:grid;gap:18px;border-top:2px solid var(--ln);padding-top:16px}.liga h3{margin:0;font-size:1.25rem}.liga>div{display:grid;gap:8px;justify-items:start}.liga>div+div{border-top:1px solid var(--ln);padding-top:18px}.custo{font-weight:700}.on{font-weight:600;color:#166b38}
+.junto{padding:60px max(20px,calc(50vw - 600px));display:grid;gap:14px}.junto>p{font-size:1.125rem;max-width:36em}.junto dl{display:grid;gap:26px;margin-top:14px}.junto dl>div{border-top:3px solid var(--ink);padding-top:16px;display:grid;gap:8px;align-content:start;justify-items:start}.junto dt{font-size:1.25rem;font-weight:700}@media(min-width:800px){.junto dl{grid-template-columns:1fr 1fr;gap:44px}}

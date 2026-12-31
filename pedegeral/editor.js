@@ -1,6 +1,6 @@
 // O editor do site: a página de verdade na tela, tocar para mudar, painel com modelos, cores, letras, produtos, blocos e dados.
 import { el, manda, foto, chapa, temAlcool, PAGA, DIAS, UFS } from './comum.js?v=3';
-import { loja, itensMostra, exemplo } from './loja.js?v=5';
+import { loja, itensMostra, exemplo } from './loja.js?v=6';
 import { MODELOS, LETRAS, CORES, FOTOS, RAMOS, BLOCOS, novoBloco, blocosDe, fotoDe, letra } from './modelos.js?v=4';
 
 export const novo = (k = 'lanche') => ({ nome: '', ramo: MODELOS[k].ramo, rua: '', bairro: '', cidade: '', uf: 'PE', ref: '', whats: '', insta: '', logo: '', modelo: k, visual: { ...MODELOS[k].visual }, capa: { foto: MODELOS[k].foto, frase: MODELOS[k].frase, foco: MODELOS[k].foco ?? 50 }, blocos: blocosDe(k), horario: [null, ...Array(6).fill(0).map(() => ({ a: '09:00', f: '20:00' }))], pag: ['Pix', 'Dinheiro'], entrega: { faz: false, taxa: null, minimo: null, area: '' }, itens: itensMostra(k, false) });
