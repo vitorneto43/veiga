@@ -5,11 +5,17 @@
   const API = 'https://www.clientprospect.online/api/veiga', feito = new Set();
   let ref = ''; try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch {}
   const p = new URLSearchParams(location.search), tag = (p.get('utm_source') || '').slice(0, 60);
+  // de qual divulgação a pessoa veio: vale só para esta visita (some ao fechar a aba)
+  let camp = (p.get('utm_campaign') || '').slice(0, 30); try { camp ? sessionStorage.setItem('vg_camp', camp) : camp = sessionStorage.getItem('vg_camp') || ''; } catch {}
+  const abre = document.currentScript?.dataset.abre; // página do próprio software: abrir já conta
   const post = (location.pathname.match(/^\/posts\/([\w-]+?)(?:\.html)?$/) || [])[1];
   const contar = (type, product) => {
     const k = type + (product || ''); if (feito.has(k)) return; feito.add(k);
-    fetch(API, { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'visita', type, product, post, ref, tag }) }).catch(() => {});
+    fetch(API, { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'visita', type, product, post, ref, tag, camp }) }).catch(() => {});
   };
+  if (abre) { contar('clique', abre); return; }
+  // quem abre o simulador de um software já abriu o software
+  const simula = /^\/simulador\/[\w-]+/.test(location.pathname) ? document.body?.dataset.prod : location.pathname.startsWith('/topo-da-busca') ? 'Topo da Busca' : ''; if (simula) contar('clique', simula);
   contar('visita'); window.VeigaConta = contar; // a vitrine avisa qual cartão foi aberto
   const nome = e => {
     const v = e.closest('.vd[data-soft]'); if (v) return v.dataset.soft; // tela cheia da vitrine

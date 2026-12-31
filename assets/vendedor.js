@@ -68,7 +68,7 @@ window.VEIGA_VENDAS = (() => {
   // 1ª mensagem, 2ª (3 dias depois) e 3ª, a última
   function mensagem(c) {
     const o = ofertas[c.product]; if (!o) return '';
-    if (['respondeu', 'negociando'].includes(c.stage)) return o.fechar;
+    if (['respondeu', 'testando', 'negociando'].includes(c.stage)) return o.fechar;
     if (o.cobra) {
       if (c.contacts === 0) return `${oi()}! Aqui é o Vitor, da Veiga Softwares. ${c.source === 'receita' ? `Este contato é da ${c.name}${c.city ? ', em ' + c.city : ''}? Encontrei no cadastro público de empresas. Se não for, me avise que não chamo mais.\n\nSe for, queria fazer uma pergunta:` : `Encontrei o contato de vocês (${c.name}${c.city ? ', em ' + c.city : ''}) e queria fazer uma pergunta:`} ${o.dor}${saida}`;
       if (c.contacts === 1) return `${oi()}! É o Vitor, da Veiga Softwares. Fiquei com uma dúvida sobre vocês: ${o.pergunta.charAt(0).toLowerCase() + o.pergunta.slice(1)}`;
