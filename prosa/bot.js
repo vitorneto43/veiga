@@ -1,0 +1,11 @@
+// Prosa: coloca o bot num site. Uso: <script src="https://www.veigasoftwares.com.br/prosa/bot.js" data-bot="CODIGO" async></script>
+(async () => {
+  const eu = document.currentScript || document.querySelector('script[data-bot][src*="/prosa/bot.js"]'), s = eu?.dataset.bot; if (!s || window.__prosa) return; window.__prosa = 1;
+  const casa = new URL('./', eu.src).href, lado = eu.dataset.lado === 'esquerda' ? 'left' : 'right'; let bot, fig;
+  try { const [r, m] = await Promise.all([fetch('https://www.clientprospect.online/api/traco?prosa=' + encodeURIComponent(s)), import(casa + 'figura.js?v=1')]); if (!r.ok) return; bot = (await r.json()).bot; fig = m; } catch { return; }
+  const cx = document.createElement('div'), sh = cx.attachShadow({ mode: 'open' }), cor = fig.PAPEIS[bot.rosto.papel];
+  sh.innerHTML = `<style>:host{all:initial}button{position:fixed;${lado}:16px;bottom:16px;width:84px;height:84px;padding:6px;border:4px solid #17110d;background:${cor};cursor:pointer;z-index:2147483000;box-shadow:5px 5px 0 #17110d;transition:transform .15s}button:hover{transform:translateY(-4px)}button:focus-visible{outline:4px solid #1d4ed8;outline-offset:3px}svg{width:100%;height:100%;display:block}iframe{position:fixed;${lado}:16px;bottom:16px;width:min(400px,calc(100vw - 32px));height:min(640px,calc(100dvh - 32px));border:4px solid #17110d;background:#fffdf6;z-index:2147483001;box-shadow:7px 7px 0 #17110d}[hidden]{display:none!important}@media(max-width:480px){iframe{inset:0;width:100vw;height:100dvh;border:0;box-shadow:none}}@media(prefers-reduced-motion:reduce){button{transition:none}}</style><button type="button">${fig.figura(bot.rosto)}</button>`;
+  const b = sh.querySelector('button'); b.setAttribute('aria-label', `Conversar com ${bot.nome}, atendimento virtual`); let f = null; const abre = v => { f.hidden = !v; b.hidden = v; v ? f.focus() : b.focus(); };
+  b.onclick = () => { if (!f) { f = document.createElement('iframe'); f.title = `Conversa com ${bot.nome}`; f.src = `${casa}conversa/?w=1&b=${encodeURIComponent(s)}`; sh.append(f); addEventListener('message', e => { if (e.source === f.contentWindow && e.data?.prosa === 'fecha') abre(false); }); } abre(true); };
+  (document.body || document.documentElement).append(cx);
+})();

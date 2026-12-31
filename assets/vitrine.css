@@ -18,7 +18,7 @@
 .vt-r a{animation:vt-gira linear both;animation-timeline:--vt}
 @keyframes vt-gira{0%{transform:translateX(-7vw) rotateY(-44deg) scale(.84);filter:brightness(.45)}50%{transform:none;filter:none}100%{transform:translateX(7vw) rotateY(44deg) scale(.84);filter:brightness(.45)}}}}}
 @media (min-width:600px) and (max-width:899px){.vt-r li{flex-basis:36vw}.vt-r{padding-inline:32vw}}
-@media (min-width:900px){.vt-r{max-width:var(--container);margin:auto;padding:6px 20px 14px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;overflow:visible}
+@media (min-width:900px){.vt-r{max-width:var(--container);margin:auto;padding:6px 20px 14px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;overflow:visible}.vt-r:has(li:nth-child(5)){grid-template-columns:repeat(5,1fr)}
 .vt-r a{transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s}.vt-r li:hover{z-index:2}.vt-r a:hover{transform:scale(1.07);box-shadow:0 18px 50px rgba(0,0,0,.6)}}
 
 @media (max-width:640px){.hero .badges{display:none}}
