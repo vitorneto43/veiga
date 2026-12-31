@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-br"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Dá para entender? 1 minuto | Veiga Softwares</title><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/img/icone.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/img/icone.png">
+<meta name="description" content="Olhe um sistema por 1 minuto e diga se deu para entender. Sem cadastro, pode falar mal."><meta property="og:title" content="Dá para entender? 1 minuto"><meta property="og:description" content="Olhe um sistema por 1 minuto e diga se deu para entender. Sem cadastro, pode falar mal."><meta property="og:image" content="https://www.veigasoftwares.com.br/img/veiga.png"><meta property="og:type" content="website">
+<link rel="stylesheet" href="/assets/opiniao.css?v=1">
+<style>
+html{background:#0b0d12}body{margin:0;min-height:100dvh;display:flex;flex-direction:column}
+#ini,#perg{width:min(520px,100% - 32px);margin:auto;padding:24px 0}h1{font-size:2rem}#ini .op-n{margin-top:18px}
+#ver{position:fixed;inset:0;display:flex;flex-direction:column;background:#0b0d12}#ver iframe{flex:1;width:100%;border:0;background:#fff;min-height:0}
+#barra{padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#141926;border-top:1px solid #3a4c6b}#barra .op-b{margin:0 auto;max-width:480px}[hidden]{display:none!important}
+</style></head>
+<body class="op">
+<main id="ini"><h1>Olhe por 1 minuto e me diga se deu para entender.</h1><p>Depois são 4 toques. Sem cadastro, e pode falar mal.</p><button class="op-b op-go" id="abre">Ver agora</button><p class="op-n">Guardamos só as respostas, sem nome e sem cookies. Veiga Softwares, Jaboatão dos Guararapes.</p><noscript><p>Para responder, ligue o JavaScript do navegador.</p></noscript></main>
+<div id="ver" hidden><iframe id="q" title="O sistema para você olhar"></iframe><div id="barra"><button class="op-b op-go" id="vi">Já vi, quero responder</button></div></div>
+<main id="perg" hidden></main>
+<script src="/assets/funis.js?v=1"></script><script src="/assets/opiniao.js?v=1"></script><script src="/assets/contador.js?v=7"></script>
+<script>
+(() => {
+  const $ = i => document.getElementById(i), F = window.VEIGA_FUNIS, s = new URLSearchParams(location.search).get('s'), p = Object.keys(F).find(n => F[n].slug === s) || 'Client Prospect';
+  window.VeigaConta?.('pesquisa', p); // não conta no aparelho do dono
+  $('abre').onclick = () => { $('q').src = new URL(F[p].link).pathname; $('ini').hidden = true; $('ver').hidden = false; window.VeigaConta?.('pesquisaviu', p); $('vi').focus({ preventScroll: true }); };
+  $('vi').onclick = () => { $('ver').hidden = true; $('q').src = 'about:blank'; $('perg').hidden = false; window.VEIGA_OPINIAO.perguntas($('perg'), p); };
+})();
+</script></body></html>

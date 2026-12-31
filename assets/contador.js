@@ -13,6 +13,8 @@
     const k = type + (product || ''); if (feito.has(k)) return; feito.add(k);
     fetch(API, { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'visita', type, product, post, ref, tag, camp }) }).catch(() => {});
   };
+  if (window.top !== window) return; // simulador aberto dentro da pesquisa: a pesquisa já conta
+  if (location.pathname.startsWith('/opiniao')) { window.VeigaConta = contar; return; }
   if (abre) { contar('clique', abre); return; }
   // quem abre o simulador de um software já abriu o software
   const simula = /^\/simulador\/[\w-]+/.test(location.pathname) ? document.body?.dataset.prod : location.pathname.startsWith('/topo-da-busca') ? 'Topo da Busca' : ''; if (simula) contar('clique', simula);
