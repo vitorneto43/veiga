@@ -4,16 +4,8 @@
   const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches, leve = !!navigator.connection?.saveData, largo = matchMedia('(min-width:900px)');
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const dados = Object.fromEntries(window.VEIGA_LISTA.map((p) => [p.title.split(' • ')[0], p]));
-  const andares = [...raiz.querySelectorAll('.vt-a')].map((a) => ({ nome: a.querySelector('h3').textContent, fila: a.querySelector('.vt-r'), itens: [...a.querySelectorAll('a')] }));
+  const andares = [...raiz.querySelectorAll('.vt-a')].map((a) => ({ nome: a.querySelector('h3').textContent, fila: a.querySelector('.vt-r'), itens: [...a.querySelectorAll('.vt-r a')].filter((c) => dados[c.dataset.soft]) })).filter((a) => a.itens.length);
 
-  /* ---------- o andar gira quando aparece ---------- */
-  if (!calmo && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver((l) => l.forEach((e) => {
-      if (!e.isIntersecting) return; io.unobserve(e.target); const f = e.target, max = f.scrollWidth - f.clientWidth; if (max < 40 || f.scrollLeft > 4) return;
-      let vivo = true; const t0 = performance.now(), para = () => { vivo = false; f.classList.remove('gira'); }; ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach((v) => f.addEventListener(v, para, { once: true, passive: true }));
-      f.classList.add('gira'); f.scrollLeft = max; const passo = (t) => { if (!vivo) return; const x = Math.max(0, Math.min(1, (t - t0) / 1300)); f.scrollLeft = max * (1 - x) ** 3; x < 1 ? requestAnimationFrame(passo) : para(); }; requestAnimationFrame(passo);
-    }), { threshold: .35 }); andares.forEach((a) => io.observe(a.fila));
-  }
   /* ---------- no computador, o vídeo toca sem som ao passar o mouse ---------- */
   const filme = (p) => { const v = document.createElement('video'); v.src = '/' + p.video + '.mp4'; v.poster = '/' + p.video + '.jpg'; v.muted = v.loop = v.playsInline = true; v.setAttribute('aria-label', p.videoLabel || 'Vídeo: ' + p.title.split(' • ')[0]); return v; };
   if (!calmo && !leve) andares.forEach((a) => a.itens.forEach((c) => { let t, v; c.addEventListener('pointerenter', (e) => { const p = dados[c.dataset.soft]; if (e.pointerType !== 'mouse' || !largo.matches || !p.video) return; t = setTimeout(() => { v = filme(p); v.style.objectPosition = c.querySelector('img').style.objectPosition; c.querySelector('img').after(v); v.play().catch(() => {}); }, 350); }); c.addEventListener('pointerleave', () => { clearTimeout(t); v?.remove(); v = null; }); }));
@@ -45,8 +37,8 @@
     if (calmo || !nova.animate) return fim(); ocupado = true; const o = { duration: 330, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both' };
     velha.animate([{ transform: velha.style.transform || 'none' }, { transform: `translate(${-dx * 100}%,${-dy * 100}%)` }], o); const a = nova.animate([{ transform: `translate(${dx * 100}%,${dy * 100}%)` }, { transform: 'none' }], o); a.onfinish = () => { a.cancel(); fim(); };
   }
-  const conta = () => window.VeigaConta?.('cartao', item().dataset.soft);
-  raiz.addEventListener('click', (e) => { const c = e.target.closest('.vt-r a'); if (!c || e.ctrlKey || e.metaKey || e.shiftKey || !d.showModal) return; e.preventDefault(); y = andares.findIndex((a) => a.itens.includes(c)); x = andares[y].itens.indexOf(c); volta = c; d.replaceChildren(tela()); d.showModal(); document.documentElement.style.overflow = 'hidden'; conta(); });
+  const conta = () => { window.VeigaConta?.('cartao', item().dataset.soft); window.VeigaViu?.(item().dataset.soft); };
+  raiz.addEventListener('click', (e) => { const c = e.target.closest('.vt-r a'); if (!c || !dados[c.dataset.soft] || e.ctrlKey || e.metaKey || e.shiftKey || !d.showModal) return; e.preventDefault(); y = andares.findIndex((a) => a.itens.includes(c)); x = andares[y].itens.indexOf(c); volta = c; d.replaceChildren(tela()); d.showModal(); document.documentElement.style.overflow = 'hidden'; conta(); });
   d.addEventListener('close', () => { vd?.pause(); vd = null; d.replaceChildren(); ocupado = false; document.documentElement.style.overflow = ''; const c = item(); c.closest('.vt-a').scrollIntoView({ block: 'nearest' }); const f = andares[y].fila, l = c.parentElement; f.scrollLeft = l.offsetLeft - f.offsetLeft - (f.clientWidth - l.offsetWidth) / 2; (c || volta).focus({ preventScroll: true }); });
   d.addEventListener('keydown', (e) => { const k = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[e.key]; if (k) { e.preventDefault(); ir(...k); } });
   let p0 = null; // dedo: a tela acompanha e troca ao soltar

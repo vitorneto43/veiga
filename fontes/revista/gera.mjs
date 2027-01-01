@@ -7,7 +7,7 @@ const SITE = 'https://www.veigasoftwares.com.br/', AQUI = 'http://localhost:8123
 const css = fs.readFileSync('assets/revista.css', 'utf8'), js = fs.readFileSync('assets/revista.js', 'utf8'), letra = `@font-face{font-family:Anton;src:url(data:font/ttf;base64,${fs.readFileSync(ANTON).toString('base64')})}`;
 const dado = (f) => `data:image/${f.endsWith('.png') ? 'png' : 'jpeg'};base64,` + fs.readFileSync(f).toString('base64');
 const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce', locale: 'pt-BR' })).newPage(); p.on('pageerror', (e) => { throw e; });
-await p.goto(AQUI, { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready);
+await p.goto(AQUI + 'revista/', { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready);
 for (const n of await p.evaluate(() => Object.keys(Revistas))) {
   /* ---------- PDF: uma folha por página ---------- */
   const pags = await p.evaluate(async ([n, T, SITE]) => {
