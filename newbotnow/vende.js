@@ -1,9 +1,9 @@
 // Modo Vendedor: o cartão do produto, o pedido e o pagamento, tudo dentro da conversa.
 import { el } from './papo.js?v=3';
+import { quadro } from './midia.js?v=1';
 import { pixqr } from './pixqr.js?v=1';
 export const real = c => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const dia = d => d.split('-').reverse().slice(0, 2).join('/');
-const video = u => { const m = /^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{11})/.exec(u); return m ? el('iframe', { class: 'vd', src: `https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1&playsinline=1&rel=0`, allow: 'autoplay; encrypted-media; fullscreen', allowfullscreen: true, title: 'Vídeo de demonstração' }) : /\.(mp4|webm)(\?|$)/i.test(u) ? el('video', { class: 'vd', src: u, controls: true, autoplay: true, playsinline: true }) : null; };
 const copiar = (t, v) => { const b = el('button', { class: 'bt pt', type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(v); b.textContent = 'Código copiado'; } catch { b.textContent = 'Segure no código para copiar'; } setTimeout(() => { b.textContent = t; }, 2500); } }, t); return b; };
 
 /** log: a área da conversa. opt: { vitrine, pedir, paguei, diz(texto), teste } */
@@ -11,7 +11,7 @@ export function loja(log, opt) {
   const V = opt.vitrine, acha = id => V.produtos.find(x => x.id === id), desce = e => { requestAnimationFrame(() => { log.scrollTop = e ? Math.max(0, e.offsetTop - log.offsetTop - 12) : log.scrollHeight; }); };
   const preco = p => el('p', 'pv', el('b', '', real(p.agora)), p.antes ? [el('s', '', real(p.antes)), el('span', '', `até ${dia(p.ate)}`)] : null);
   function cartao(p) {
-    const c = el('article', { class: 'pc', 'aria-label': p.nome }), fx = el('div', 'pf', p.foto && el('img', { src: p.foto, alt: p.nome })), v = p.video ? el('button', { class: 'bt mini', type: 'button', onclick: () => { const q = video(p.video); if (!q) return open(p.video, '_blank', 'noopener'); fx.replaceChildren(q); v.remove(); } }, 'Ver demonstração') : null;
+    const c = el('article', { class: 'pc', 'aria-label': p.nome }), fx = el('div', 'pf', p.foto && el('img', { src: p.foto, alt: p.nome })), v = p.video ? el('button', { class: 'bt mini', type: 'button', onclick: () => { const q = quadro(p.video); if (!q) return open(p.video, '_blank', 'noopener'); fx.replaceChildren(q); v.remove(); } }, 'Ver demonstração') : null;
     c.append(...[(p.foto || p.video) && fx, el('div', 'pi', el('h3', '', p.nome), preco(p), p.texto && el('p', 'px', p.texto), el('div', 'fila', el('button', { class: 'bt pt mini', type: 'button', onclick: () => pedido(p) }, 'Comprar'), v))].filter(Boolean)); return c;
   }
   const mostra = ids => { const l = ids.map(acha).filter(Boolean); if (!l.length) return; const cx = el('div', 'pcs', l.map(cartao)); log.append(cx); desce(cx.previousElementSibling); };
