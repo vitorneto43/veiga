@@ -19,7 +19,7 @@
   /* ---------- vistos há pouco: fica só neste aparelho ---------- */
   const le = () => { try { return JSON.parse(localStorage.getItem('vg_vistos')) || []; } catch { return []; } };
   window.VeigaViu = n => { try { localStorage.setItem('vg_vistos', JSON.stringify([n, ...le().filter(x => x !== n)].slice(0, 10))); } catch {} };
-  const volta = $('volta'); if (volta) { const r = volta.querySelector('.vt-r'); le().forEach(n => { const a = document.querySelector(`.vt-a:not(#volta) a[data-soft="${CSS.escape(n)}"]`); if (a) r.append(a.parentNode.cloneNode(true)); }); volta.hidden = r.children.length < 2; if (volta.hidden) volta.remove(); }
+  const volta = $('volta'); if (volta) { const r = volta.querySelector('.vt-r'); le().slice(0, 5).forEach(n => { const a = document.querySelector(`.vt-a:not(#volta) a[data-soft="${CSS.escape(n)}"]`); if (a) r.append(a.parentNode.cloneNode(true)); }); volta.hidden = r.children.length < 2; if (volta.hidden) volta.remove(); }
 
   /* ---------- setas das fileiras, no computador ---------- */
   document.querySelectorAll('.vt-a').forEach(a => { const r = a.querySelector('.vt-r'), c = a.querySelector('.vt-c'); if (!r || !c || r.scrollWidth <= r.clientWidth + 8) return; const s = el('div', 'vt-s'); [[-1, 'Voltar', 180], [1, 'Ver mais', 0]].forEach(([d, t, g]) => { const b = el('button'); b.type = 'button'; b.setAttribute('aria-label', `${t}: ${a.querySelector('h3').textContent}`); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" transform="rotate(${g} 12 12)"/></svg>`; b.onclick = () => r.scrollBy({ left: d * r.clientWidth * .8, behavior: 'smooth' }); s.append(b); }); c.append(s); });

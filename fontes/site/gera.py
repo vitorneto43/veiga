@@ -1,6 +1,6 @@
 # Gera as páginas da Veiga que dividem o mesmo topo e rodapé: início, serviços, revista, sobre e contato.
 # Uso, na raiz do repositório: python3 fontes/site/gera.py      (o visual está em assets/site.css, e os softwares em assets/lista.js)
-import html, json, os
+import html, json, os, re
 os.chdir(os.path.join(os.path.dirname(__file__), '..', '..'))
 S = 'https://www.veigasoftwares.com.br'; V = dict(css=1, js=1, lista=1, vit=2, prod=31, veig=6, cont=7, rev=7, orc=3)
 E = html.escape; G = lambda p, alt='': f'<img class="p-{p}" src="/img/veiguinha/{p}.webp" alt="{alt}" loading="lazy">'
@@ -17,7 +17,7 @@ def pagina(url, titulo, desc, corpo, scripts='', cabeca='', cor='#c9e9ff'):
 <script type="application/ld+json">{ORG}</script>{f'<script type="application/ld+json">{SITE}</script>' if url == '/' else ''}
 <meta property="og:title" content="{E(titulo)}"><meta property="og:site_name" content="Veiga Softwares"><meta property="og:url" content="{S}{url}"><meta property="og:description" content="{E(desc)}"><meta property="og:type" content="website"><meta property="og:image" content="{S}/img/veiga.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Figtree:wght@400;600;700;800&display=swap">
-{'<link rel="stylesheet" href="/assets/revista.css?v=7">' if url == '/revista/' else ''}{'<link rel="stylesheet" href="/assets/vitrine-tela.css?v=1">' if url == '/' else ''}<link rel="stylesheet" href="/assets/site.css?v={V['css']}"></head>
+{'<link rel="stylesheet" href="/assets/revista.css?v=7">' if url == '/revista/' else ''}{'<link rel="stylesheet" href="/assets/vitrine.css?v=92">' if url == '/' else ''}<link rel="stylesheet" href="/assets/site.css?v={V['css']}"></head>
 <body>
 <header class="topo"><div><a class="marca" href="/"><img src="/img/icone.png" alt="" width="36" height="36">Veiga Softwares</a></div><nav class="abas" aria-label="Páginas">{abas}</nav><div class="acao"><a class="bt f" href="/monte-seu-software/">Ver um preço</a></div></header>
 <main>
@@ -31,35 +31,12 @@ def pagina(url, titulo, desc, corpo, scripts='', cabeca='', cor='#c9e9ff'):
 prox = lambda u, a, t, cor, pose: f'<a class="prox" href="{u}" style="--c:var(--{cor})"><span>{a}<b>{t}</b></span>{G(pose)}</a>'
 
 # ---------------------------------------------------------------- início
-# nome: (página, imagem, legenda, foco da imagem, etiqueta)
-P = {
- 'FX': ('/posts/fx.html', '/videos/fx.jpg', 'Sistema para vidraçaria', '50% 30%', ''), 'Real Condominimo': ('/posts/real-condominimo.html', '/videos/real-condominimo.jpg', 'Sistema para condomínio', '50% 58%', ''),
- 'Client Prospect': ('/posts/client-prospect.html', '/videos/client-prospect.jpg', 'Lista de empresas e CRM', '50% 26%', ''), 'New BOT Now': ('/newbotnow/', '/videos/newbotnow.jpg?v=2', 'Atende no seu WhatsApp', '50% 0', ''),
- 'Pede Geral': ('/pedegeral/', '/videos/pedegeral.jpg?v=2', 'Crie o site do seu negócio', '50% 25%', ''), 'Regente': ('/regente/', '/videos/regente.jpg', 'Automação de sistemas', '50% 20%', ''),
- 'ATS Inteligente': ('/ats/', '/videos/ats-inteligente.jpg', 'Currículo para cada vaga', '50% 34%', ''), 'We Love PDF': ('/posts/we-love-pdf.html', '/videos/welovepdf.jpg', 'Converter e juntar PDF', '50% 48%', ''),
- 'Ainulon': ('/posts/ainulon.html', '/videos/ainulon.jpg', 'Buscador brasileiro', '50% 64%', ''), 'Gancho': ('/gancho/', '/videos/gancho.jpg', 'Histórias em série', '50% 30%', ''),
- 'Traço Vivo': ('/traco-vivo/', '/videos/traco-vivo.jpg', 'Desenho que vira vídeo', '50% 30%', ''), 'ANT': ('/ant/', '/videos/ant.jpg', 'IA que trabalha por você', '50% 25%', ''),
- 'Foto em 3D': ('/posts/foto-em-3d.html', '/videos/foto-em-3d.jpg', 'Foto que vira modelo 3D', '50% 100%', 'Em breve'), 'Autonomia': ('/autonomia/', '/img/autonomia.jpg', 'Fala por quem não fala', '19% 0', ''),
- 'CSL': ('/csl/', '/videos/csl.jpg', 'Conversa entre voz e sinais', '50% 45%', 'Em teste'), 'Photo to Talk': ('https://play.google.com/store/apps/details?id=com.photototalk.app', '/videos/photo-to-talk-no-ar.jpg', 'Lê em voz alta uma foto', '50% 66%', 'Play Store'),
- 'Óculos Guia': ('/posts/oculos-guia.html', '/videos/oculos-guia.jpg', 'Óculos para pouca visão', '50% 50%', 'Em breve'), 'Jogo do Veiguinha': ('/veiguinhacontraosmonstrosempresariais/', '/videos/jogo-veiguinha.jpg', '15 fases contra os monstros', '50% 0', ''),
- 'Empreenda!': ('/posts/empreenda.html', '/videos/empreenda.jpg', 'Jogo de gestão', '50% 58%', ''), 'Aiba': ('/aiba/', '/img/aiba-capa.jpg', 'Linguagem para criar IA', '50% 40%', ''), 'Macaco': ('/ide/', '/img/macaco-capa.jpg', 'Editor de código', '50% 40%', ''),
- 'Doom': ('/posts/doom.html', '/videos/doom.jpg', 'Corridas com taxa de 10%', '50% 32%', 'Em breve'), 'Lixo na Hora': ('/posts/lixo-na-hora.html', '/videos/lixo-na-hora.jpg', 'Aviso do caminhão de lixo', '50% 52%', 'Em breve'),
- 'PV Ambiental': ('/posts/pv-ambiental.html', '/videos/pv-ambiental.jpg', 'Poda e cuidado com árvores', '50% 14%', 'Em breve'), 'Vision Market': ('/posts/vision-market.html', '/videos/vision-market.jpg', 'Compra e venda de ideias', '50% 32%', 'Em breve'),
-}
-FILAS = [
- ('andar-1', 'Para a sua empresa', 'O caderno some. A planilha trava. E aí?', 'cruzado', 'coral', ['New BOT Now', 'Pede Geral', 'Client Prospect', 'FX', 'Real Condominimo', 'Regente', 'ANT']),
- ('andar-2', 'Achar e resolver', 'Está procurando o quê?', 'aponta', 'ceu', ['ATS Inteligente', 'Client Prospect', 'Ainulon', 'We Love PDF', 'Regente']),
- ('andar-3', 'Criar com inteligência artificial', 'Que história você contaria?', 'batuta', 'lilas', ['Gancho', 'Traço Vivo', 'ANT', 'Aiba', 'Pede Geral', 'Foto em 3D']),
- ('andar-4', 'Falar, ouvir e enxergar', 'Todo mundo tem algo a dizer.', 'oi', 'menta', ['Autonomia', 'CSL', 'Photo to Talk', 'Óculos Guia']),
- ('andar-7', 'Para usar sem pagar', 'Estes são grátis mesmo.', 'bracos', 'sol', ['Photo to Talk', 'We Love PDF', 'Autonomia', 'CSL', 'Jogo do Veiguinha', 'Aiba', 'Macaco']),
- ('andar-5', 'Jogar e aprender', 'Cansou de trabalhar? Eu também.', 'animado', 'coral', ['Jogo do Veiguinha', 'Empreenda!', 'Aiba', 'Macaco']),
- ('andar-6', 'Vem aí', 'Estes eu ainda estou montando.', 'dedo', 'ceu', ['Doom', 'Lixo na Hora', 'PV Ambiental', 'Vision Market', 'Foto em 3D', 'Óculos Guia']),
-]
-usados = {n for f in FILAS for n in f[5]}; assert usados == set(P), set(P) - usados
-def cartaz(n, cedo=False):
-    u, i, l, f, e = P[n]; return f'<li><a href="{u}" data-soft="{E(n)}"><span class="vt-i"><img src="{i}" alt=""{"" if cedo else " loading=lazy"} draggable="false" style="object-position:{f}">{f"<i{chr(32)}class=ar>{e}</i>" if e == "Play Store" else f"<i>{e}</i>" if e else ""}</span><span class="vt-t"><b>{E(n)}</b><span>{l}</span></span></a></li>'
+# As fileiras ficam em fontes/site/fileiras.html, uma por linha: id|nome|cartões. O movimento está em assets/vitrine.css e vitrine.js.
+DIZ = {'andar-1': ('O caderno some. A planilha trava. E aí?', 'cruzado', 'coral'), 'andar-2': ('Está procurando o quê?', 'aponta', 'ceu'), 'andar-3': ('Que história você contaria?', 'batuta', 'lilas'),
+ 'andar-4': ('Todo mundo tem algo a dizer.', 'oi', 'menta'), 'andar-5': ('Cansou de trabalhar? Eu também.', 'animado', 'sol'), 'andar-6': ('Estes eu ainda estou montando.', 'dedo', 'ceu')}
+FILAS = [l.rstrip('\n').split('|', 2) for l in open('fontes/site/fileiras.html')]; SOFTS = {n for f in FILAS for n in re.findall('data-soft="([^"]+)"', f[2])}
 cabo = lambda t, d, pose, cor: f'<div class="vt-c"><span class="cara" style="--c:var(--{cor})">{G(pose)}</span><div><h3>{t}</h3><p>{d}</p></div></div>'
-fila = lambda f, k: f'<div class="vt-a" id="{f[0]}">{cabo(*f[1:5])}<ul class="vt-r">{"".join(cartaz(n, k == 0 and j < 4) for j, n in enumerate(f[5]))}</ul></div>'
+fila = lambda f: f'<div class="vt-a" id="{f[0]}">{cabo(f[1], *DIZ[f[0]])}{f[2]}</div>'
 LANCA = '''<div class="lanca" id="lancamento"><div><b>Já está no ar</b><div class="nome"><img src="/img/photo-to-talk-icone.png" alt="" width="60" height="60"><h2>Photo to Talk</h2></div><p>Tire a foto de uma placa, um rótulo ou uma carta, e o celular lê em voz alta.</p><a class="bt f" href="https://play.google.com/store/apps/details?id=com.photototalk.app">Baixar grátis na Play Store</a><small>Para Android. Sem conta.</small></div><video src="/videos/photo-to-talk-no-ar.mp4" poster="/videos/photo-to-talk-no-ar.jpg" controls playsinline preload="none" aria-label="Comercial do Photo to Talk"></video></div>'''
 DORES = [
  dict(dor='Ninguém responde o WhatsApp', soft='New BOT Now', nome='New BOT Now', diz='Ele responde os clientes e chama você quando precisa. Quantos foram embora hoje sem resposta?', botao='Montar o atendimento', link='/newbotnow/', pose='dedo'),
@@ -73,11 +50,11 @@ DORES = [
 ]
 CAM = [('/simulador/', 'Teste com os seus dados', 'Sem cadastro. Vidraçaria, condomínio, vendas e mais.', 'aponta', 'ceu'), ('/monte-seu-software/', 'Monte o seu e veja o preço', 'Escolha as funções e o valor sobe na sua frente.', 'dedo', 'sol'), ('/revista/', 'Leia, veja e jogue', 'Revista, gibi, comerciais e 15 monstros para derrotar.', 'animado', 'lilas'),
  ('/servicos/', 'O que a gente constrói', 'Sistema, aplicativo, automação e inteligência artificial.', 'batuta', 'menta'), ('/parceiros/', 'Indique e ganhe 25%', 'Todo mês, enquanto o cliente pagar.', 'bracos', 'coral'), ('/sobre/', 'Quem é a Veiga', 'De Jaboatão dos Guararapes para o Brasil.', 'oi', 'ceu')]
-pagina('/', 'Veiga Softwares: criação de softwares para empresas', 'Empresa de software em Jaboatão dos Guararapes, PE. Criação de softwares, sistemas e aplicativos sob medida para Recife e todo o Brasil. Veja o preço na hora.', f'''<section class="abre"><div class="ini"><div class="ti"><h1>Criação de softwares que resolvem problemas reais</h1><p>São {len(P)} softwares prontos ou a caminho, para empresas e pessoas.</p></div><div class="vg"><div class="fala" id="vgFala" aria-live="polite">Oi, eu sou o Veiguinha. Toque no que mais incomoda, e eu mostro por onde começar.</div><img id="vgImg" src="/img/veiguinha/oi.webp" alt="Veiguinha, o personagem da Veiga Softwares" width="451" height="774"></div>
+pagina('/', 'Veiga Softwares: criação de softwares para empresas', 'Empresa de software em Jaboatão dos Guararapes, PE. Criação de softwares, sistemas e aplicativos sob medida para Recife e todo o Brasil. Veja o preço na hora.', f'''<section class="abre"><div class="ini"><div class="ti"><h1>Criação de softwares que resolvem problemas reais</h1><p>São {len(SOFTS)} softwares prontos ou a caminho, para empresas e pessoas.</p></div><div class="vg"><div class="fala" id="vgFala" aria-live="polite">Oi, eu sou o Veiguinha. Toque no que mais incomoda, e eu mostro por onde começar.</div><img id="vgImg" src="/img/veiguinha/oi.webp" alt="Veiguinha, o personagem da Veiga Softwares" width="451" height="774"></div>
 <div class="tx"><p class="per" id="perg">O que está atrapalhando o seu dia?</p><div class="dores" id="dores" role="group" aria-labelledby="perg"></div></div></div></section>
 <section class="vt" id="softwares" aria-label="Todos os softwares">
 <div class="vt-a" id="volta" hidden>{cabo('Você estava vendo', 'Quer continuar de onde parou?', 'oi', 'sol')}<ul class="vt-r"></ul></div>
-{fila(FILAS[0], 0)}{LANCA}{''.join(fila(f, 1) for f in FILAS[1:])}</section>
+{fila(FILAS[0])}{LANCA}{''.join(fila(f) for f in FILAS[1:])}</section>
 <section class="cam" id="caminhos"><h2>Por onde você quer continuar?</h2><ul>{''.join(f'<li><a href="{u}" style="--c:var(--{c})"><div><b>{t}</b>{d}</div>{G(p)}</a></li>' for u, t, d, p, c in CAM)}</ul></section>''',
  f'<script src="/assets/lista.js?v={V["lista"]}"></script><script>window.VEIGA_DORES = {json.dumps(DORES, ensure_ascii=False)};</script><script src="/assets/site.js?v={V["js"]}"></script><script src="/assets/vitrine.js?v={V["vit"]}"></script>')
 

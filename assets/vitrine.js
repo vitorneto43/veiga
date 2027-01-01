@@ -6,6 +6,14 @@
   const dados = Object.fromEntries(window.VEIGA_LISTA.map((p) => [p.title.split(' • ')[0], p]));
   const andares = [...raiz.querySelectorAll('.vt-a')].map((a) => ({ nome: a.querySelector('h3').textContent, fila: a.querySelector('.vt-r'), itens: [...a.querySelectorAll('.vt-r a')].filter((c) => dados[c.dataset.soft]) })).filter((a) => a.itens.length);
 
+  /* ---------- o andar gira quando aparece ---------- */
+  if (!calmo && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((l) => l.forEach((e) => {
+      if (!e.isIntersecting) return; io.unobserve(e.target); const f = e.target, max = f.scrollWidth - f.clientWidth; if (max < 40 || f.scrollLeft > 4) return;
+      let vivo = true; const t0 = performance.now(), para = () => { vivo = false; f.classList.remove('gira'); }; ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach((v) => f.addEventListener(v, para, { once: true, passive: true }));
+      f.classList.add('gira'); f.scrollLeft = max; const passo = (t) => { if (!vivo) return; const x = Math.max(0, Math.min(1, (t - t0) / 1300)); f.scrollLeft = max * (1 - x) ** 3; x < 1 ? requestAnimationFrame(passo) : para(); }; requestAnimationFrame(passo);
+    }), { threshold: .35 }); andares.forEach((a) => io.observe(a.fila));
+  }
   /* ---------- no computador, o vídeo toca sem som ao passar o mouse ---------- */
   const filme = (p) => { const v = document.createElement('video'); v.src = '/' + p.video + '.mp4'; v.poster = '/' + p.video + '.jpg'; v.muted = v.loop = v.playsInline = true; v.setAttribute('aria-label', p.videoLabel || 'Vídeo: ' + p.title.split(' • ')[0]); return v; };
   if (!calmo && !leve) andares.forEach((a) => a.itens.forEach((c) => { let t, v; c.addEventListener('pointerenter', (e) => { const p = dados[c.dataset.soft]; if (e.pointerType !== 'mouse' || !largo.matches || !p.video) return; t = setTimeout(() => { v = filme(p); v.style.objectPosition = c.querySelector('img').style.objectPosition; c.querySelector('img').after(v); v.play().catch(() => {}); }, 350); }); c.addEventListener('pointerleave', () => { clearTimeout(t); v?.remove(); v = null; }); }));
